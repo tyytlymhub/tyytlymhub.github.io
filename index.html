@@ -3,49 +3,149 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tyy teny — 独立研究者</title>
-<meta name="description" content="独立研究者，方向是世界模型与 JEPA 表示学习。Independent researcher working on world models and JEPA representation learning.">
+<title>YunTai — 作品与社群</title>
+<meta name="description" content="tyy teny 的作品展示与社群交流站。独立研究者，方向是世界模型与 JEPA 表示学习。">
 <style>
-  :root { color-scheme: light dark; }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: #0e1116; color: #e6edf3; padding: 24px;
+  :root{
+    --bg:#ffffff; --panel:#f7f7f8; --panel-2:#ececf1; --text:#0d0d0d; --muted:#6e6e80;
+    --border:#e5e5e5; --accent:#10a37f; --accent-soft:rgba(16,163,127,.1);
+    --shadow:0 8px 30px rgba(0,0,0,.08); --radius:16px;
   }
-  main { max-width: 640px; width: 100%; }
-  .kicker { letter-spacing: .35em; font-size: 12px; color: #7d8590; text-transform: uppercase; }
-  h1 { font-size: clamp(40px, 9vw, 72px); margin: 12px 0 4px; font-weight: 700; }
-  .role { font-size: clamp(18px, 4vw, 24px); color: #a5d6ff; margin: 0 0 28px; }
-  p { line-height: 1.8; color: #c9d1d9; margin: 0 0 16px; }
-  .en { color: #7d8590; font-size: 15px; }
-  .links { margin-top: 36px; display: flex; gap: 12px; flex-wrap: wrap; }
-  a.btn {
-    display: inline-block; padding: 10px 20px; border: 1px solid #30363d; border-radius: 999px;
-    color: #e6edf3; text-decoration: none; font-size: 15px; transition: border-color .2s, background .2s;
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#212121; --panel:#2f2f2f; --panel-2:#3a3a3a; --text:#ececec; --muted:#b4b4b4;
+      --border:#3a3a3a; --accent:#19c37d; --accent-soft:rgba(25,195,125,.12);
+      --shadow:0 8px 30px rgba(0,0,0,.35); }
   }
-  a.btn:hover { border-color: #58a6ff; background: rgba(88,166,255,.08); }
-  footer { margin-top: 56px; font-size: 13px; color: #484f58; }
-  @media (prefers-color-scheme: light) {
-    body { background: #ffffff; color: #1f2328; }
-    p { color: #424a53; } .role { color: #0969da; }
-    a.btn { color: #1f2328; border-color: #d1d9e0; }
-    footer { color: #818c98; }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  /* 顶栏 */
+  header{position:sticky;top:0;z-index:10;backdrop-filter:blur(12px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--border)}
+  .bar{max-width:960px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:20px}
+  .logo{font-weight:700;font-size:18px;letter-spacing:.02em}
+  .logo span{color:var(--accent)}
+  nav{margin-left:auto;display:flex;gap:6px}
+  nav a{padding:8px 14px;border-radius:999px;font-size:14px;color:var(--muted);
+    transition:background .25s ease,color .25s ease,transform .15s ease}
+  nav a:hover{background:var(--panel);color:var(--text)}
+  nav a:active{transform:scale(.96)}
+  main{max-width:960px;margin:0 auto;padding:0 20px 80px}
+  /* 英雄区 */
+  .hero{padding:72px 0 40px;text-align:center}
+  .hero h1{font-size:clamp(36px,7vw,56px);margin:0 0 14px;font-weight:700;letter-spacing:-.01em}
+  .hero p{color:var(--muted);font-size:17px;line-height:1.7;margin:0 auto;max-width:560px}
+  .cta{margin-top:30px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:999px;
+    font-size:15px;font-weight:500;border:1px solid var(--border);background:var(--bg);cursor:pointer;
+    transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .25s ease,box-shadow .25s ease,border-color .25s ease}
+  .btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .btn:active{transform:scale(.96);transition-duration:.08s}
+  .btn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .btn.primary:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+  /* 区块 */
+  section{padding:44px 0 8px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:20px}
+  .sec-head h2{font-size:24px;margin:0}
+  .sec-head p{color:var(--muted);font-size:14px;margin:0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:22px;
+    transition:transform .25s cubic-bezier(.34,1.4,.64,1),box-shadow .25s ease,border-color .25s ease}
+  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--accent)}
+  .card .tag{display:inline-block;font-size:12px;color:var(--accent);background:var(--accent-soft);
+    padding:3px 10px;border-radius:999px;margin-bottom:12px}
+  .card h3{margin:0 0 8px;font-size:17px}
+  .card p{margin:0;color:var(--muted);font-size:14px;line-height:1.65}
+  .card .go{margin-top:16px;font-size:14px;color:var(--accent);font-weight:500;
+    display:inline-flex;align-items:center;gap:4px;transition:gap .2s ease}
+  .card:hover .go{gap:9px}
+  /* 社群 */
+  .links{display:flex;flex-wrap:wrap;gap:12px}
+  .link-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:var(--radius);
+    background:var(--panel);border:1px solid var(--border);font-size:15px;font-weight:500;
+    transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease,border-color .25s ease,background .25s ease}
+  .link-btn:hover{transform:translateY(-3px) scale(1.02);box-shadow:var(--shadow);border-color:var(--accent)}
+  .link-btn:active{transform:scale(.96);transition-duration:.08s}
+  .link-btn small{display:block;color:var(--muted);font-weight:400;font-size:12px;margin-top:2px}
+  /* 留言板占位 */
+  .guestbook{background:var(--panel);border:1px dashed var(--border);border-radius:var(--radius);
+    padding:36px 24px;text-align:center;color:var(--muted)}
+  .guestbook .big{font-size:17px;color:var(--text);font-weight:600;margin-bottom:8px}
+  footer{border-top:1px solid var(--border);padding:28px 20px;text-align:center;color:var(--muted);font-size:13px}
+  /* 入场动画 */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.22,1,.36,1)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none!important;animation:none!important}
+    .reveal{opacity:1;transform:none}
+    html{scroll-behavior:auto}
   }
 </style>
 </head>
 <body>
-<main>
-  <div class="kicker">YunTai</div>
-  <h1>tyy teny</h1>
-  <p class="role">独立研究者，方向是世界模型与 JEPA 表示学习。</p>
-  <p>关注模型如何从观察中学习世界的结构：表示学习、防塌陷机制，以及轻量、低延迟的世界模型设计。</p>
-  <p class="en">Independent researcher working on world models and JEPA representation learning.</p>
-  <div class="links">
-    <a class="btn" href="https://github.com/tyytlymhub">GitHub</a>
-    <a class="btn" href="mailto:tyyteny@yuntai.dpdns.org">tyyteny@yuntai.dpdns.org</a>
+<header>
+  <div class="bar">
+    <a class="logo" href="#">Yun<span>Tai</span></a>
+    <nav>
+      <a href="#works">作品</a>
+      <a href="#community">社群</a>
+      <a href="#guestbook">留言</a>
+    </nav>
   </div>
-  <footer>yuntai.dpdns.org</footer>
+</header>
+<main>
+  <div class="hero reveal">
+    <h1>作品与社群</h1>
+    <p>这里放我做的东西，也欢迎来交流。<br>独立研究者，方向是世界模型与 JEPA 表示学习。</p>
+    <div class="cta">
+      <a class="btn primary" href="#works">看看作品</a>
+      <a class="btn" href="#community">加入交流</a>
+    </div>
+  </div>
+
+  <section id="works" class="reveal">
+    <div class="sec-head"><h2>作品</h2><p>做过的东西陆续往这里放</p></div>
+    <div class="grid">
+      <div class="card">
+        <span class="tag">研究</span>
+        <h3>世界模型与 JEPA 表示学习</h3>
+        <p>探索模型如何从观察中学习世界的结构：表示学习、防塌陷机制与轻量低延迟的世界模型设计。</p>
+        <span class="go">敬请期待 →</span>
+      </div>
+      <div class="card">
+        <span class="tag">即将上线</span>
+        <h3>更多作品</h3>
+        <p>新的小工具、模型和实验会陆续陈列在这里。</p>
+        <span class="go">敬请期待 →</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="community" class="reveal">
+    <div class="sec-head"><h2>社群</h2><p>来这些地方找我交流</p></div>
+    <div class="links">
+      <a class="link-btn" href="https://github.com/tyytlymhub">GitHub<small>tyytlymhub</small></a>
+      <a class="link-btn" href="mailto:tyyteny@yuntai.dpdns.org">邮箱<small>tyyteny@yuntai.dpdns.org</small></a>
+    </div>
+  </section>
+
+  <section id="guestbook" class="reveal">
+    <div class="sec-head"><h2>留言</h2><p>说点什么</p></div>
+    <div class="guestbook">
+      <div class="big">留言板即将上线</div>
+      动态功能部署中，很快就能在这里留言交流。
+    </div>
+  </section>
 </main>
+<footer>© 2026 tyy teny · yuntai.dpdns.org</footer>
+<script>
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: .12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
 </body>
 </html>
