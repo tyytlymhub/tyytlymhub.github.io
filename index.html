@@ -153,7 +153,6 @@
       <button data-nav="works">作品</button>
       <button data-nav="apps">应用</button>
       <button data-nav="community">社群</button>
-      <button data-nav="guestbook">留言</button>
     </nav>
   </div>
 </header>
@@ -219,14 +218,6 @@
     </div>
   </div>
 
-  <!-- 留言 -->
-  <div class="page" id="page-guestbook">
-    <div class="page-head"><h2>留言</h2><p>说点什么。</p></div>
-    <div class="guestbook">
-      <div class="big">留言板即将上线</div>
-      动态功能部署中，很快就能在这里留言交流。
-    </div>
-  </div>
 </main>
 <footer>© 2026 YunTai 工作室 · 个人开发者 tyyteny</footer>
 <script>
@@ -261,7 +252,7 @@
   window.addEventListener('resize', () => movePill(buttons.find(b=>b.dataset.nav===current)));
   // 初始页（支持 #works 等直达）
   const start = location.hash.replace('#','');
-  if (['works','apps','community','guestbook'].includes(start)) {
+  if (['works','apps','community'].includes(start)) {
     document.getElementById('page-home').classList.remove('active');
     document.getElementById('page-' + start).classList.add('active');
     buttons.forEach(b => b.classList.toggle('on', b.dataset.nav === start));
