@@ -55,7 +55,7 @@
     box-shadow:0 2px 12px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.35);
     transition:left .45s var(--ease),width .45s var(--ease)}
   nav button{position:relative;z-index:1;border:0;background:none;cursor:pointer;
-    padding:8px 18px;border-radius:999px;font-size:14px;color:var(--muted);font-family:inherit;
+    padding:8px 15px;border-radius:999px;font-size:14px;white-space:nowrap;color:var(--muted);font-family:inherit;
     transition:color .3s ease,transform .15s ease}
   nav button:hover{color:var(--text)}
   nav button:active{transform:scale(.94)}
@@ -151,6 +151,7 @@
       <span class="pill"></span>
       <button data-nav="home" class="on">主页</button>
       <button data-nav="works">作品</button>
+      <button data-nav="apps">应用</button>
       <button data-nav="community">社群</button>
       <button data-nav="guestbook">留言</button>
     </nav>
@@ -191,6 +192,19 @@
         <span class="tag">研究</span>
         <h3>世界模型与 JEPA 表示学习</h3>
         <p>探索模型如何从观察中学习世界的结构：表示学习、防塌陷机制与轻量低延迟的世界模型设计。</p>
+        <span class="go">敬请期待 →</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 应用 -->
+  <div class="page" id="page-apps">
+    <div class="page-head"><h2>应用</h2><p>可以直接打开用的小应用，陆续往这里放。</p></div>
+    <div class="grid">
+      <div class="card">
+        <span class="tag">即将上线</span>
+        <h3>第一个应用</h3>
+        <p>正在打磨中。做好的应用会陈列在这里，点开就能用。</p>
         <span class="go">敬请期待 →</span>
       </div>
     </div>
@@ -247,7 +261,7 @@
   window.addEventListener('resize', () => movePill(buttons.find(b=>b.dataset.nav===current)));
   // 初始页（支持 #works 等直达）
   const start = location.hash.replace('#','');
-  if (['works','community','guestbook'].includes(start)) {
+  if (['works','apps','community','guestbook'].includes(start)) {
     document.getElementById('page-home').classList.remove('active');
     document.getElementById('page-' + start).classList.add('active');
     buttons.forEach(b => b.classList.toggle('on', b.dataset.nav === start));
