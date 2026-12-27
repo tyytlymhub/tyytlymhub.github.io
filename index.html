@@ -279,7 +279,7 @@
     <h2 id="login-title">邮箱登录</h2>
     <form id="login-form" data-backend="https://38c36d.thevibehosting.com">
       <label>邮箱 <input type="email" name="email" required placeholder="you@example.com" style="width:100%;margin:8px 0;padding:8px;box-sizing:border-box;"></label>
-      <div class="cf-turnstile" data-sitekey="0x4AAAAAAHEm-vIAKYy0agf3"></div>
+      <label>验证码 <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" required placeholder="请输入验证码" style="width:100%;margin:8px 0;padding:8px;box-sizing:border-box;"></label><button id="login-send-code" type="button" style="margin:0 0 12px;padding:8px 16px;cursor:pointer;">发送验证码</button><div class="cf-turnstile" data-sitekey="0x4AAAAAAHEm-vIAKYy0agf3"></div>
       <button type="submit" style="margin-top:12px;padding:8px 16px;cursor:pointer;">登录</button>
       <p id="login-status" aria-live="polite"></p>
     </form>
@@ -292,10 +292,7 @@ const loginModal = document.getElementById('login-modal');
 document.getElementById('login-open').addEventListener('click', () => { loginModal.hidden = false; });
 document.getElementById('login-close').addEventListener('click', () => { loginModal.hidden = true; });
 loginModal.addEventListener('click', (e) => { if (e.target === loginModal) loginModal.hidden = true; });
-document.getElementById('login-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  document.getElementById('login-status').textContent = '登录功能即将上线，后端：' + LOGIN_BACKEND;
-});
+const loginForm=document.getElementById('login-form');const loginStatus=document.getElementById('login-status');const loginOpenBtn=document.getElementById('login-open');const loginSendBtn=document.getElementById('login-send-code');function showLoggedIn(email){if(email)loginOpenBtn.textContent=email;}if(localStorage.getItem('yt_token'))showLoggedIn(localStorage.getItem('yt_email'));async function loginPost(path,payload){const res=await fetch(LOGIN_BACKEND+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const text=await res.text();let data={};try{data=text?JSON.parse(text):{};}catch(_){data={message:text};}if(!res.ok)throw new Error(data.error||data.message||('请求失败（'+res.status+'）'));return data;}loginSendBtn.addEventListener('click',async()=>{const email=loginForm.elements.email.value.trim();if(!email){loginStatus.textContent='请先填写邮箱';return;}const turnstileToken=(loginForm.querySelector('[name="cf-turnstile-response"]')||{}).value||(window.turnstile?turnstile.getResponse():'');if(!turnstileToken){loginStatus.textContent='请先完成人机验证';return;}loginSendBtn.disabled=true;loginStatus.textContent='正在发送验证码…';try{await loginPost('/send-code',{email:email,turnstileToken:turnstileToken,token:turnstileToken,'cf-turnstile-response':turnstileToken});loginStatus.textContent='验证码已发送，请查收邮箱';let seconds=60;loginSendBtn.textContent='重新发送（'+seconds+'）';const timer=setInterval(()=>{seconds--;if(seconds<=0){clearInterval(timer);loginSendBtn.disabled=false;loginSendBtn.textContent='发送验证码';}else{loginSendBtn.textContent='重新发送（'+seconds+'）';}},1000);}catch(err){loginStatus.textContent='发送失败：'+err.message;loginSendBtn.disabled=false;}finally{if(window.turnstile)turnstile.reset();}});loginForm.addEventListener('submit',async(e)=>{e.preventDefault();const email=loginForm.elements.email.value.trim();const code=loginForm.elements.code.value.trim();loginStatus.textContent='正在登录…';try{const data=await loginPost('/verify',{email:email,code:code});const token=data.token||data.yt_token||data.access_token||(data.data&&(data.data.token||data.data.yt_token||data.data.access_token));if(token)localStorage.setItem('yt_token',token);localStorage.setItem('yt_email',email);showLoggedIn(email);loginStatus.textContent='登录成功';loginModal.hidden=true;}catch(err){loginStatus.textContent='登录失败：'+err.message;}});
 </script>
 <style>#login-modal[hidden]{display:none !important;}</style>
 </body>
