@@ -1,0 +1,35 @@
+# YunTai 工具箱
+
+> 26 个免费在线工具，全部在浏览器本地运行，不上传数据。
+
+## 主要页面
+- [首页](https://yuntai.dpdns.org/)
+- [YunTai Prob 交易小模型试用](https://yuntai.dpdns.org/prob.html)
+
+## 工具
+- [JSON 格式化](https://yuntai.dpdns.org/tools/json-format.html): 在线格式化、压缩和校验 JSON，快速定位结构问题，代码不上传服务器。
+- [Base64 编解码](https://yuntai.dpdns.org/tools/base64.html): 支持中文的 Base64 编码与解码，适合接口调试和文本转换。
+- [URL 编解码](https://yuntai.dpdns.org/tools/url-codec.html): URL 参数编码与解码，支持完整链接和单个参数两种模式。
+- [JWT 解码](https://yuntai.dpdns.org/tools/jwt-decode.html): 解析 JWT 的 Header 与 Payload，查看过期时间；只解码，不验证签名。
+- [Hash 哈希计算](https://yuntai.dpdns.org/tools/hash.html): 计算 SHA-1、SHA-256、SHA-384、SHA-512 哈希值，本地完成。
+- [UUID 生成器](https://yuntai.dpdns.org/tools/uuid.html): 批量生成标准 UUID v4，适合数据库主键和测试数据。
+- [时间戳转换](https://yuntai.dpdns.org/tools/timestamp.html): 秒级、毫秒级 Unix 时间戳与日期时间互转，并显示当前时间戳。
+- [正则表达式测试](https://yuntai.dpdns.org/tools/regex.html): 在线测试正则表达式，高亮全部匹配结果，适合日志和文本提取调试。
+- [CSV 转 JSON](https://yuntai.dpdns.org/tools/csv-json.html): 把 CSV 表格转换成 JSON 数组，支持带引号和逗号的字段。
+- [HTML 实体编解码](https://yuntai.dpdns.org/tools/html-entity.html): HTML 特殊字符转义与还原，避免标签被浏览器直接解析。
+- [字数统计](https://yuntai.dpdns.org/tools/word-count.html): 实时统计字数、中文字符、英文单词、行数、段落和预计阅读时间。
+- [文本去重排序](https://yuntai.dpdns.org/tools/text-dedupe.html): 按行去除重复文本，可选去空格、删空行、忽略大小写和排序。
+- [大小写转换](https://yuntai.dpdns.org/tools/case-convert.html): 英文大小写、标题格式、驼峰、帕斯卡、蛇形和短横线命名互转。
+- [Markdown 预览](https://yuntai.dpdns.org/tools/markdown-preview.html): 实时预览 Markdown 标题、粗体、列表、引用、代码和链接。
+- [文本对比 Diff](https://yuntai.dpdns.org/tools/text-diff.html): 逐行对比两段文本，绿色显示新增、红色显示删除。
+- [摩斯电码转换](https://yuntai.dpdns.org/tools/morse.html): 英文和数字与摩斯电码互转，单词之间用 / 分隔。
+- [图片压缩](https://yuntai.dpdns.org/tools/image-compress.html): 在浏览器本地压缩和缩放图片，可调质量与格式，不上传原图。
+- [图片转 Base64](https://yuntai.dpdns.org/tools/image-base64.html): 图片转 Data URL / Base64，也可粘贴 Base64 预览图片，全程本地。
+- [颜色转换](https://yuntai.dpdns.org/tools/color-convert.html): HEX、RGB、HSL 颜色格式互转，带取色器和实时色块。
+- [配色生成器](https://yuntai.dpdns.org/tools/palette.html): 一键生成和谐配色方案，点击色块即可复制 HSL 颜色值。
+- [强密码生成器](https://yuntai.dpdns.org/tools/password.html): 用浏览器加密随机数生成强密码，可选长度和字符类型，不联网。
+- [随机数与抽签](https://yuntai.dpdns.org/tools/random.html): 生成指定范围随机数，或从名单里公平抽一个人，适合抽奖和点名。
+- [单位换算](https://yuntai.dpdns.org/tools/unit-convert.html): 长度、重量、数据、面积、体积和温度单位快速换算。
+- [日期计算器](https://yuntai.dpdns.org/tools/date-calc.html): 计算两个日期相差天数，或推算多少天前后的日期。
+- [BMI 计算器](https://yuntai.dpdns.org/tools/bmi.html): 根据身高体重计算 BMI 和健康体重范围，仅作粗略参考。
+- [贷款计算器](https://yuntai.dpdns.org/tools/loan.html): 等额本息与等额本金月供、总利息快速测算，适合房贷车贷。
