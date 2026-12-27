@@ -386,7 +386,298 @@
           setOut('output', '首月还款：' + first.toFixed(2) + ' 元\n末月还款：' + last.toFixed(2) + ' 元\n每月递减：' + (base*monthlyRate).toFixed(2) + ' 元\n总利息：' + interest.toFixed(2) + ' 元');
         }
       });
+    },
+    'qr-code'() {
+      let dataUrl = '';
+      const gen = () => {
+        const text = val('input').trim();
+        if (!text) throw new Error('请输入链接或文字');
+        if (typeof qrcode !== 'function') throw new Error('二维码库加载中，请稍后再试');
+        const level = val('qrLevel') || 'M';
+        let qr = null;
+        for (let type = 0; type <= 40; type++) {
+          try { qr = qrcode(type, level); qr.addData(text, 'Byte'); qr.make(); break; }
+          catch (e) { qr = null; }
+        }
+        if (!qr) throw new Error('内容太长，换短一点的链接或降低容错率');
+        const size = Number(val('qrSize') || 512);
+        const count = qr.getModuleCount();
+        const quiet = 4;
+        const cell = Math.max(1, Math.floor(size / (count + quiet * 2)));
+        const dim = cell * (count + quiet * 2);
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = dim;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, dim, dim);
+        ctx.fillStyle = '#111116';
+        for (let r = 0; r < count; r++) for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
+        }
+        dataUrl = canvas.toDataURL('image/png');
+        const img = $('preview'); img.src = dataUrl; img.style.display = 'block';
+        $('downloadBtn').disabled = false;
+        msg('二维码已生成，' + dim + '×' + dim + 'px');
+      };
+      click('runBtn', gen);
+      click('downloadBtn', () => { if (dataUrl) download('yuntai-qrcode.png', dataUrl); });
+      on('qrFile', 'change', async () => {
+        const file = $('qrFile').files[0];
+        if (!file) return;
+        if (!('BarcodeDetector' in window)) {
+          setOut('output', '当前浏览器不支持二维码识别（建议用 Chrome 或安卓浏览器）。生成二维码不受影响。');
+          return;
+        }
+        try {
+          const bitmap = await createImageBitmap(file);
+          const detector = new BarcodeDetector({ formats: ['qr_code'] });
+          const codes = await detector.detect(bitmap);
+          setOut('output', codes.length ? codes.map(c => c.rawValue).join('\n') : '没有识别到二维码，换一张清晰、正对的图试试');
+          msg(codes.length ? '识别成功' : '未识别到二维码');
+        } catch (e) { msg(e.message || String(e), true); }
+      });
+    },
+    'image-convert'() {
+      let blobUrl = '', outName = 'converted.png';
+      const loadImage = file => new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('图片读取失败，换一张试试'));
+        img.src = URL.createObjectURL(file);
+      });
+      const toBmp = canvas => {
+        const w = canvas.width, h = canvas.height;
+        const ctx = canvas.getContext('2d');
+        const data = ctx.getImageData(0, 0, w, h).data;
+        const rowSize = Math.ceil(w * 3 / 4) * 4;
+        const fileSize = 54 + rowSize * h;
+        const buf = new ArrayBuffer(fileSize);
+        const view = new DataView(buf);
+        view.setUint8(0, 0x42); view.setUint8(1, 0x4D);
+        view.setUint32(2, fileSize, true); view.setUint32(10, 54, true);
+        view.setUint32(14, 40, true); view.setInt32(18, w, true); view.setInt32(22, h, true);
+        view.setUint16(26, 1, true); view.setUint16(28, 24, true);
+        view.setUint32(34, rowSize * h, true);
+        const bytes = new Uint8Array(buf);
+        for (let y = 0; y < h; y++) {
+          const srcRow = (h - 1 - y) * w * 4;
+          const dstRow = 54 + y * rowSize;
+          for (let x = 0; x < w; x++) {
+            const s = srcRow + x * 4, d = dstRow + x * 3;
+            bytes[d] = data[s + 2]; bytes[d + 1] = data[s + 1]; bytes[d + 2] = data[s];
+          }
+        }
+        return new Blob([buf], { type: 'image/bmp' });
+      };
+      click('runBtn', async () => {
+        const file = $('file').files[0];
+        if (!file) throw new Error('先选择一张图片');
+        const img = await loadImage(file);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        if (val('format') === 'image/jpeg' || val('format') === 'image/bmp') {
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        ctx.drawImage(img, 0, 0);
+        const format = val('format');
+        const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/bmp': 'bmp' }[format];
+        outName = file.name.replace(/\.[^.]+$/, '') + '.' + ext;
+        const blob = format === 'image/bmp' ? toBmp(canvas)
+          : await new Promise(res => canvas.toBlob(res, format, Number(val('quality') || 92) / 100));
+        if (!blob) throw new Error('当前浏览器不支持转成这个格式');
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+        blobUrl = URL.createObjectURL(blob);
+        const preview = $('preview'); preview.src = blobUrl; preview.style.display = 'block';
+        $('downloadBtn').disabled = false;
+        msg('转换完成：' + canvas.width + '×' + canvas.height + '，约 ' + Math.max(1, Math.round(blob.size / 1024)) + ' KB');
+      });
+      click('downloadBtn', () => { if (blobUrl) download(outName, blobUrl); });
+    },
+    'pdf-tools'() {
+      const savePdf = async (doc, name) => {
+        const bytes = await doc.save();
+        const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+        download(name, url);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      };
+      const needLib = () => {
+        if (!window.PDFLib) throw new Error('PDF 库加载中，请稍后再试');
+        return window.PDFLib.PDFDocument;
+      };
+      click('mergeBtn', async () => {
+        const files = [...$('pdfFiles').files];
+        if (files.length < 2) throw new Error('合并至少选择 2 个 PDF');
+        const PDFDocument = needLib();
+        const merged = await PDFDocument.create();
+        let total = 0;
+        for (const file of files) {
+          const src = await PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
+          const pages = await merged.copyPages(src, src.getPageIndices());
+          pages.forEach(p => merged.addPage(p));
+          total += src.getPageCount();
+        }
+        await savePdf(merged, 'yuntai-merged.pdf');
+        setOut('output', '已合并 ' + files.length + ' 个 PDF，共 ' + total + ' 页，开始下载。');
+        msg('合并完成，文件未上传');
+      });
+      click('splitBtn', async () => {
+        const file = $('splitFile').files[0];
+        if (!file) throw new Error('先选择要拆分的 PDF');
+        const PDFDocument = needLib();
+        const src = await PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
+        const count = src.getPageCount();
+        const spec = val('pages').trim();
+        let indices = [];
+        if (!spec) {
+          for (let i = 0; i < count; i++) {
+            const doc = await PDFDocument.create();
+            const [page] = await doc.copyPages(src, [i]);
+            doc.addPage(page);
+            await savePdf(doc, 'page-' + (i + 1) + '.pdf');
+          }
+          setOut('output', '已逐页拆分 ' + count + ' 页，浏览器会逐个下载，请允许本站下载多个文件。');
+          return;
+        }
+        spec.split(/[,，]/).forEach(part => {
+          const m = part.trim().match(/^(\d+)(?:\s*[-~]\s*(\d+))?$/);
+          if (!m) throw new Error('页码格式不对，例如 1,3,5-8');
+          const from = Number(m[1]), to = m[2] ? Number(m[2]) : from;
+          for (let p = from; p <= to; p++) if (p >= 1 && p <= count) indices.push(p - 1);
+        });
+        indices = [...new Set(indices)];
+        if (!indices.length) throw new Error('页码超出范围，这个 PDF 共 ' + count + ' 页');
+        const doc = await PDFDocument.create();
+        const pages = await doc.copyPages(src, indices);
+        pages.forEach(p => doc.addPage(p));
+        await savePdf(doc, 'yuntai-pages.pdf');
+        setOut('output', '已提取 ' + indices.length + ' 页（共 ' + count + ' 页），开始下载。');
+        msg('拆分完成，文件未上传');
+      });
+      click('imgPdfBtn', async () => {
+        const files = [...$('imgFiles').files];
+        if (!files.length) throw new Error('先选择 JPG 或 PNG 图片');
+        const PDFDocument = needLib();
+        const doc = await PDFDocument.create();
+        for (const file of files) {
+          const bytes = await file.arrayBuffer();
+          const image = file.type === 'image/png' ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+          const page = doc.addPage([image.width, image.height]);
+          page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
+        }
+        await savePdf(doc, 'yuntai-images.pdf');
+        setOut('output', '已把 ' + files.length + ' 张图片转成 PDF，开始下载。');
+        msg('转换完成，文件未上传');
+      });
+    },
+    'exif'() {
+      let cleanUrl = '';
+      const parseExif = buffer => {
+        const view = new DataView(buffer);
+        if (view.getUint16(0) !== 0xFFD8) return null;
+        let offset = 2;
+        while (offset < view.byteLength - 4) {
+          const marker = view.getUint16(offset);
+          const length = view.getUint16(offset + 2);
+          if (marker === 0xFFE1 && view.getUint32(offset + 4) === 0x45786966) {
+            const tiff = offset + 10;
+            const little = view.getUint16(tiff) === 0x4949;
+            const u16 = o => view.getUint16(o, little);
+            const u32 = o => view.getUint32(o, little);
+            const tags = {};
+            const readIfd = (ifdOffset, store) => {
+              const entries = u16(tiff + ifdOffset);
+              for (let i = 0; i < entries; i++) {
+                const entry = tiff + ifdOffset + 2 + i * 12;
+                const tag = u16(entry), type = u16(entry + 2), num = u32(entry + 4);
+                const sizes = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 };
+                const total = (sizes[type] || 1) * num;
+                const valueOffset = total <= 4 ? entry + 8 : tiff + u32(entry + 8);
+                if (type === 2) {
+                  let text = '';
+                  for (let j = 0; j < num - 1; j++) text += String.fromCharCode(view.getUint8(valueOffset + j));
+                  store[tag] = text.trim();
+                } else if (type === 3) store[tag] = u16(valueOffset);
+                else if (type === 4 || type === 9) store[tag] = u32(valueOffset);
+                else if (type === 5 || type === 10) {
+                  const vals = [];
+                  for (let j = 0; j < num; j++) vals.push(u32(valueOffset + j * 8) / Math.max(1, u32(valueOffset + j * 8 + 4)));
+                  store[tag] = vals;
+                }
+              }
+            };
+            readIfd(u32(tiff + 4), tags);
+            const exif = {}, gps = {};
+            if (tags[0x8769]) readIfd(tags[0x8769], exif);
+            if (tags[0x8825]) readIfd(tags[0x8825], gps);
+            return { tags, exif, gps };
+          }
+          offset += 2 + length;
+        }
+        return null;
+      };
+      click('runBtn', async () => {
+        const file = $('file').files[0];
+        if (!file) throw new Error('先选择一张照片');
+        const preview = $('preview');
+        preview.src = URL.createObjectURL(file); preview.style.display = 'block';
+        const info = parseExif(await file.arrayBuffer());
+        const lines = ['文件：' + file.name + '（约 ' + Math.max(1, Math.round(file.size / 1024)) + ' KB）'];
+        if (!info) {
+          lines.push('没有读到 EXIF 信息（可能已被清除，或不是相机原图）。');
+        } else {
+          const t = info.tags, e = info.exif, g = info.gps;
+          if (t[0x010F] || t[0x0110]) lines.push('相机：' + [t[0x010F], t[0x0110]].filter(Boolean).join(' '));
+          if (e[0x9003] || t[0x0132]) lines.push('拍摄时间：' + (e[0x9003] || t[0x0132]));
+          if (e[0xA002] && e[0xA003]) lines.push('尺寸：' + e[0xA002] + ' × ' + e[0xA003]);
+          if (e[0x8827]) lines.push('ISO：' + e[0x8827]);
+          if (Array.isArray(e[0x829D])) lines.push('光圈：f/' + e[0x829D][0].toFixed(1));
+          if (Array.isArray(g[2]) && Array.isArray(g[4])) {
+            const toDeg = v => (v[0] + v[1] / 60 + v[2] / 3600).toFixed(6);
+            lines.push('⚠ GPS 位置：' + toDeg(g[2]) + '° ' + (g[1] || '') + ', ' + toDeg(g[4]) + '° ' + (g[3] || '') + '（发原图会暴露拍摄地点）');
+          }
+          if (lines.length === 1) lines.push('有 EXIF 段，但没有常见的相机/时间/GPS 字段。');
+        }
+        setOut('output', lines.join('\n'));
+        $('cleanBtn').disabled = false;
+        msg('读取完成，照片未上传');
+      });
+      click('cleanBtn', async () => {
+        const file = $('file').files[0];
+        if (!file) throw new Error('先选择一张照片');
+        const img = new Image();
+        await new Promise((resolve, reject) => {
+          img.onload = resolve; img.onerror = reject;
+          img.src = URL.createObjectURL(file);
+        });
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.95));
+        if (cleanUrl) URL.revokeObjectURL(cleanUrl);
+        cleanUrl = URL.createObjectURL(blob);
+        download(file.name.replace(/\.[^.]+$/, '') + '-clean.jpg', cleanUrl);
+        msg('已清除 EXIF 并下载，画质基本无损');
+      });
+    },
+    'link-clean'() {
+      sample('sampleBtn', '看看这个视频 https://www.bilibili.com/video/BV1xx411c7mD/?spm_id_from=333.337.search-card.all.click&vd_source=abcdef123456 分享给你');
+      const trackers = /^(utm_|spm_|vd_source|share_|from_|ref_|source$|campaign|gclid|fbclid|igshid|si$|feature$|_t$|_r$|is_from_webapp|sender_device|web_id|mid$|u_code|share_token|tt_from|previous_page|share_medium|share_plat|share_session_id|share_source|share_tag|timestamp$|unique_k|enter_from|enter_method|from_source|from_spmid|from_source$)/i;
+      click('runBtn', () => {
+        const text = val('input');
+        const found = text.match(/https?:\/\/[^\s，。；、"'）)]+/g) || [];
+        if (!found.length) throw new Error('没有找到链接，把分享文案整段粘贴进来也可以');
+        const cleaned = found.map(raw => {
+          try {
+            const url = new URL(raw);
+            [...url.searchParams.keys()].forEach(k => { if (trackers.test(k)) url.searchParams.delete(k); });
+            return url.toString();
+          } catch { return raw; }
+        });
+        setOut('output', [...new Set(cleaned)].join('\n'));
+        msg('已清洗 ' + cleaned.length + ' 条链接的跟踪参数');
+      });
     }
+
   };
 
   if (handlers[tool]) {
