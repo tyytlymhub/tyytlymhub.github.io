@@ -77,7 +77,7 @@
   const writeList = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   let favorites = readList(favKey);
 
-  $$('.tool-card').forEach(card => {
+  $$('.tool-card, .tool-row').forEach(card => {
     const slug = card.dataset.slug;
     const fav = card.querySelector('.fav');
     if (fav) {
@@ -111,7 +111,7 @@
     wrap.style.display = '';
     grid.innerHTML = '';
     slugs.forEach(slug => {
-      const source = document.querySelector('.tool-card[data-slug="' + slug + '"]');
+      const source = document.querySelector('.tool-card[data-slug="' + slug + '"], .tool-row[data-slug="' + slug + '"]');
       if (!source) return;
       const clone = source.cloneNode(true);
       const fav = clone.querySelector('.fav');
@@ -123,7 +123,7 @@
 
   // 首页搜索与分类
   const search = $('#toolSearch');
-  const cards = $$('#allTools .tool-card');
+  const cards = $$('#allTools .tool-card, #allTools .tool-row');
   const empty = $('#noTools');
   let category = 'all';
   function filter() {
@@ -142,6 +142,13 @@
   $$('.cats button').forEach(btn => btn.addEventListener('click', () => {
     $$('.cats button').forEach(b => b.classList.toggle('on', b === btn));
     category = btn.dataset.category; filter();
+  }));
+  // 工具台卡片：跳到目录并按分类过滤
+  $$('[data-suite-cat]').forEach(btn => btn.addEventListener('click', () => {
+    category = btn.dataset.suiteCat;
+    $$('.cats button').forEach(b => b.classList.toggle('on', b.dataset.category === category));
+    filter();
+    document.getElementById('tools').scrollIntoView({ behavior: 'smooth' });
   }));
   const searchBtn = $('#searchBtn');
   if (searchBtn) searchBtn.addEventListener('click', () => {

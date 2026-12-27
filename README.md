@@ -4,6 +4,10 @@
 
 👉 在线使用：https://yuntai.dpdns.org/
 
+## 万能计算器
+
+[万能计算器](https://yuntai.dpdns.org/calculator.html)：标准计算、BMI、贷款月供、单位换算、日期、随机抽签、颜色配色，一个页面全搞定。
+
 ## 工具列表
 - [JSON 格式化](https://yuntai.dpdns.org/tools/json-format.html): 在线格式化、压缩和校验 JSON，快速定位结构问题，代码不上传服务器。
 - [Base64 编解码](https://yuntai.dpdns.org/tools/base64.html): 支持中文的 Base64 编码与解码，适合接口调试和文本转换。

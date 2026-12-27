@@ -200,3 +200,51 @@ input[type=file]{width:100%;border:1px dashed var(--border);border-radius:15px;p
   .section-head{display:block}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* 工具台与万能计算器 */
+.suite-calc{display:grid;grid-template-columns:1.05fr 1fr;gap:26px;border-radius:28px;padding:clamp(26px,5vw,44px);color:#fff;position:relative;overflow:hidden;background:linear-gradient(120deg,#073b2c,#0da678 52%,#6674ff);box-shadow:var(--shadow);transition:transform .4s var(--ease)}
+.suite-calc:hover{transform:translateY(-4px)}
+.suite-tag{display:inline-block;padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.16);font-size:12.5px;font-weight:750;letter-spacing:.12em}
+.suite-calc h3{font-size:clamp(32px,5vw,48px);letter-spacing:-.035em;margin:16px 0 12px}
+.suite-calc p{line-height:1.8;color:rgba(255,255,255,.88);margin:0 0 22px}
+.suite-go{font-weight:800}
+.suite-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:center}
+.suite-modes span{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:13px 15px;font-weight:750;font-size:14.5px}
+.suite-modes small{display:block;font-weight:400;color:rgba(255,255,255,.78);font-size:12px;line-height:1.55;margin-top:3px}
+.suite-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:16px}
+.suite{text-align:left;cursor:pointer;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--border);border-radius:var(--radius);padding:24px;transition:transform .4s var(--ease),box-shadow .4s}
+.suite:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+.suite b{display:block;font-size:18px;margin-bottom:8px}
+.suite small{display:block;color:var(--muted);font-size:13px;line-height:1.7;min-height:44px}
+.suite span{color:var(--accent);font-weight:750;font-size:13.5px}
+.tool-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.tool-row{display:flex;align-items:center;gap:14px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--border);border-radius:17px;padding:15px 17px;transition:transform .35s var(--ease),box-shadow .35s,border-color .3s}
+.tool-row:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--accent) 55%,var(--border))}
+.row-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-weight:850;font-size:14px;color:#fff;flex:none}
+.row-main{flex:1;min-width:0}
+.row-main b{display:block;font-size:15.5px}
+.row-main small{display:block;color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-cat{color:var(--muted);font-size:12px;white-space:nowrap}
+.row-fav{position:static;width:31px;height:31px;flex:none}
+.row-go{color:var(--accent);font-weight:800}
+.calc-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:30px 0 18px}
+.calc-tabs button{border:1px solid var(--border);background:color-mix(in srgb,var(--panel) 60%,transparent);cursor:pointer;padding:11px 17px;border-radius:17px;color:var(--muted);font-weight:750;text-align:left;transition:.3s var(--spring)}
+.calc-tabs button small{display:block;font-weight:400;font-size:11.5px;margin-top:2px;opacity:.85}
+.calc-tabs button:hover{transform:translateY(-2px);color:var(--text)}
+.calc-tabs button.on{background:var(--text);color:var(--bg);border-color:transparent}
+.calc-panel{margin-top:0;animation:rise .5s var(--ease) both}
+.calc-note{color:var(--muted);font-size:12.5px;line-height:1.65;margin:10px 0 0}
+.calc-result{margin-top:18px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border));background:color-mix(in srgb,var(--accent) 8%,var(--panel2));border-radius:16px;padding:18px 20px;font-size:19px;font-weight:780;letter-spacing:-.01em;line-height:1.6;word-break:break-word;min-height:64px}
+.calc-result:empty:before{content:"结果会显示在这里";color:var(--muted);font-size:14px;font-weight:400}
+.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:18px;max-width:430px}
+.keypad button{border:1px solid var(--border);background:var(--panel2);border-radius:15px;padding:16px 0;font-size:18px;font-weight:750;cursor:pointer;transition:.25s var(--spring)}
+.keypad button:hover{transform:translateY(-2px);border-color:var(--accent);color:var(--accent)}
+.keypad button:active{transform:scale(.94)}
+@media(max-width:720px){
+  .suite-calc{grid-template-columns:1fr}
+  .suite-modes{grid-template-columns:1fr 1fr}
+  .tool-list{grid-template-columns:1fr}
+  .row-cat{display:none}
+  .row-main small{white-space:normal}
+  nav a.calc-link{display:block}
+  .calc-tabs button{flex:1 1 42%}
+}
