@@ -22,7 +22,6 @@
 <a class="logo" href="index.html">Yun<em>Tai</em><small>TOOLS</small></a>
 <nav>
 <a href="index.html#tools">全部工具</a>
-<a class="calc-link" href="calculator.html">万能计算器</a>
 <a class="trial" href="prob.html">模型试用</a>
 <a href="index.html#about">关于</a>
 <button id="loginBtn" type="button"><span class="avatar">Y</span><span data-login-label>登录</span></button>
@@ -33,14 +32,14 @@
 <section class="hero">
   <div class="kicker">Free Tools · No Upload</div>
   <h1>好用的小工具，<br><span class="grad">打开就能用。</span></h1>
-  <p>一个万能计算器，加上文本、开发、图片、安全工具台。全部在你的浏览器本地运行，不上传数据，不用注册，不用付费。</p>
+  <p>文本、开发、图片、安全、生活工具，打开就能用。全部在你的浏览器本地运行，不上传数据，不用注册，不用付费。</p>
   <div class="search">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="toolSearch" type="search" placeholder="搜索工具，例如：JSON、图片压缩、密码" aria-label="搜索工具">
     <button id="searchBtn" type="button">搜索</button>
   </div>
   <div class="stats">
-    <span><b>26</b> 个工具</span><span><b>100%</b> 本地处理</span><span><b>0 元</b> 免费使用</span><span><b>无需</b> 注册登录</span>
+    <span><b>27</b> 个工具</span><span><b>100%</b> 本地处理</span><span><b>0 元</b> 免费使用</span><span><b>无需</b> 注册登录</span>
   </div>
 </section>
 
@@ -49,32 +48,19 @@
   <div class="grid" id="savedGrid"></div>
 </section>
 
-<section class="section" id="suites">
-  <div class="section-head"><div><h2>工具台</h2><p>同类功能收进一个入口，不用在一堆卡片里翻。点开就是工作台，模式随手切换。</p></div></div>
-  <a class="suite-calc" href="calculator.html">
-    <div class="suite-calc-main">
-      <span class="suite-tag">主打 · 一个顶七个</span>
-      <h3>万能计算器</h3>
-      <p>以前要开七个页面算的东西，现在一个页面全搞定。每个模式下面都有小字说明，输入即出结果。</p>
-      <span class="suite-go">打开万能计算器 →</span>
-    </div>
-    <div class="suite-modes"><span>标准计算<small>四则运算、括号、百分号、乘方，输入即出结果</small></span><span>BMI<small>身高体重算身体质量指数和健康体重范围</small></span><span>贷款月供<small>房贷车贷等额本息 / 等额本金测算</small></span><span>单位换算<small>长度、重量、数据、面积、体积、温度</small></span><span>日期<small>日期相差天数、多少天前后的日期</small></span><span>随机抽签<small>随机数生成、名单抽奖点名</small></span><span>颜色配色<small>HEX / RGB / HSL 互转、一键配色</small></span></div>
-  </a>
-  <div class="suite-grid">
-    <button class="suite" type="button" data-suite-cat="text"><b>文本工具台</b><small>字数统计、去重排序、大小写、Markdown、文本对比、摩斯电码</small><span>查看全部 →</span></button>
-    <button class="suite" type="button" data-suite-cat="dev"><b>开发工具台</b><small>JSON、Base64、URL、JWT、UUID、时间戳、正则、CSV、HTML 实体</small><span>查看全部 →</span></button>
-    <button class="suite" type="button" data-suite-cat="image"><b>图片工具台</b><small>图片压缩缩放、图片转 Base64，全程本地不上传原图</small><span>查看全部 →</span></button>
-    <button class="suite" type="button" data-suite-cat="security"><b>安全工具台</b><small>强密码生成、Hash 哈希计算，本地生成不联网</small><span>查看全部 →</span></button>
-  </div>
-</section>
-
 <section class="section" id="tools">
   <div class="section-head"><div><h2>全部工具目录</h2><p>每个工具也有独立页面，方便收藏和分享。点星标收藏，常用工具会出现在上方。</p></div></div>
   <div class="cats">
     <button class="on" data-category="all" type="button">全部</button>
     <button data-category="text" type="button">文本工具</button><button data-category="dev" type="button">开发工具</button><button data-category="image" type="button">图片工具</button><button data-category="life" type="button">生活工具</button><button data-category="security" type="button">安全工具</button>
   </div>
-  <div class="tool-list" id="allTools"><a class="tool-row" href="tools/json-format.html" data-slug="json-format" data-category="dev" data-search="JSON 格式化 在线格式化、压缩和校验 JSON，快速定位结构问题，代码不上传服务器。 json格式化 json校验 json压缩 在线json 开发工具">
+  <div class="tool-list" id="allTools"><a class="tool-row" href="calculator.html" data-slug="calculator" data-category="life" data-search="万能计算器 标准计算 BMI 贷款月供 单位换算 日期 随机抽签 颜色配色 生活工具">
+<span class="row-icon" style="background:linear-gradient(135deg,#0da678,#6674ff)">=</span>
+<span class="row-main"><b>万能计算器</b><small>标准计算、BMI、贷款、单位、日期、随机、颜色，一个页面全搞定</small></span>
+<span class="row-cat">生活工具</span>
+<button class="fav row-fav" type="button" aria-label="收藏万能计算器">☆</button>
+<span class="row-go">→</span></a>
+<a class="tool-row" href="tools/json-format.html" data-slug="json-format" data-category="dev" data-search="JSON 格式化 在线格式化、压缩和校验 JSON，快速定位结构问题，代码不上传服务器。 json格式化 json校验 json压缩 在线json 开发工具">
 <span class="row-icon" style="background:linear-gradient(135deg,#0da678,#6674ff)">{ }</span>
 <span class="row-main"><b>JSON 格式化</b><small>在线格式化、压缩和校验 JSON，快速定位结构问题，代码不上传服务器。</small></span>
 <span class="row-cat">开发工具</span>
