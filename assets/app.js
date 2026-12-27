@@ -146,6 +146,13 @@
       if (show) shown++;
     });
     if (empty) empty.style.display = shown ? 'none' : 'block';
+    // 首页：有搜索词显示结果、隐藏分类；清空回到分类卡片
+    const catSection = $('#categories');
+    const searchSection = $('#searchSection');
+    if (catSection && searchSection) {
+      catSection.style.display = q ? 'none' : '';
+      searchSection.style.display = q ? '' : 'none';
+    }
   }
   if (search) search.addEventListener('input', filter);
   $$('.cats button').forEach(btn => btn.addEventListener('click', () => {
@@ -157,14 +164,17 @@
     category = btn.dataset.suiteCat;
     $$('.cats button').forEach(b => b.classList.toggle('on', b.dataset.category === category));
     filter();
-    document.getElementById('tools').scrollIntoView({ behavior: 'smooth' });
+    const t = document.getElementById('categories');
+    if (t) t.scrollIntoView({ behavior: 'smooth' });
   }));
   const searchBtn = $('#searchBtn');
-  if (searchBtn) searchBtn.addEventListener('click', () => {
-    document.getElementById('tools').scrollIntoView({ behavior: 'smooth' });
-  });
+  const scrollToTools = () => {
+    const target = document.getElementById(search && search.value.trim() ? 'searchSection' : 'categories');
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  };
+  if (searchBtn) searchBtn.addEventListener('click', scrollToTools);
   if (search) search.addEventListener('keydown', e => {
-    if (e.key === 'Enter') document.getElementById('tools').scrollIntoView({ behavior: 'smooth' });
+    if (e.key === 'Enter') scrollToTools();
   });
 
   // 通用复制

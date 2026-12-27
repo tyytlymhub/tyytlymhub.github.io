@@ -3,6 +3,12 @@
   <url><loc>https://yuntai.dpdns.org/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://yuntai.dpdns.org/calculator.html</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://yuntai.dpdns.org/prob.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://yuntai.dpdns.org/category/life.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://yuntai.dpdns.org/category/convert.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://yuntai.dpdns.org/category/text.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://yuntai.dpdns.org/category/dev.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://yuntai.dpdns.org/category/image.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://yuntai.dpdns.org/category/security.html</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://yuntai.dpdns.org/tools/json-format.html</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://yuntai.dpdns.org/tools/base64.html</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://yuntai.dpdns.org/tools/url-codec.html</loc><changefreq>weekly</changefreq></url>
