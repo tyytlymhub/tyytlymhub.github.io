@@ -40,15 +40,24 @@
   window.ytLoggedIn = loggedIn;
   window.ytEmail = email;
 
+  const logoutModal = $('#logoutModal');
+  function openLogout() { if (logoutModal) { logoutModal.classList.add('open'); document.body.style.overflow = 'hidden'; } }
+  function closeLogout() { if (logoutModal) { logoutModal.classList.remove('open'); document.body.style.overflow = ''; } }
   if (loginBtn) loginBtn.addEventListener('click', () => {
-    if (loggedIn) {
-      if (confirm('确定要退出登录吗？')) {
-        localStorage.removeItem('yt_token');
-        localStorage.removeItem('yt_email');
-        location.reload();
-      }
-    } else openLogin();
+    if (loggedIn) openLogout(); else openLogin();
   });
+  if (logoutModal) {
+    logoutModal.addEventListener('click', e => { if (e.target === logoutModal) closeLogout(); });
+    const cancel = logoutModal.querySelector('[data-close-logout]');
+    if (cancel) cancel.addEventListener('click', closeLogout);
+    const confirmBtn = $('#confirmLogout');
+    if (confirmBtn) confirmBtn.addEventListener('click', () => {
+      localStorage.removeItem('yt_token');
+      localStorage.removeItem('yt_email');
+      location.reload();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLogout(); });
+  }
   if (modal) {
     modal.addEventListener('click', e => { if (e.target === modal) closeLogin(); });
     const close = modal.querySelector('[data-close-login]');
