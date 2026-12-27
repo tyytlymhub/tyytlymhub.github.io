@@ -3,274 +3,233 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YunTai</title>
-<meta name="description" content="YunTai 工作室 — AI 小模型与思考链的实验场。">
-<style>
-  :root{
-    --bg:#fbfbfc; --panel:#ffffff; --panel-2:#f4f4f6; --text:#0d0d0f; --muted:#6e6e7a;
-    --border:rgba(0,0,0,.08); --accent:#10a37f; --accent-2:#6d7cff;
-    --shadow:0 12px 40px rgba(0,0,0,.08); --radius:20px;
-    --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.45,.64,1);
-  }
-  @media (prefers-color-scheme: dark){
-    :root{ --bg:#171717; --panel:#212121; --panel-2:#2a2a2a; --text:#f2f2f2; --muted:#a3a3ad;
-      --border:rgba(255,255,255,.09); --accent:#19c37d; --accent-2:#8b93ff;
-      --shadow:0 12px 40px rgba(0,0,0,.45); }
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--text);overflow-x:hidden;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-    -webkit-font-smoothing:antialiased;transition:background .5s var(--ease),color .5s var(--ease)}
-  a{color:inherit;text-decoration:none}
-  /* 背景光晕 */
-  .glow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-  .glow i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;
-    animation:drift 18s ease-in-out infinite alternate}
-  .glow i:nth-child(1){width:520px;height:520px;left:-140px;top:-180px;
-    background:radial-gradient(circle,var(--accent),transparent 65%)}
-  .glow i:nth-child(2){width:460px;height:460px;right:-160px;top:6%;
-    background:radial-gradient(circle,var(--accent-2),transparent 65%);animation-delay:-6s}
-  .glow i:nth-child(3){width:380px;height:380px;left:38%;bottom:-220px;
-    background:radial-gradient(circle,#ff8fb2,transparent 65%);animation-delay:-12s;opacity:.32}
-  @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,40px) scale(1.12)}}
-  /* 顶栏 */
-  header{position:sticky;top:0;z-index:20;backdrop-filter:blur(22px) saturate(1.6);
-    -webkit-backdrop-filter:blur(22px) saturate(1.6);
-    background:color-mix(in srgb,var(--bg) 34%,transparent);border-bottom:1px solid transparent;
-    mask-image:linear-gradient(to bottom,black 72%,transparent);
-    -webkit-mask-image:linear-gradient(to bottom,black 72%,transparent)}
-  .bar{max-width:1020px;margin:0 auto;padding:13px 20px;display:flex;align-items:center;gap:18px;position:relative;z-index:1}
-  .logo{font-weight:800;font-size:19px;letter-spacing:-.02em}
-  .logo em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--accent-2));
-    -webkit-background-clip:text;background-clip:text;color:transparent}
-  /* 滑动指示器导航 */
-  nav{margin-left:auto;position:relative;display:flex;
-    background:color-mix(in srgb,var(--panel) 38%,transparent);
-    backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
-    border:1px solid color-mix(in srgb,var(--border) 55%,transparent);border-radius:999px;padding:4px}
-  nav .pill{position:absolute;top:4px;bottom:4px;border-radius:999px;
-    background:color-mix(in srgb,var(--panel) 62%,transparent);
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    box-shadow:0 2px 12px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.35);
-    transition:left .45s var(--ease),width .45s var(--ease)}
-  nav button{position:relative;z-index:1;border:0;background:none;cursor:pointer;
-    padding:8px 15px;border-radius:999px;font-size:14px;white-space:nowrap;color:var(--muted);font-family:inherit;
-    transition:color .3s ease,transform .15s ease}
-  nav button:hover{color:var(--text)}
-  nav button:active{transform:scale(.94)}
-  nav button.on{color:var(--text);font-weight:600}
-  main{max-width:1020px;margin:0 auto;padding:0 20px 90px;position:relative;z-index:1}
-  /* 页面切换 */
-  .page{display:none}
-  .page.active{display:block;animation:pageIn .55s var(--ease) both}
-  .page.leaving{display:block;animation:pageOut .28s ease both}
-  @keyframes pageIn{from{opacity:0;transform:translateY(22px) scale(.995);filter:blur(6px)}
-    to{opacity:1;transform:none;filter:none}}
-  @keyframes pageOut{to{opacity:0;transform:translateY(-14px);filter:blur(4px)}}
-  /* 主页英雄 */
-  .hero{min-height:calc(100vh - 190px);display:flex;flex-direction:column;
-    align-items:center;justify-content:center;text-align:center;padding:40px 0}
-  .hero .kicker{font-size:13px;letter-spacing:.5em;text-indent:.5em;color:var(--muted);
-    text-transform:uppercase;animation:rise .8s var(--ease) both}
-  .hero h1{font-size:clamp(72px,16vw,168px);line-height:1.02;margin:10px 0 6px;font-weight:800;
-    letter-spacing:-.035em;animation:rise .9s .08s var(--ease) both;
-    background:linear-gradient(100deg,var(--text) 30%,var(--accent) 52%,var(--accent-2) 68%,var(--text) 88%);
-    background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-    animation:rise .9s .08s var(--ease) both,shine 7s 1s ease-in-out infinite}
-  @keyframes shine{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
-  .hero .sub{color:var(--muted);font-size:clamp(16px,3.4vw,20px);line-height:1.75;margin:14px 0 0;
-    animation:rise .9s .18s var(--ease) both}
-  @keyframes rise{from{opacity:0;transform:translateY(26px);filter:blur(8px)}
-    to{opacity:1;transform:none;filter:none}}
-  .cta{margin-top:40px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;
-    animation:rise .9s .3s var(--ease) both}
-  .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 30px;border-radius:999px;
-    font-size:16px;font-weight:550;cursor:pointer;
-    border:1px solid color-mix(in srgb,var(--border) 60%,transparent);
-    background:color-mix(in srgb,var(--panel) 42%,transparent);
-    backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
-    font-family:inherit;color:var(--text);will-change:transform;
-    transition:transform .35s var(--spring),box-shadow .35s ease,background .3s ease,border-color .3s ease,color .3s ease}
-  .btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:var(--shadow)}
-  .btn:active{transform:scale(.94);transition-duration:.09s}
-  .btn.primary{background:color-mix(in srgb,var(--text) 82%,transparent);color:var(--bg);
-    border-color:transparent;backdrop-filter:blur(18px) saturate(1.6);
-    -webkit-backdrop-filter:blur(18px) saturate(1.6)}
-  .btn.primary:hover{background:var(--accent);border-color:var(--accent);color:#fff}
-  .scroll-hint{margin-top:56px;color:var(--muted);font-size:13px;letter-spacing:.3em;text-indent:.3em;
-    animation:bob 2.4s ease-in-out infinite}
-  @keyframes bob{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(7px);opacity:1}}
-  /* 区块 */
-  .page-head{padding:56px 0 8px}
-  .page-head h2{font-size:clamp(32px,6vw,44px);margin:0 0 10px;letter-spacing:-.02em}
-  .page-head p{color:var(--muted);margin:0;font-size:16px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-top:30px}
-  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:26px;
-    transform-style:preserve-3d;will-change:transform;
-    transition:transform .45s var(--ease),box-shadow .45s ease,border-color .3s ease}
-  .card:hover{box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--accent) 55%,var(--border))}
-  .card .tag{display:inline-block;font-size:12px;color:var(--accent);
-    background:color-mix(in srgb,var(--accent) 12%,transparent);
-    padding:4px 12px;border-radius:999px;margin-bottom:14px}
-  .card h3{margin:0 0 9px;font-size:18px}
-  .card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.7}
-  .card .go{margin-top:18px;font-size:14px;color:var(--accent);font-weight:550;
-    display:inline-flex;align-items:center;gap:5px;transition:gap .3s var(--ease)}
-  .card:hover .go{gap:11px}
-  .links{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
-  .link-btn{display:inline-flex;flex-direction:column;padding:18px 26px;border-radius:var(--radius);
-    background:color-mix(in srgb,var(--panel) 46%,transparent);
-    backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);
-    border:1px solid color-mix(in srgb,var(--border) 60%,transparent);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
-    font-size:16px;font-weight:600;will-change:transform;
-    transition:transform .35s var(--spring),box-shadow .35s ease,border-color .3s ease}
-  .link-btn:hover{transform:translateY(-4px) scale(1.03);box-shadow:var(--shadow);
-    border-color:color-mix(in srgb,var(--accent) 55%,var(--border))}
-  .link-btn:active{transform:scale(.95);transition-duration:.09s}
-  .link-btn small{color:var(--muted);font-weight:400;font-size:13px;margin-top:3px}
-  .guestbook{margin-top:30px;background:var(--panel);border:1px dashed var(--border);
-    border-radius:var(--radius);padding:48px 24px;text-align:center;color:var(--muted)}
-  .guestbook .big{font-size:19px;color:var(--text);font-weight:650;margin-bottom:9px}
-  footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:30px 20px;
-    text-align:center;color:var(--muted);font-size:13px}
-  @media (prefers-reduced-motion: reduce){
-    *{transition:none!important;animation:none!important}
-    .page.active,.page.leaving{animation:none}
-  }
-</style>
+<title>YunTai 工具箱 - 免费在线工具集合，不上传数据</title>
+<meta name="description" content="26 个免费在线工具：JSON 格式化、图片压缩、字数统计、强密码生成、时间戳转换等。打开就能用，本地处理，不上传数据。">
+<link rel="canonical" href="https://yuntai.dpdns.org/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="YunTai 工具箱 - 免费在线工具集合，不上传数据">
+<meta property="og:description" content="26 个免费在线工具：JSON 格式化、图片压缩、字数统计、强密码生成、时间戳转换等。打开就能用，本地处理，不上传数据。">
+<meta property="og:url" content="https://yuntai.dpdns.org/">
+<meta name="theme-color" content="#0da678">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'self' mailto:; base-uri 'self'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230da678'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EY%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
 </head>
-<body>
+<body data-tool="">
 <div class="glow"><i></i><i></i><i></i></div>
-<header>
-  <div class="bar">
-    <a class="logo" href="#" data-nav="home">Yun<em>Tai</em></a>
-    <nav id="nav">
-      <span class="pill"></span>
-      <button data-nav="home" class="on">主页</button>
-      <button data-nav="works">作品</button>
-      <button data-nav="apps">应用</button>
-      <button data-nav="community">社群</button>
-    </nav>
-  </div>
-</header>
+<header><div class="bar">
+<a class="logo" href="index.html">Yun<em>Tai</em><small>TOOLS</small></a>
+<nav>
+<a href="index.html#tools">全部工具</a>
+<a class="trial" href="prob.html">模型试用</a>
+<a href="index.html#about">关于</a>
+<button id="loginBtn" type="button"><span class="avatar">Y</span><span data-login-label>登录</span></button>
+</nav>
+</div></header>
+
 <main>
-  <!-- 主页 -->
-  <div class="page active" id="page-home">
-    <div class="hero">
-      <div class="kicker">Welcome to</div>
-      <h1>YunTai</h1>
-      <p class="sub">一个小工作室，实验 AI 小模型与思考链。</p>
-      <div class="cta">
-        <button class="btn primary" data-nav="works">看看作品</button>
-        <button class="btn" data-nav="community">加入交流</button>
-      </div>
-      <div class="scroll-hint">· · ·</div>
-    </div>
+<section class="hero">
+  <div class="kicker">Free Tools · No Upload</div>
+  <h1>好用的小工具，<br><span class="grad">打开就能用。</span></h1>
+  <p>26 个免费在线工具，覆盖文本、开发、图片、安全和生活。全部在你的浏览器本地运行，不上传数据，不用注册，不用付费。</p>
+  <div class="search">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="toolSearch" type="search" placeholder="搜索工具，例如：JSON、图片压缩、密码" aria-label="搜索工具">
+    <button id="searchBtn" type="button">搜索</button>
   </div>
-
-  <!-- 作品 -->
-  <div class="page" id="page-works">
-    <div class="page-head"><h2>作品</h2><p>AI 小模型、思考链与相关实验，陆续往这里放。</p></div>
-    <div class="grid">
-      <div class="card">
-        <span class="tag">AI 小模型</span>
-        <h3>小模型实验</h3>
-        <p>自己动手写的小模型：轻量架构、本地可跑、结构上求新。做出来一个，这里放一个。</p>
-        <span class="go">敬请期待 →</span>
-      </div>
-      <div class="card">
-        <span class="tag">思考链</span>
-        <h3>思考链探索</h3>
-        <p>让模型在抽象空间里一步步想：链式推理、状态演化与可解释的中间过程。</p>
-        <span class="go">敬请期待 →</span>
-      </div>
-      <div class="card">
-        <span class="tag">研究</span>
-        <h3>世界模型与 JEPA 表示学习</h3>
-        <p>探索模型如何从观察中学习世界的结构：表示学习、防塌陷机制与轻量低延迟的世界模型设计。</p>
-        <span class="go">敬请期待 →</span>
-      </div>
-    </div>
+  <div class="stats">
+    <span><b>26</b> 个工具</span><span><b>100%</b> 本地处理</span><span><b>0 元</b> 免费使用</span><span><b>无需</b> 注册登录</span>
   </div>
+</section>
 
-  <!-- 应用 -->
-  <div class="page" id="page-apps">
-    <div class="page-head"><h2>应用</h2><p>可以直接打开用的工具与模型演示，陆续往这里放。</p></div>
-    <div class="grid">
-      <div class="card">
-        <span class="tag">即将上线</span>
-        <h3>第一个应用</h3>
-        <p>正在打磨中。做好的工具与演示会陈列在这里，点开就能用。</p>
-        <span class="go">敬请期待 →</span>
-      </div>
-    </div>
+<section class="section" id="savedSection" style="display:none">
+  <div class="section-head"><div><h2>收藏与最近使用</h2><p>只保存在你自己的浏览器里，下次打开直接接着用。</p></div></div>
+  <div class="grid" id="savedGrid"></div>
+</section>
+
+<section class="section" id="tools">
+  <div class="section-head"><div><h2>全部工具</h2><p>点开任意工具即可使用。觉得好用，点右上角星标收藏。</p></div></div>
+  <div class="cats">
+    <button class="on" data-category="all" type="button">全部</button>
+    <button data-category="text" type="button">文本工具</button><button data-category="dev" type="button">开发工具</button><button data-category="image" type="button">图片工具</button><button data-category="life" type="button">生活工具</button><button data-category="security" type="button">安全工具</button>
   </div>
+  <div class="grid" id="allTools"><a class="tool-card" href="tools/json-format.html" data-slug="json-format" data-category="dev" data-search="JSON 格式化 在线格式化、压缩和校验 JSON，快速定位结构问题，代码不上传服务器。 json格式化 json校验 json压缩 在线json 开发工具">
+<button class="fav" type="button" aria-label="收藏JSON 格式化">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#0da678,#6674ff)">{ }</div>
+<h3>JSON 格式化</h3><p>在线格式化、压缩和校验 JSON，快速定位结构问题，代码不上传服务器。</p>
+<div class="meta"><span>开发工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/base64.html" data-slug="base64" data-category="dev" data-search="Base64 编解码 支持中文的 Base64 编码与解码，适合接口调试和文本转换。 base64编码 base64解码 在线base64 开发工具">
+<button class="fav" type="button" aria-label="收藏Base64 编解码">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#6674ff,#9b5cff)">64</div>
+<h3>Base64 编解码</h3><p>支持中文的 Base64 编码与解码，适合接口调试和文本转换。</p>
+<div class="meta"><span>开发工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/url-codec.html" data-slug="url-codec" data-category="dev" data-search="URL 编解码 URL 参数编码与解码，支持完整链接和单个参数两种模式。 url编码 url解码 encodeURIComponent 开发工具">
+<button class="fav" type="button" aria-label="收藏URL 编解码">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#ff7a59,#ffb03a)">%</div>
+<h3>URL 编解码</h3><p>URL 参数编码与解码，支持完整链接和单个参数两种模式。</p>
+<div class="meta"><span>开发工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/jwt-decode.html" data-slug="jwt-decode" data-category="dev" data-search="JWT 解码 解析 JWT 的 Header 与 Payload，查看过期时间；只解码，不验证签名。 jwt解码 jwt解析 token解析 开发工具">
+<button class="fav" type="button" aria-label="收藏JWT 解码">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#0ea5e9,#22c55e)">JWT</div>
+<h3>JWT 解码</h3><p>解析 JWT 的 Header 与 Payload，查看过期时间；只解码，不验证签名。</p>
+<div class="meta"><span>开发工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/hash.html" data-slug="hash" data-category="security" data-search="Hash 哈希计算 计算 SHA-1、SHA-256、SHA-384、SHA-512 哈希值，本地完成。 sha256在线 hash计算 哈希计算 安全工具">
+<button class="fav" type="button" aria-label="收藏Hash 哈希计算">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#ec4899,#8b5cf6)">#</div>
+<h3>Hash 哈希计算</h3><p>计算 SHA-1、SHA-256、SHA-384、SHA-512 哈希值，本地完成。</p>
+<div class="meta"><span>安全工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/uuid.html" data-slug="uuid" data-category="dev" data-search="UUID 生成器 批量生成标准 UUID v4，适合数据库主键和测试数据。 uuid生成 guid生成 在线uuid 开发工具">
+<button class="fav" type="button" aria-label="收藏UUID 生成器">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">ID</div>
+<h3>UUID 生成器</h3><p>批量生成标准 UUID v4，适合数据库主键和测试数据。</p>
+<div class="meta"><span>开发工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/timestamp.html" data-slug="timestamp" data-category="dev" data-search="时间戳转换 秒级、毫秒级 Unix 时间戳与日期时间互转，并显示当前时间戳。 时间戳转换 unix时间戳 timestamp 开发工具">
+<button class="fav" type="button" aria-label="收藏时间戳转换">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#0da678,#6674ff)">◷</div>
+<h3>时间戳转换</h3><p>秒级、毫秒级 Unix 时间戳与日期时间互转，并显示当前时间戳。</p>
+<div class="meta"><span>开发工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/regex.html" data-slug="regex" data-category="dev" data-search="正则表达式测试 在线测试正则表达式，高亮全部匹配结果，适合日志和文本提取调试。 正则测试 正则表达式 在线regex 开发工具">
+<button class="fav" type="button" aria-label="收藏正则表达式测试">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#6674ff,#9b5cff)">.*</div>
+<h3>正则表达式测试</h3><p>在线测试正则表达式，高亮全部匹配结果，适合日志和文本提取调试。</p>
+<div class="meta"><span>开发工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/csv-json.html" data-slug="csv-json" data-category="dev" data-search="CSV 转 JSON 把 CSV 表格转换成 JSON 数组，支持带引号和逗号的字段。 csv转json csv to json 表格转json 开发工具">
+<button class="fav" type="button" aria-label="收藏CSV 转 JSON">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#ff7a59,#ffb03a)">CSV</div>
+<h3>CSV 转 JSON</h3><p>把 CSV 表格转换成 JSON 数组，支持带引号和逗号的字段。</p>
+<div class="meta"><span>开发工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/html-entity.html" data-slug="html-entity" data-category="dev" data-search="HTML 实体编解码 HTML 特殊字符转义与还原，避免标签被浏览器直接解析。 html转义 html实体 编解码 开发工具">
+<button class="fav" type="button" aria-label="收藏HTML 实体编解码">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#0ea5e9,#22c55e)">&amp;;</div>
+<h3>HTML 实体编解码</h3><p>HTML 特殊字符转义与还原，避免标签被浏览器直接解析。</p>
+<div class="meta"><span>开发工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/word-count.html" data-slug="word-count" data-category="text" data-search="字数统计 实时统计字数、中文字符、英文单词、行数、段落和预计阅读时间。 字数统计 在线数 字 字符统计 文本工具">
+<button class="fav" type="button" aria-label="收藏字数统计">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#ec4899,#8b5cf6)">Aa</div>
+<h3>字数统计</h3><p>实时统计字数、中文字符、英文单词、行数、段落和预计阅读时间。</p>
+<div class="meta"><span>文本工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/text-dedupe.html" data-slug="text-dedupe" data-category="text" data-search="文本去重排序 按行去除重复文本，可选去空格、删空行、忽略大小写和排序。 文本去重 按行去重 排序去重 文本工具">
+<button class="fav" type="button" aria-label="收藏文本去重排序">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">≡</div>
+<h3>文本去重排序</h3><p>按行去除重复文本，可选去空格、删空行、忽略大小写和排序。</p>
+<div class="meta"><span>文本工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/case-convert.html" data-slug="case-convert" data-category="text" data-search="大小写转换 英文大小写、标题格式、驼峰、帕斯卡、蛇形和短横线命名互转。 大小写转换 驼峰命名 snake_case kebab-case 文本工具">
+<button class="fav" type="button" aria-label="收藏大小写转换">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#0da678,#6674ff)">aA</div>
+<h3>大小写转换</h3><p>英文大小写、标题格式、驼峰、帕斯卡、蛇形和短横线命名互转。</p>
+<div class="meta"><span>文本工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/markdown-preview.html" data-slug="markdown-preview" data-category="text" data-search="Markdown 预览 实时预览 Markdown 标题、粗体、列表、引用、代码和链接。 markdown预览 md预览 在线markdown 文本工具">
+<button class="fav" type="button" aria-label="收藏Markdown 预览">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#6674ff,#9b5cff)">M↓</div>
+<h3>Markdown 预览</h3><p>实时预览 Markdown 标题、粗体、列表、引用、代码和链接。</p>
+<div class="meta"><span>文本工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/text-diff.html" data-slug="text-diff" data-category="text" data-search="文本对比 Diff 逐行对比两段文本，绿色显示新增、红色显示删除。 文本对比 diff 在线diff 代码对比 文本工具">
+<button class="fav" type="button" aria-label="收藏文本对比 Diff">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#ff7a59,#ffb03a)">±</div>
+<h3>文本对比 Diff</h3><p>逐行对比两段文本，绿色显示新增、红色显示删除。</p>
+<div class="meta"><span>文本工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/morse.html" data-slug="morse" data-category="text" data-search="摩斯电码转换 英文和数字与摩斯电码互转，单词之间用 / 分隔。 摩斯电码 morse code 转换 文本工具">
+<button class="fav" type="button" aria-label="收藏摩斯电码转换">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#0ea5e9,#22c55e)">···</div>
+<h3>摩斯电码转换</h3><p>英文和数字与摩斯电码互转，单词之间用 / 分隔。</p>
+<div class="meta"><span>文本工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/image-compress.html" data-slug="image-compress" data-category="image" data-search="图片压缩 在浏览器本地压缩和缩放图片，可调质量与格式，不上传原图。 图片压缩 在线压缩图片 图片缩放 图片工具">
+<button class="fav" type="button" aria-label="收藏图片压缩">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#ec4899,#8b5cf6)">▣</div>
+<h3>图片压缩</h3><p>在浏览器本地压缩和缩放图片，可调质量与格式，不上传原图。</p>
+<div class="meta"><span>图片工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/image-base64.html" data-slug="image-base64" data-category="image" data-search="图片转 Base64 图片转 Data URL / Base64，也可粘贴 Base64 预览图片，全程本地。 图片转base64 base64转图片 data url 图片工具">
+<button class="fav" type="button" aria-label="收藏图片转 Base64">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">B64</div>
+<h3>图片转 Base64</h3><p>图片转 Data URL / Base64，也可粘贴 Base64 预览图片，全程本地。</p>
+<div class="meta"><span>图片工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/color-convert.html" data-slug="color-convert" data-category="life" data-search="颜色转换 HEX、RGB、HSL 颜色格式互转，带取色器和实时色块。 颜色转换 hex转rgb rgb转hex 取色器 生活工具">
+<button class="fav" type="button" aria-label="收藏颜色转换">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#0da678,#6674ff)">◐</div>
+<h3>颜色转换</h3><p>HEX、RGB、HSL 颜色格式互转，带取色器和实时色块。</p>
+<div class="meta"><span>生活工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/palette.html" data-slug="palette" data-category="life" data-search="配色生成器 一键生成和谐配色方案，点击色块即可复制 HSL 颜色值。 配色生成 颜色搭配 palette 生活工具">
+<button class="fav" type="button" aria-label="收藏配色生成器">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#6674ff,#9b5cff)">🎨</div>
+<h3>配色生成器</h3><p>一键生成和谐配色方案，点击色块即可复制 HSL 颜色值。</p>
+<div class="meta"><span>生活工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/password.html" data-slug="password" data-category="security" data-search="强密码生成器 用浏览器加密随机数生成强密码，可选长度和字符类型，不联网。 强密码生成 随机密码 密码生成器 安全工具">
+<button class="fav" type="button" aria-label="收藏强密码生成器">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#ff7a59,#ffb03a)">🔑</div>
+<h3>强密码生成器</h3><p>用浏览器加密随机数生成强密码，可选长度和字符类型，不联网。</p>
+<div class="meta"><span>安全工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/random.html" data-slug="random" data-category="life" data-search="随机数与抽签 生成指定范围随机数，或从名单里公平抽一个人，适合抽奖和点名。 随机数生成 抽签 抽奖 点名 生活工具">
+<button class="fav" type="button" aria-label="收藏随机数与抽签">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#0ea5e9,#22c55e)">⚄</div>
+<h3>随机数与抽签</h3><p>生成指定范围随机数，或从名单里公平抽一个人，适合抽奖和点名。</p>
+<div class="meta"><span>生活工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/unit-convert.html" data-slug="unit-convert" data-category="life" data-search="单位换算 长度、重量、数据、面积、体积和温度单位快速换算。 单位换算 长度换算 重量换算 温度换算 生活工具">
+<button class="fav" type="button" aria-label="收藏单位换算">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#ec4899,#8b5cf6)">⇄</div>
+<h3>单位换算</h3><p>长度、重量、数据、面积、体积和温度单位快速换算。</p>
+<div class="meta"><span>生活工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/date-calc.html" data-slug="date-calc" data-category="life" data-search="日期计算器 计算两个日期相差天数，或推算多少天前后的日期。 日期计算 日期差 倒计时 天数计算 生活工具">
+<button class="fav" type="button" aria-label="收藏日期计算器">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">▦</div>
+<h3>日期计算器</h3><p>计算两个日期相差天数，或推算多少天前后的日期。</p>
+<div class="meta"><span>生活工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/bmi.html" data-slug="bmi" data-category="life" data-search="BMI 计算器 根据身高体重计算 BMI 和健康体重范围，仅作粗略参考。 bmi计算 身体质量指数 健康体重 生活工具">
+<button class="fav" type="button" aria-label="收藏BMI 计算器">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#0da678,#6674ff)">♥</div>
+<h3>BMI 计算器</h3><p>根据身高体重计算 BMI 和健康体重范围，仅作粗略参考。</p>
+<div class="meta"><span>生活工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="tools/loan.html" data-slug="loan" data-category="life" data-search="贷款计算器 等额本息与等额本金月供、总利息快速测算，适合房贷车贷。 房贷计算 贷款计算 月供计算 等额本息 生活工具">
+<button class="fav" type="button" aria-label="收藏贷款计算器">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#6674ff,#9b5cff)">¥</div>
+<h3>贷款计算器</h3><p>等额本息与等额本金月供、总利息快速测算，适合房贷车贷。</p>
+<div class="meta"><span>生活工具 · 免费</span><span class="go">打开使用 →</span></div></a></div>
+  <div class="empty" id="noTools">没有找到这个工具，换个关键词试试。也可以邮件告诉我们你想要什么工具。</div>
+</section>
 
-  <!-- 社群 -->
-  <div class="page" id="page-community">
-    <div class="page-head"><h2>社群</h2><p>来这些地方找我交流。</p></div>
-    <div class="links">
-      <a class="link-btn" href="https://github.com/tyytlymhub">GitHub<small>tyytlymhub</small></a>
-      <a class="link-btn" href="mailto:tyyteny@yuntai.dpdns.org">邮箱<small>tyyteny@yuntai.dpdns.org</small></a>
-    </div>
+<section class="trial-band">
+  <span class="tag">内测试用 · 名额有限</span>
+  <h2>YunTai Prob 交易小模型，开放试用申请</h2>
+  <p>我们自己训练的轻量小模型，读取 BTC / ETH 的 K 线形态，实时输出「10 分钟后价格高于入场价」的概率。它不替你下单，只给概率参考，判断权在你手里。历史回测与风险我们如实公开，不吹胜率。</p>
+  <div class="trial-points"><span>BTC / ETH</span><span>10 分钟方向概率</span><span>约 8.5 万参数</span><span>毫秒级推理</span><span>回测数据公开</span></div>
+  <a class="btn white" href="prob.html">查看回测并申请试用 →</a>
+</section>
+
+<section class="section" id="about">
+  <div class="section-head"><div><h2>为什么做这个工具箱</h2><p>不装高端，不搞学术门面。就是把日常真正用得上的小工具做得干净、快速、免费。</p></div></div>
+  <div class="features">
+    <div class="feature"><h3>🔒 数据不出本机</h3><p>文本、图片、密码都在你的浏览器里处理，不经过我们的服务器。关掉页面，数据就没了。</p></div>
+    <div class="feature"><h3>⚡ 打开就用</h3><p>没有注册墙、没有付费墙、没有广告弹窗。收藏本站，下次需要时直接打开。</p></div>
+    <div class="feature"><h3>🧪 顺带做实验</h3><p>工具箱之外，我们也在训练自己的交易小模型。试用名额优先开放给本站用户。</p></div>
   </div>
+</section>
 
+<section class="section faq">
+  <div class="section-head"><div><h2>常见问题</h2></div></div>
+  <details><summary>这些工具真的免费吗？</summary><p>真的免费，也不需要登录。工具运行在你的浏览器里，我们几乎没有服务器成本，所以可以一直免费。</p></details>
+  <details><summary>我的数据会被上传吗？</summary><p>不会。所有工具都在本地浏览器运行，输入的文本、图片和生成的密码都不会发送到服务器。</p></details>
+  <details><summary>交易小模型试用是什么？</summary><p>是我们自研的 BTC / ETH 方向概率模型内测。登录后可申请，审核通过后通知。它只提供概率参考，不构成投资建议，也不保证收益。</p></details>
+  <details><summary>想要新工具怎么办？</summary><p>发邮件到 tyyteny@yuntai.dpdns.org 告诉我们，需求多的工具优先做。</p></details>
+</section>
 </main>
-<footer>© 2026 YunTai 工作室 · 个人开发者 tyyteny</footer>
-<script>
-  const nav = document.getElementById('nav');
-  const pill = nav.querySelector('.pill');
-  const buttons = [...nav.querySelectorAll('button')];
-  let current = 'home', switching = false;
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "YunTai 免费在线工具", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "JSON 格式化", "url": "https://yuntai.dpdns.org/tools/json-format.html"}, {"@type": "ListItem", "position": 2, "name": "Base64 编解码", "url": "https://yuntai.dpdns.org/tools/base64.html"}, {"@type": "ListItem", "position": 3, "name": "URL 编解码", "url": "https://yuntai.dpdns.org/tools/url-codec.html"}, {"@type": "ListItem", "position": 4, "name": "JWT 解码", "url": "https://yuntai.dpdns.org/tools/jwt-decode.html"}, {"@type": "ListItem", "position": 5, "name": "Hash 哈希计算", "url": "https://yuntai.dpdns.org/tools/hash.html"}, {"@type": "ListItem", "position": 6, "name": "UUID 生成器", "url": "https://yuntai.dpdns.org/tools/uuid.html"}, {"@type": "ListItem", "position": 7, "name": "时间戳转换", "url": "https://yuntai.dpdns.org/tools/timestamp.html"}, {"@type": "ListItem", "position": 8, "name": "正则表达式测试", "url": "https://yuntai.dpdns.org/tools/regex.html"}, {"@type": "ListItem", "position": 9, "name": "CSV 转 JSON", "url": "https://yuntai.dpdns.org/tools/csv-json.html"}, {"@type": "ListItem", "position": 10, "name": "HTML 实体编解码", "url": "https://yuntai.dpdns.org/tools/html-entity.html"}, {"@type": "ListItem", "position": 11, "name": "字数统计", "url": "https://yuntai.dpdns.org/tools/word-count.html"}, {"@type": "ListItem", "position": 12, "name": "文本去重排序", "url": "https://yuntai.dpdns.org/tools/text-dedupe.html"}, {"@type": "ListItem", "position": 13, "name": "大小写转换", "url": "https://yuntai.dpdns.org/tools/case-convert.html"}, {"@type": "ListItem", "position": 14, "name": "Markdown 预览", "url": "https://yuntai.dpdns.org/tools/markdown-preview.html"}, {"@type": "ListItem", "position": 15, "name": "文本对比 Diff", "url": "https://yuntai.dpdns.org/tools/text-diff.html"}, {"@type": "ListItem", "position": 16, "name": "摩斯电码转换", "url": "https://yuntai.dpdns.org/tools/morse.html"}, {"@type": "ListItem", "position": 17, "name": "图片压缩", "url": "https://yuntai.dpdns.org/tools/image-compress.html"}, {"@type": "ListItem", "position": 18, "name": "图片转 Base64", "url": "https://yuntai.dpdns.org/tools/image-base64.html"}, {"@type": "ListItem", "position": 19, "name": "颜色转换", "url": "https://yuntai.dpdns.org/tools/color-convert.html"}, {"@type": "ListItem", "position": 20, "name": "配色生成器", "url": "https://yuntai.dpdns.org/tools/palette.html"}, {"@type": "ListItem", "position": 21, "name": "强密码生成器", "url": "https://yuntai.dpdns.org/tools/password.html"}, {"@type": "ListItem", "position": 22, "name": "随机数与抽签", "url": "https://yuntai.dpdns.org/tools/random.html"}, {"@type": "ListItem", "position": 23, "name": "单位换算", "url": "https://yuntai.dpdns.org/tools/unit-convert.html"}, {"@type": "ListItem", "position": 24, "name": "日期计算器", "url": "https://yuntai.dpdns.org/tools/date-calc.html"}, {"@type": "ListItem", "position": 25, "name": "BMI 计算器", "url": "https://yuntai.dpdns.org/tools/bmi.html"}, {"@type": "ListItem", "position": 26, "name": "贷款计算器", "url": "https://yuntai.dpdns.org/tools/loan.html"}]}</script>
 
-  function movePill(btn){
-    pill.style.left = btn.offsetLeft + 'px';
-    pill.style.width = btn.offsetWidth + 'px';
-  }
-  function go(name){
-    if (name === current || switching) { movePill(buttons.find(b=>b.dataset.nav===current)); return; }
-    switching = true;
-    const from = document.getElementById('page-' + current);
-    const to = document.getElementById('page-' + name);
-    buttons.forEach(b => b.classList.toggle('on', b.dataset.nav === name));
-    movePill(buttons.find(b => b.dataset.nav === name));
-    from.classList.add('leaving');
-    setTimeout(() => {
-      from.classList.remove('active','leaving');
-      to.classList.add('active');
-      window.scrollTo({top:0, behavior:'instant'});
-      current = name; switching = false;
-      history.replaceState(null,'', name === 'home' ? '#' : '#' + name);
-    }, 260);
-  }
-  document.querySelectorAll('[data-nav]').forEach(el => {
-    el.addEventListener('click', e => { e.preventDefault(); go(el.dataset.nav); });
-  });
-  window.addEventListener('resize', () => movePill(buttons.find(b=>b.dataset.nav===current)));
-  // 初始页（支持 #works 等直达）
-  const start = location.hash.replace('#','');
-  if (['works','apps','community'].includes(start)) {
-    document.getElementById('page-home').classList.remove('active');
-    document.getElementById('page-' + start).classList.add('active');
-    buttons.forEach(b => b.classList.toggle('on', b.dataset.nav === start));
-    current = start;
-  }
-  requestAnimationFrame(() => movePill(buttons.find(b=>b.dataset.nav===current)));
-
-  // 卡片 3D 倾斜跟随
-  document.querySelectorAll('.card').forEach(card => {
-    card.addEventListener('pointermove', e => {
-      const r = card.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - .5;
-      const y = (e.clientY - r.top) / r.height - .5;
-      card.style.transform = `perspective(800px) rotateY(${x*7}deg) rotateX(${-y*7}deg) translateY(-4px)`;
-    });
-    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
-  });
-</script>
-<!-- OAuth login --><button id="login-open" type="button">登录</button><div id="login-modal" hidden style="position:fixed;inset:0;z-index:1001;display:flex;align-items:center;justify-content:center;"><div role="dialog" aria-modal="true" aria-labelledby="login-title" style="position:relative;"><button id="login-close" type="button" aria-label="关闭" style="position:absolute;border:0;background:none;cursor:pointer;">&times;</button><h2 id="login-title">登录 YunTai</h2><p class="login-sub">选择一种方式继续</p><div class="oauth-actions"><a class="oauth-btn oauth-google" hidden style="display:none" href="https://yuntai-auth.439853439xi.workers.dev/auth/google"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a7.2 7.2 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg><span>使用 Google 登录</span></a><a class="oauth-btn oauth-github" href="https://yuntai-auth.439853439xi.workers.dev/auth/github"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12z"/></svg><span>使用 GitHub 登录</span></a></div><p class="login-note">将跳转到第三方完成授权</p></div></div><script>const loginModal=document.getElementById('login-modal');const loginOpenEl=document.getElementById('login-open');const siteNav=document.getElementById('nav');if(siteNav)siteNav.appendChild(loginOpenEl);loginOpenEl.addEventListener('click',()=>{if(localStorage.getItem('yt_token')){localStorage.removeItem('yt_token');localStorage.removeItem('yt_email');location.reload();}else{loginModal.hidden=false;}});document.getElementById('login-close').addEventListener('click',()=>{loginModal.hidden=true;});loginModal.addEventListener('click',(e)=>{if(e.target===loginModal)loginModal.hidden=true;});const loginParams=new URLSearchParams(location.search);if(loginParams.get('token')){localStorage.setItem('yt_token',loginParams.get('token'));if(loginParams.get('email'))localStorage.setItem('yt_email',loginParams.get('email'));history.replaceState(null,'',location.pathname+location.hash);}if(localStorage.getItem('yt_token')&&localStorage.getItem('yt_email')){loginOpenEl.textContent=localStorage.getItem('yt_email');loginOpenEl.title='点击退出登录';}</script><style>#login-modal[hidden]{display:none !important;}@keyframes loginFade{from{opacity:0}to{opacity:1}}@keyframes loginPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}#login-open{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:14px;font-weight:550;line-height:1.2;letter-spacing:.01em;cursor:pointer;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s ease,background .3s ease,transform .15s ease}#login-open::before{content:"";flex:none;width:15px;height:15px;background:currentColor;opacity:.85;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='3.6'/%3E%3Cpath d='M5 20c.8-3.8 3.6-5.7 7-5.7s6.2 1.9 7 5.7z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='3.6'/%3E%3Cpath d='M5 20c.8-3.8 3.6-5.7 7-5.7s6.2 1.9 7 5.7z'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .3s var(--ease)}#login-open:hover{color:var(--text);background:color-mix(in srgb,var(--panel) 58%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.32)}#login-open:hover::before{transform:translateY(-.5px) scale(1.06)}#login-open:active{transform:scale(.94)}#login-open:focus-visible,#login-close:focus-visible,.oauth-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}#login-modal{padding:16px;box-sizing:border-box;background:rgba(10,10,14,.34);backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);animation:loginFade .28s ease both}#login-modal>div{background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:blur(30px) saturate(1.7);-webkit-backdrop-filter:blur(30px) saturate(1.7);color:var(--text);border:1px solid color-mix(in srgb,var(--border) 55%,transparent);border-radius:26px;padding:clamp(26px,5vw,36px);max-width:400px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 28px 80px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.35);animation:loginPop .5s var(--spring) both;text-align:center}#login-title{margin:4px 0 8px;font-size:23px;font-weight:750;letter-spacing:-.02em}.login-sub{margin:0 0 24px;font-size:14px;color:var(--muted)}#login-close{top:14px;right:14px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:18px;line-height:1;transition:transform .3s var(--ease),color .2s ease,background .2s ease}#login-close:hover{color:var(--text);background:color-mix(in srgb,var(--panel-2) 75%,transparent);transform:rotate(90deg)}.oauth-actions{display:flex;flex-direction:column;gap:12px}.oauth-btn{display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 20px;border-radius:999px;font-size:15px;font-weight:600;letter-spacing:.01em;transition:transform .25s var(--ease),box-shadow .25s var(--ease),filter .25s ease}.oauth-btn svg{flex:none}.oauth-google{background:color-mix(in srgb,var(--panel) 58%,transparent);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border:1px solid color-mix(in srgb,var(--border) 80%,transparent);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.06)}.oauth-github{background:var(--text);color:var(--bg);border:1px solid transparent;box-shadow:0 14px 32px rgba(0,0,0,.20)}.oauth-btn:hover{transform:translateY(-1px);filter:brightness(1.05)}.oauth-google:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 34px rgba(0,0,0,.10)}.oauth-github:hover{box-shadow:0 18px 40px rgba(0,0,0,.24)}.oauth-btn:active{transform:scale(.98)}.login-note{margin:20px 0 0;font-size:12px;color:var(--muted)}@media(max-width:720px){.bar{gap:10px;padding:11px 12px}.logo{font-size:17px}nav button{padding:7px 10px;font-size:13px}#login-open{padding:7px 10px;font-size:13px;max-width:118px;gap:5px}#login-modal{padding:12px}#login-modal>div{border-radius:24px;padding:28px 20px;max-height:calc(100dvh - 24px)}#login-title{font-size:21px}}@media(prefers-reduced-motion:reduce){#login-modal,#login-modal>div{animation:none}#login-open,#login-close,.oauth-btn{transition:none}}</style>
+<footer>
+<div><a href="index.html">YunTai 工具箱</a> · 免费工具，本地处理，不上传你的数据</div>
+<div>联系：<a href="mailto:tyyteny@yuntai.dpdns.org">tyyteny@yuntai.dpdns.org</a> · <a href="https://github.com/tyytlymhub" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+<div>© 2026 YunTai · 个人开发者 tyyteny</div>
+</footer>
+<div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-label="登录 YunTai">
+  <div class="modal-card">
+    <h2>登录 YunTai</h2>
+    <p>登录后可申请交易小模型内测试用。工具本身全部免费，无需登录。</p>
+    <a class="github-btn" href="https://yuntai-auth.439853439xi.workers.dev/auth/github">
+      <svg width="21" height="21" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      使用 GitHub 登录
+    </a>
+    <button class="modal-close" data-close-login type="button">暂不登录</button>
+  </div>
+</div>
+<script src="assets/app.js" defer></script>
+<script src="assets/tools.js" defer></script>
 </body>
 </html>

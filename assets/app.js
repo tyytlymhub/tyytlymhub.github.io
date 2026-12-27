@@ -1,0 +1,179 @@
+(() => {
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+
+  // 登录回跳：保存 token 并立即清理地址栏
+  const params = new URLSearchParams(location.search);
+  if (params.get('token')) {
+    localStorage.setItem('yt_token', params.get('token'));
+    if (params.get('email')) localStorage.setItem('yt_email', params.get('email'));
+    params.delete('token'); params.delete('email'); params.delete('provider');
+    const q = params.toString();
+    history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+  }
+
+  const loginBtn = $('#loginBtn');
+  const modal = $('#loginModal');
+  const email = localStorage.getItem('yt_email');
+  const loggedIn = !!localStorage.getItem('yt_token');
+
+  function paintLogin() {
+    if (!loginBtn) return;
+    const label = loginBtn.querySelector('[data-login-label]');
+    const avatar = loginBtn.querySelector('.avatar');
+    if (loggedIn) {
+      loginBtn.classList.add('logged');
+      loginBtn.title = '点击退出登录';
+      if (label) label.textContent = email || '已登录';
+      if (avatar) avatar.textContent = (email || 'Y').slice(0, 1).toUpperCase();
+    } else {
+      loginBtn.classList.remove('logged');
+      loginBtn.title = '使用 GitHub 登录';
+      if (label) label.textContent = '登录';
+    }
+  }
+  paintLogin();
+
+  function openLogin() { if (modal) { modal.classList.add('open'); document.body.style.overflow = 'hidden'; } }
+  function closeLogin() { if (modal) { modal.classList.remove('open'); document.body.style.overflow = ''; } }
+  window.ytOpenLogin = openLogin;
+  window.ytLoggedIn = loggedIn;
+  window.ytEmail = email;
+
+  if (loginBtn) loginBtn.addEventListener('click', () => {
+    if (loggedIn) {
+      if (confirm('确定要退出登录吗？')) {
+        localStorage.removeItem('yt_token');
+        localStorage.removeItem('yt_email');
+        location.reload();
+      }
+    } else openLogin();
+  });
+  if (modal) {
+    modal.addEventListener('click', e => { if (e.target === modal) closeLogin(); });
+    const close = modal.querySelector('[data-close-login]');
+    if (close) close.addEventListener('click', closeLogin);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLogin(); });
+  }
+
+  // 模型试用申请：未登录先登录，已登录用邮件申请（不把名单存在不可靠的免费服务器上）
+  $$('[data-apply-trial]').forEach(btn => btn.addEventListener('click', e => {
+    e.preventDefault();
+    if (!loggedIn) { openLogin(); toast('登录后即可申请试用'); return; }
+    const subject = encodeURIComponent('申请 YunTai Prob 交易小模型试用');
+    const body = encodeURIComponent(
+      '你好，我想申请 YunTai Prob 交易小模型试用。\n\n' +
+      '登录邮箱：' + (email || '') + '\n' +
+      '关注品种：BTC / ETH（请保留一个）\n' +
+      '使用方式：只看概率参考 / 其他（请简单说明）\n\n' +
+      '我已了解：模型只输出概率，不构成投资建议，不保证收益。'
+    );
+    location.href = 'mailto:tyyteny@yuntai.dpdns.org?subject=' + subject + '&body=' + body;
+  }));
+
+  // 收藏与最近使用（只存在本机浏览器）
+  const favKey = 'yt_favorites', recentKey = 'yt_recent';
+  const readList = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
+  const writeList = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  let favorites = readList(favKey);
+
+  $$('.tool-card').forEach(card => {
+    const slug = card.dataset.slug;
+    const fav = card.querySelector('.fav');
+    if (fav) {
+      const paint = () => {
+        const on = favorites.includes(slug);
+        fav.classList.toggle('on', on);
+        fav.textContent = on ? '★' : '☆';
+        fav.title = on ? '取消收藏' : '收藏工具';
+      };
+      paint();
+      fav.addEventListener('click', e => {
+        e.preventDefault(); e.stopPropagation();
+        favorites = favorites.includes(slug) ? favorites.filter(x => x !== slug) : [slug, ...favorites];
+        writeList(favKey, favorites); paint(); renderSaved();
+        toast(favorites.includes(slug) ? '已收藏' : '已取消收藏');
+      });
+    }
+    card.addEventListener('click', () => {
+      const recent = [slug, ...readList(recentKey).filter(x => x !== slug)].slice(0, 8);
+      writeList(recentKey, recent);
+    });
+  });
+
+  function renderSaved() {
+    const wrap = $('#savedSection');
+    if (!wrap) return;
+    const recent = readList(recentKey);
+    const slugs = [...new Set([...favorites, ...recent])].slice(0, 8);
+    const grid = $('#savedGrid');
+    if (!slugs.length) { wrap.style.display = 'none'; return; }
+    wrap.style.display = '';
+    grid.innerHTML = '';
+    slugs.forEach(slug => {
+      const source = document.querySelector('.tool-card[data-slug="' + slug + '"]');
+      if (!source) return;
+      const clone = source.cloneNode(true);
+      const fav = clone.querySelector('.fav');
+      if (fav) fav.remove();
+      grid.appendChild(clone);
+    });
+  }
+  renderSaved();
+
+  // 首页搜索与分类
+  const search = $('#toolSearch');
+  const cards = $$('#allTools .tool-card');
+  const empty = $('#noTools');
+  let category = 'all';
+  function filter() {
+    const q = (search ? search.value : '').trim().toLowerCase();
+    let shown = 0;
+    cards.forEach(card => {
+      const okCat = category === 'all' || card.dataset.category === category;
+      const okText = !q || card.dataset.search.toLowerCase().includes(q);
+      const show = okCat && okText;
+      card.style.display = show ? '' : 'none';
+      if (show) shown++;
+    });
+    if (empty) empty.style.display = shown ? 'none' : 'block';
+  }
+  if (search) search.addEventListener('input', filter);
+  $$('.cats button').forEach(btn => btn.addEventListener('click', () => {
+    $$('.cats button').forEach(b => b.classList.toggle('on', b === btn));
+    category = btn.dataset.category; filter();
+  }));
+  const searchBtn = $('#searchBtn');
+  if (searchBtn) searchBtn.addEventListener('click', () => {
+    document.getElementById('tools').scrollIntoView({ behavior: 'smooth' });
+  });
+  if (search) search.addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('tools').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  // 通用复制
+  $$('[data-copy-target]').forEach(btn => btn.addEventListener('click', async () => {
+    const el = document.getElementById(btn.dataset.copyTarget);
+    const text = el ? (el.value !== undefined && el.tagName !== 'DIV' ? el.value : el.innerText) : '';
+    if (!text.trim()) { toast('没有可复制的内容'); return; }
+    try { await navigator.clipboard.writeText(text); toast('已复制'); }
+    catch { toast('复制失败，请手动选择复制'); }
+  }));
+  $$('[data-clear-target]').forEach(btn => btn.addEventListener('click', () => {
+    const el = document.getElementById(btn.dataset.clearTarget);
+    if (!el) return;
+    if ('value' in el) el.value = ''; else el.innerHTML = '';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }));
+
+  let toastTimer;
+  function toast(text) {
+    let el = $('.toast');
+    if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
+    el.textContent = text;
+    requestAnimationFrame(() => el.classList.add('show'));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+  window.ytToast = toast;
+})();

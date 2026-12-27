@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大小写转换 - 免费在线使用 | YunTai 工具箱</title>
+<meta name="description" content="英文大小写、标题格式、驼峰、帕斯卡、蛇形和短横线命名互转。">
+<link rel="canonical" href="https://yuntai.dpdns.org/tools/case-convert.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="大小写转换 - 免费在线使用 | YunTai 工具箱">
+<meta property="og:description" content="英文大小写、标题格式、驼峰、帕斯卡、蛇形和短横线命名互转。">
+<meta property="og:url" content="https://yuntai.dpdns.org/tools/case-convert.html">
+<meta name="theme-color" content="#0da678">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'self' mailto:; base-uri 'self'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230da678'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EY%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-tool="case-convert">
+<div class="glow"><i></i><i></i><i></i></div>
+<header><div class="bar">
+<a class="logo" href="../index.html">Yun<em>Tai</em><small>TOOLS</small></a>
+<nav>
+<a href="../index.html#tools">全部工具</a>
+<a class="trial" href="../prob.html">模型试用</a>
+<a href="../index.html#about">关于</a>
+<button id="loginBtn" type="button"><span class="avatar">Y</span><span data-login-label>登录</span></button>
+</nav>
+</div></header>
+
+<main>
+<div class="crumb"><a href="../index.html">YunTai 工具箱</a> / 文本工具 / 大小写转换</div>
+<section class="tool-head">
+  <h1>大小写转换</h1>
+  <p>英文大小写、标题格式、驼峰、帕斯卡、蛇形和短横线命名互转。</p>
+  <span class="privacy">🔒 本地处理 · 数据不上传 · 免费使用</span>
+</section>
+<section class="workbench">
+<label class="field" for="input">英文文本</label><textarea id="input" placeholder="YunTai free tools"></textarea><div class="actions"><button class="btn small" data-case="upper">全大写</button><button class="btn small" data-case="lower">全小写</button><button class="btn small" data-case="title">标题格式</button><button class="btn small" data-case="sentence">句首大写</button><button class="btn small" data-case="camel">camelCase</button><button class="btn small" data-case="pascal">PascalCase</button><button class="btn small" data-case="snake">snake_case</button><button class="btn small" data-case="kebab">kebab-case</button><button class="btn small ghost" id="sampleBtn">填入示例</button></div><div class="output"><label class="field">结果</label>
+<div class="output-box" id="output"></div>
+<div class="actions"><button class="btn small" data-copy-target="output">复制结果</button><button class="btn small ghost" data-clear-target="output">清空结果</button></div></div>
+<div class="msg" id="msg"></div>
+</section>
+<section class="content">
+  <h2>怎么使用大小写转换？</h2>
+  <p>在上方输入或选择内容，点击对应按钮即可得到结果。结果区可以一键复制。整个过程在你的浏览器本地完成，不需要注册，也不会把内容发送到服务器。</p>
+  <h2>隐私说明</h2>
+  <p>YunTai 工具箱的工具默认在本地运行。关闭页面后，输入内容不会被我们保存。收藏和最近使用记录只存在你自己的浏览器中。</p>
+</section>
+<section class="related">
+  <div class="section-head"><div><h2>相关工具</h2><p>也许你还会用到这些。</p></div></div>
+  <div class="grid"><a class="tool-card" href="../tools/word-count.html" data-slug="word-count" data-category="text" data-search="字数统计 实时统计字数、中文字符、英文单词、行数、段落和预计阅读时间。 字数统计 在线数 字 字符统计 文本工具">
+<button class="fav" type="button" aria-label="收藏字数统计">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#ec4899,#8b5cf6)">Aa</div>
+<h3>字数统计</h3><p>实时统计字数、中文字符、英文单词、行数、段落和预计阅读时间。</p>
+<div class="meta"><span>文本工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="../tools/text-dedupe.html" data-slug="text-dedupe" data-category="text" data-search="文本去重排序 按行去除重复文本，可选去空格、删空行、忽略大小写和排序。 文本去重 按行去重 排序去重 文本工具">
+<button class="fav" type="button" aria-label="收藏文本去重排序">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">≡</div>
+<h3>文本去重排序</h3><p>按行去除重复文本，可选去空格、删空行、忽略大小写和排序。</p>
+<div class="meta"><span>文本工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="../tools/markdown-preview.html" data-slug="markdown-preview" data-category="text" data-search="Markdown 预览 实时预览 Markdown 标题、粗体、列表、引用、代码和链接。 markdown预览 md预览 在线markdown 文本工具">
+<button class="fav" type="button" aria-label="收藏Markdown 预览">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#6674ff,#9b5cff)">M↓</div>
+<h3>Markdown 预览</h3><p>实时预览 Markdown 标题、粗体、列表、引用、代码和链接。</p>
+<div class="meta"><span>文本工具 · 免费</span><span class="go">打开使用 →</span></div></a>
+<a class="tool-card" href="../tools/text-diff.html" data-slug="text-diff" data-category="text" data-search="文本对比 Diff 逐行对比两段文本，绿色显示新增、红色显示删除。 文本对比 diff 在线diff 代码对比 文本工具">
+<button class="fav" type="button" aria-label="收藏文本对比 Diff">☆</button>
+<div class="icon" style="background:linear-gradient(135deg,#ff7a59,#ffb03a)">±</div>
+<h3>文本对比 Diff</h3><p>逐行对比两段文本，绿色显示新增、红色显示删除。</p>
+<div class="meta"><span>文本工具 · 免费</span><span class="go">打开使用 →</span></div></a></div>
+</section>
+</main>
+
+<footer>
+<div><a href="../index.html">YunTai 工具箱</a> · 免费工具，本地处理，不上传你的数据</div>
+<div>联系：<a href="mailto:tyyteny@yuntai.dpdns.org">tyyteny@yuntai.dpdns.org</a> · <a href="https://github.com/tyytlymhub" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+<div>© 2026 YunTai · 个人开发者 tyyteny</div>
+</footer>
+<div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-label="登录 YunTai">
+  <div class="modal-card">
+    <h2>登录 YunTai</h2>
+    <p>登录后可申请交易小模型内测试用。工具本身全部免费，无需登录。</p>
+    <a class="github-btn" href="https://yuntai-auth.439853439xi.workers.dev/auth/github">
+      <svg width="21" height="21" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      使用 GitHub 登录
+    </a>
+    <button class="modal-close" data-close-login type="button">暂不登录</button>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+<script src="../assets/tools.js" defer></script>
+</body>
+</html>

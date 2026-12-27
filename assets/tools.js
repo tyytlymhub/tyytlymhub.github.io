@@ -1,0 +1,395 @@
+(() => {
+  const $ = id => document.getElementById(id);
+  const val = id => ($(id) ? $(id).value : '');
+  const setOut = (id, text) => { const el = $(id); if (!el) return; if ('value' in el && el.tagName !== 'DIV') el.value = text; else el.textContent = text; };
+  const msg = (text, error=false) => { const el = $('msg'); if (el) { el.textContent = text || ''; el.className = 'msg' + (error ? ' error' : ''); } };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const on = (id, event, fn) => { const el = $(id); if (el) el.addEventListener(event, fn); };
+  const click = (id, fn) => on(id, 'click', () => { try { const r = fn(); if (r && r.catch) r.catch(e => msg(e.message || String(e), true)); } catch (e) { msg(e.message || String(e), true); } });
+  const sample = (id, text) => click(id, () => { const el = $('input'); if (el) { el.value = text; el.dispatchEvent(new Event('input', {bubbles:true})); } msg('已填入示例'); });
+  const download = (name, href) => { const a = document.createElement('a'); a.href = href; a.download = name; a.click(); };
+  const tool = document.body.dataset.tool;
+  if (!tool) return;
+
+  const handlers = {
+    'json-format'() {
+      sample('sampleBtn', '{"name":"YunTai","tools":["JSON","Base64"],"free":true,"count":26}');
+      const parse = () => JSON.parse(val('input'));
+      click('formatBtn', () => { setOut('output', JSON.stringify(parse(), null, Number(val('indent') || 2))); msg('JSON 有效，已格式化'); });
+      click('minifyBtn', () => { setOut('output', JSON.stringify(parse())); msg('已压缩为一行'); });
+      click('validateBtn', () => { const v = parse(); setOut('output', '✓ JSON 格式有效\n类型：' + (Array.isArray(v) ? '数组，长度 ' + v.length : typeof v)); msg('校验通过'); });
+    },
+    'base64'() {
+      sample('sampleBtn', 'YunTai 免费工具箱');
+      click('encodeBtn', () => { setOut('output', btoa(String.fromCharCode(...new TextEncoder().encode(val('input'))))); msg('已编码'); });
+      click('decodeBtn', () => {
+        const bin = atob(val('input').trim().replace(/\s/g, ''));
+        setOut('output', new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)))); msg('已解码');
+      });
+    },
+    'url-codec'() {
+      sample('sampleBtn', 'https://yuntai.dpdns.org/?q=免费 工具&from=分享');
+      click('encodeBtn', () => setOut('output', val('mode') === 'full' ? encodeURI(val('input')) : encodeURIComponent(val('input'))));
+      click('decodeBtn', () => setOut('output', val('mode') === 'full' ? decodeURI(val('input')) : decodeURIComponent(val('input'))));
+    },
+    'jwt-decode'() {
+      click('runBtn', () => {
+        const parts = val('input').trim().split('.');
+        if (parts.length !== 3) throw new Error('JWT 应由三段组成，请检查是否复制完整');
+        const dec = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')), c => c.charCodeAt(0))));
+        const head = dec(parts[0]), payload = dec(parts[1]);
+        let extra = '';
+        if (payload.exp) extra = '\n\n过期时间：' + new Date(payload.exp * 1000).toLocaleString('zh-CN') + (payload.exp * 1000 < Date.now() ? '（已过期）' : '（未过期）');
+        setOut('output', 'Header：\n' + JSON.stringify(head, null, 2) + '\n\nPayload：\n' + JSON.stringify(payload, null, 2) + extra + '\n\n注意：本工具只解码，不验证签名真伪。');
+        msg('解码完成，内容未上传');
+      });
+    },
+    'hash'() {
+      click('runBtn', async () => {
+        const buf = await crypto.subtle.digest(val('algo'), new TextEncoder().encode(val('input')));
+        setOut('output', [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join(''));
+        msg(val('algo') + ' 计算完成');
+      });
+    },
+    'uuid'() {
+      const gen = () => {
+        const n = Math.min(100, Math.max(1, Number(val('count') || 5)));
+        setOut('output', Array.from({length:n}, () => crypto.randomUUID()).join('\n'));
+        msg('已生成 ' + n + ' 个 UUID');
+      };
+      click('runBtn', gen); gen();
+    },
+    'timestamp'() {
+      const tick = () => { if ($('nowSec')) $('nowSec').textContent = Math.floor(Date.now()/1000); if ($('nowMs')) $('nowMs').textContent = Date.now(); };
+      tick(); setInterval(tick, 1000);
+      click('toDateBtn', () => {
+        let n = Number(val('input').trim());
+        if (!Number.isFinite(n)) throw new Error('请输入数字时间戳');
+        if (Math.abs(n) < 1e12) n *= 1000;
+        const d = new Date(n);
+        setOut('output', '本地时间：' + d.toLocaleString('zh-CN', {hour12:false}) + '\nUTC 时间：' + d.toISOString() + '\n星期：' + '日一二三四五六'[d.getDay()]);
+      });
+      click('toStampBtn', () => {
+        const d = new Date(val('dateInput'));
+        if (isNaN(d)) throw new Error('请选择日期时间');
+        setOut('output', '秒级时间戳：' + Math.floor(d.getTime()/1000) + '\n毫秒时间戳：' + d.getTime());
+      });
+    },
+    'regex'() {
+      sample('sampleBtn', '订单号 YT-2026-001，金额 128.50 元；订单号 YT-2026-002，金额 99.00 元');
+      if ($('pattern') && !$('pattern').value) $('pattern').value = 'YT-\\d+-\\d+';
+      click('runBtn', () => {
+        const flags = val('flags') || 'g';
+        const re = new RegExp(val('pattern'), flags.includes('g') ? flags : flags + 'g');
+        const text = val('input');
+        const matches = [...text.matchAll(re)];
+        $('output').innerHTML = esc(text).replace(re, m => '<mark>' + esc(m) + '</mark>');
+        msg('共匹配 ' + matches.length + ' 处' + (matches.length ? '：' + matches.slice(0,20).map(m => m[0]).join('、') : ''));
+      });
+    },
+    'csv-json'() {
+      sample('sampleBtn', '名称,类别,价格\n"工具,箱",效率,0\n模型试用,AI,0');
+      const parseCSV = text => {
+        const rows = []; let row = [], cell = '', quoted = false;
+        for (let i = 0; i < text.length; i++) {
+          const c = text[i], next = text[i+1];
+          if (quoted) {
+            if (c === '"' && next === '"') { cell += '"'; i++; }
+            else if (c === '"') quoted = false;
+            else cell += c;
+          } else if (c === '"') quoted = true;
+          else if (c === ',') { row.push(cell); cell = ''; }
+          else if (c === '\n') { row.push(cell.replace(/\r$/,'')); rows.push(row); row = []; cell = ''; }
+          else cell += c;
+        }
+        if (cell || row.length) { row.push(cell.replace(/\r$/,'')); rows.push(row); }
+        return rows.filter(r => r.some(x => x !== ''));
+      };
+      click('runBtn', () => {
+        const rows = parseCSV(val('input').trim());
+        if (rows.length < 2) throw new Error('至少需要表头和一行数据');
+        const head = rows[0];
+        const data = rows.slice(1).map(r => Object.fromEntries(head.map((h,i) => [h, r[i] ?? ''])));
+        setOut('output', JSON.stringify(data, null, 2)); msg('已转换 ' + data.length + ' 行');
+      });
+    },
+    'html-entity'() {
+      sample('sampleBtn', '<div class="box">YunTai & 工具</div>');
+      click('encodeBtn', () => setOut('output', esc(val('input'))));
+      click('decodeBtn', () => { const t = document.createElement('textarea'); t.innerHTML = val('input'); setOut('output', t.value); });
+    },
+    'word-count'() {
+      const update = () => {
+        const t = val('input');
+        const stats = {
+          chars: t.length,
+          noSpace: t.replace(/\s/g,'').length,
+          chinese: (t.match(/[\u4e00-\u9fff]/g) || []).length,
+          words: (t.match(/[A-Za-z0-9]+(?:[-'][A-Za-z0-9]+)*/g) || []).length,
+          lines: t ? t.split(/\n/).length : 0,
+          paragraphs: t.trim() ? t.trim().split(/\n\s*\n/).length : 0
+        };
+        Object.entries(stats).forEach(([k,v]) => { if ($('stat-'+k)) $('stat-'+k).textContent = v; });
+        if ($('stat-read')) $('stat-read').textContent = Math.max(1, Math.ceil((stats.chinese + stats.words) / 400)) + ' 分钟';
+      };
+      on('input', 'input', update); update();
+    },
+    'text-dedupe'() {
+      sample('sampleBtn', '苹果\n香蕉\n苹果\n橙子\n香蕉\n葡萄');
+      click('runBtn', () => {
+        let lines = val('input').split(/\n/);
+        if ($('trim').checked) lines = lines.map(x => x.trim());
+        if ($('removeEmpty').checked) lines = lines.filter(Boolean);
+        const seen = new Set();
+        lines = lines.filter(x => { const k = $('ignoreCase').checked ? x.toLowerCase() : x; if (seen.has(k)) return false; seen.add(k); return true; });
+        if (val('sort') === 'asc') lines.sort((a,b) => a.localeCompare(b, 'zh-CN'));
+        if (val('sort') === 'desc') lines.sort((a,b) => b.localeCompare(a, 'zh-CN'));
+        setOut('output', lines.join('\n')); msg('处理后共 ' + lines.length + ' 行');
+      });
+    },
+    'case-convert'() {
+      sample('sampleBtn', 'YunTai free tools are useful');
+      const words = s => s.replace(/([a-z0-9])([A-Z])/g,'$1 $2').split(/[^A-Za-z0-9]+/).filter(Boolean);
+      const map = {
+        upper: s => s.toUpperCase(), lower: s => s.toLowerCase(),
+        title: s => s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()),
+        sentence: s => s.toLowerCase().replace(/(^\s*\w|[.!?]\s*\w)/g, c => c.toUpperCase()),
+        snake: s => words(s).join('_').toLowerCase(), kebab: s => words(s).join('-').toLowerCase(),
+        camel: s => words(s).map((w,i) => i ? w[0].toUpperCase()+w.slice(1).toLowerCase() : w.toLowerCase()).join(''),
+        pascal: s => words(s).map(w => w[0].toUpperCase()+w.slice(1).toLowerCase()).join('')
+      };
+      document.querySelectorAll('[data-case]').forEach(btn => btn.addEventListener('click', () => setOut('output', map[btn.dataset.case](val('input')))));
+    },
+    'markdown-preview'() {
+      sample('sampleBtn', '# YunTai 工具箱\n\n免费、好用、**不上传数据**。\n\n- JSON 格式化\n- 图片压缩\n- 强密码生成\n\n> 打开就能用。');
+      const render = () => {
+        let html = esc(val('input'))
+          .replace(/^### (.*)$/gm,'<h3>$1</h3>').replace(/^## (.*)$/gm,'<h2>$1</h2>').replace(/^# (.*)$/gm,'<h1>$1</h1>')
+          .replace(/^&gt; (.*)$/gm,'<blockquote>$1</blockquote>')
+          .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>')
+          .replace(/`([^`]+)`/g,'<code>$1</code>')
+          .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+          .replace(/^- (.*)$/gm,'<li>$1</li>');
+        html = html.split(/\n{2,}/).map(block => /^<(h\d|blockquote|li)/.test(block.trim()) ? block.replace(/\n/g,'<br>') : '<p>' + block.replace(/\n/g,'<br>') + '</p>').join('');
+        $('output').innerHTML = html || '<span style="color:var(--muted)">预览会显示在这里</span>';
+      };
+      on('input', 'input', render); render();
+    },
+    'text-diff'() {
+      click('runBtn', () => {
+        const a = val('inputA').split('\n'), b = val('inputB').split('\n');
+        if (a.length > 600 || b.length > 600) throw new Error('为保证流畅，每边最多 600 行');
+        const dp = Array.from({length:a.length+1}, () => new Uint16Array(b.length+1));
+        for (let i=a.length-1;i>=0;i--) for (let j=b.length-1;j>=0;j--) dp[i][j] = a[i]===b[j] ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j], dp[i][j+1]);
+        let i=0,j=0; const lines=[];
+        while (i<a.length && j<b.length) {
+          if (a[i]===b[j]) lines.push('  ' + esc(a[i++])), j++;
+          else if (dp[i+1][j] >= dp[i][j+1]) lines.push('<span class="diff-del">- ' + esc(a[i++]) + '</span>');
+          else lines.push('<span class="diff-add">+ ' + esc(b[j++]) + '</span>');
+        }
+        while (i<a.length) lines.push('<span class="diff-del">- ' + esc(a[i++]) + '</span>');
+        while (j<b.length) lines.push('<span class="diff-add">+ ' + esc(b[j++]) + '</span>');
+        $('output').innerHTML = lines.join('\n'); msg('绿色为新增，红色为删除');
+      });
+    },
+    'morse'() {
+      const table = {A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.'};
+      const reverse = Object.fromEntries(Object.entries(table).map(([k,v]) => [v,k]));
+      sample('sampleBtn', 'HELLO YUNTAI');
+      click('encodeBtn', () => setOut('output', val('input').toUpperCase().split('').map(c => c===' ' ? '/' : (table[c] || '')).filter(Boolean).join(' ')));
+      click('decodeBtn', () => setOut('output', val('input').trim().split(/\s+/).map(c => c==='/' ? ' ' : (reverse[c] || '?')).join('')));
+    },
+    'image-compress'() {
+      let objectUrl = '';
+      const syncQ = () => { if ($('qualityVal')) $('qualityVal').textContent = val('quality') + '%'; };
+      on('quality','input',syncQ); syncQ();
+      click('runBtn', async () => {
+        const file = $('file').files[0];
+        if (!file) throw new Error('请先选择图片');
+        const bmp = await createImageBitmap(file);
+        const maxW = Number(val('maxWidth') || 0);
+        const scale = maxW && bmp.width > maxW ? maxW / bmp.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bmp.width * scale); canvas.height = Math.round(bmp.height * scale);
+        canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+        const type = val('format');
+        const blob = await new Promise(r => canvas.toBlob(r, type, Number(val('quality'))/100));
+        if (!blob) throw new Error('浏览器不支持该输出格式');
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = URL.createObjectURL(blob);
+        const img = $('preview'); img.src = objectUrl; img.style.display = 'block';
+        const ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
+        $('downloadBtn').disabled = false;
+        $('downloadBtn').onclick = () => download('yuntai-compressed.' + ext, objectUrl);
+        msg('原图 ' + (file.size/1024).toFixed(1) + ' KB → 压缩后 ' + (blob.size/1024).toFixed(1) + ' KB，尺寸 ' + canvas.width + '×' + canvas.height);
+      });
+    },
+    'image-base64'() {
+      on('file','change', () => {
+        const file = $('file').files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          setOut('output', reader.result);
+          const img = $('preview'); img.src = reader.result; img.style.display = 'block';
+          msg('转换完成，共 ' + reader.result.length.toLocaleString() + ' 个字符');
+        };
+        reader.readAsDataURL(file);
+      });
+      click('previewBtn', () => {
+        const text = val('input').trim();
+        if (!text.startsWith('data:image/')) throw new Error('请粘贴以 data:image/ 开头的 Base64');
+        const img = $('preview'); img.src = text; img.style.display = 'block'; msg('已预览');
+      });
+    },
+    'color-convert'() {
+      const convert = () => {
+        let hex = val('hex').trim().replace('#','');
+        if (/^[0-9a-f]{3}$/i.test(hex)) hex = hex.split('').map(c => c+c).join('');
+        if (!/^[0-9a-f]{6}$/i.test(hex)) throw new Error('请输入 3 位或 6 位 HEX 颜色');
+        const r = parseInt(hex.slice(0,2),16), g = parseInt(hex.slice(2,4),16), b = parseInt(hex.slice(4,6),16);
+        const max = Math.max(r,g,b)/255, min = Math.min(r,g,b)/255, l = (max+min)/2;
+        let h = 0, s = 0;
+        if (max !== min) {
+          const d = max-min; s = l > .5 ? d/(2-max-min) : d/(max+min);
+          const R=r/255,G=g/255,B=b/255;
+          h = max===R ? (G-B)/d+(G<B?6:0) : max===G ? (B-R)/d+2 : (R-G)/d+4; h *= 60;
+        }
+        $('picker').value = '#' + hex.toLowerCase();
+        $('swatch').style.background = '#' + hex;
+        setOut('output', 'HEX：#' + hex.toUpperCase() + '\nRGB：rgb(' + r + ', ' + g + ', ' + b + ')\nHSL：hsl(' + Math.round(h) + ', ' + Math.round(s*100) + '%, ' + Math.round(l*100) + '%)');
+      };
+      on('picker','input', () => { $('hex').value = val('picker'); try{convert()}catch(e){msg(e.message,true)} });
+      click('runBtn', convert); convert();
+    },
+    'palette'() {
+      const hsl = (h,s,l) => 'hsl(' + ((h%360)+360)%360 + ' ' + s + '% ' + l + '%)';
+      const gen = () => {
+        const base = Math.floor(Math.random()*360);
+        const colors = [0,32,150,180,210].map((offset,i) => hsl(base+offset, 68 - i*4, 48 + (i%3)*9));
+        $('swatches').innerHTML = colors.map(c => '<div class="swatch" data-color="' + c + '" style="background:' + c + '">' + c + '<small>点击复制</small></div>').join('');
+        document.querySelectorAll('.swatch').forEach(el => el.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(el.dataset.color); window.ytToast && ytToast('已复制 ' + el.dataset.color);
+        }));
+        setOut('output', colors.join('\n'));
+      };
+      click('runBtn', gen); gen();
+    },
+    'password'() {
+      const sync = () => { if ($('lengthVal')) $('lengthVal').textContent = val('length') + ' 位'; };
+      on('length','input',sync); sync();
+      const gen = () => {
+        let chars = '';
+        if ($('lower').checked) chars += 'abcdefghjkmnpqrstuvwxyz';
+        if ($('upper').checked) chars += 'ABCDEFGHJKMNPQRSTUVWXYZ';
+        if ($('digits').checked) chars += '23456789';
+        if ($('symbols').checked) chars += '!@#$%^&*()-_=+[]{};:,.?';
+        if (!chars) throw new Error('至少选择一种字符');
+        const len = Number(val('length')), count = Math.min(20, Math.max(1, Number(val('count') || 5)));
+        const rand = new Uint32Array(len * count); crypto.getRandomValues(rand);
+        const list = [];
+        for (let i=0;i<count;i++) list.push(Array.from({length:len}, (_,j) => chars[rand[i*len+j] % chars.length]).join(''));
+        setOut('output', list.join('\n'));
+        msg('熵约 ' + Math.round(len * Math.log2(chars.length)) + ' bits，密码只在本机生成');
+      };
+      click('runBtn', gen); gen();
+    },
+    'random'() {
+      click('runBtn', () => {
+        const min = Math.ceil(Number(val('min'))), max = Math.floor(Number(val('max')));
+        const count = Math.min(100, Math.max(1, Number(val('count') || 1)));
+        if (!Number.isFinite(min) || !Number.isFinite(max) || max < min) throw new Error('请检查最小值和最大值');
+        if ($('unique').checked && count > max-min+1) throw new Error('不重复时，数量不能超过范围大小');
+        const result = [];
+        while (result.length < count) {
+          const n = min + Math.floor(Math.random() * (max-min+1));
+          if (!$('unique').checked || !result.includes(n)) result.push(n);
+        }
+        setOut('output', result.join('、')); msg('已生成 ' + count + ' 个随机数');
+      });
+      click('pickBtn', () => {
+        const names = val('names').split(/\n/).map(x => x.trim()).filter(Boolean);
+        if (!names.length) throw new Error('请先输入名单，每行一个');
+        setOut('output', '🎉 抽中：' + names[Math.floor(Math.random()*names.length)]);
+      });
+    },
+    'unit-convert'() {
+      const units = {
+        length:{label:'长度',base:'米',items:{毫米:.001,厘米:.01,米:1,千米:1000,英寸:.0254,英尺:.3048,英里:1609.344}},
+        weight:{label:'重量',base:'千克',items:{克:.001,千克:1,吨:1000,斤:.5,磅:.45359237}},
+        data:{label:'数据',base:'字节',items:{字节:1,KB:1024,MB:1024**2,GB:1024**3,TB:1024**4}},
+        area:{label:'面积',base:'平方米',items:{平方米:1,亩:666.6667,公顷:10000,平方千米:1e6,平方英尺:.092903}},
+        volume:{label:'体积',base:'升',items:{毫升:.001,升:1,立方米:1000,加仑:3.78541}}
+      };
+      const fill = () => {
+        const cat = val('category');
+        if (cat === 'temp') {
+          $('fromUnit').innerHTML = $('toUnit').innerHTML = '<option>摄氏度</option><option>华氏度</option><option>开尔文</option>';
+          $('toUnit').selectedIndex = 1; return;
+        }
+        const names = Object.keys(units[cat].items);
+        $('fromUnit').innerHTML = $('toUnit').innerHTML = names.map(n => '<option>' + n + '</option>').join('');
+        $('toUnit').selectedIndex = Math.min(2, names.length-1);
+      };
+      on('category','change',fill); fill();
+      click('runBtn', () => {
+        const n = Number(val('amount'));
+        if (!Number.isFinite(n)) throw new Error('请输入数字');
+        let result;
+        if (val('category') === 'temp') {
+          const toC = v => val('fromUnit')==='摄氏度' ? v : val('fromUnit')==='华氏度' ? (v-32)*5/9 : v-273.15;
+          const c = toC(n);
+          result = val('toUnit')==='摄氏度' ? c : val('toUnit')==='华氏度' ? c*9/5+32 : c+273.15;
+        } else {
+          const items = units[val('category')].items;
+          result = n * items[val('fromUnit')] / items[val('toUnit')];
+        }
+        setOut('output', n + ' ' + val('fromUnit') + ' = ' + Number(result.toPrecision(10)) + ' ' + val('toUnit'));
+      });
+    },
+    'date-calc'() {
+      click('diffBtn', () => {
+        const a = new Date(val('startDate')), b = new Date(val('endDate'));
+        if (isNaN(a) || isNaN(b)) throw new Error('请选择两个日期');
+        const days = Math.round((b-a)/86400000);
+        setOut('output', '相差 ' + Math.abs(days) + ' 天' + (days < 0 ? '（结束日期更早）' : '') + '\n约 ' + (Math.abs(days)/7).toFixed(1) + ' 周');
+      });
+      click('addBtn', () => {
+        const d = new Date(val('baseDate'));
+        if (isNaN(d)) throw new Error('请选择基准日期');
+        d.setDate(d.getDate() + Number(val('days') || 0));
+        setOut('output', '结果日期：' + d.toLocaleDateString('zh-CN', {year:'numeric',month:'long',day:'numeric',weekday:'long'}));
+      });
+    },
+    'bmi'() {
+      click('runBtn', () => {
+        const h = Number(val('height'))/100, w = Number(val('weight'));
+        if (!h || !w) throw new Error('请输入身高和体重');
+        const bmi = w/(h*h);
+        const level = bmi < 18.5 ? '偏瘦' : bmi < 24 ? '正常' : bmi < 28 ? '超重' : '肥胖';
+        setOut('output', 'BMI：' + bmi.toFixed(1) + '（' + level + '）\n健康体重范围约：' + (18.5*h*h).toFixed(1) + '–' + (24*h*h).toFixed(1) + ' kg\n\nBMI 只是粗略参考，不替代医生判断。');
+      });
+    },
+    'loan'() {
+      click('runBtn', () => {
+        const principal = Number(val('principal')) * 10000;
+        const monthlyRate = Number(val('rate'))/100/12;
+        const months = Number(val('years'))*12;
+        if (!principal || !months || monthlyRate < 0) throw new Error('请检查贷款金额、利率和年限');
+        if (val('method') === 'equal-payment') {
+          const pay = monthlyRate === 0 ? principal/months : principal*monthlyRate*Math.pow(1+monthlyRate,months)/(Math.pow(1+monthlyRate,months)-1);
+          setOut('output', '每月还款：' + pay.toFixed(2) + ' 元\n还款总额：' + (pay*months).toFixed(2) + ' 元\n总利息：' + (pay*months-principal).toFixed(2) + ' 元');
+        } else {
+          const base = principal/months;
+          const first = base + principal*monthlyRate;
+          const last = base + base*monthlyRate;
+          const interest = (principal + base) * monthlyRate * months / 2;
+          setOut('output', '首月还款：' + first.toFixed(2) + ' 元\n末月还款：' + last.toFixed(2) + ' 元\n每月递减：' + (base*monthlyRate).toFixed(2) + ' 元\n总利息：' + interest.toFixed(2) + ' 元');
+        }
+      });
+    }
+  };
+
+  if (handlers[tool]) {
+    try { handlers[tool](); } catch (e) { msg(e.message || String(e), true); }
+  }
+})();
