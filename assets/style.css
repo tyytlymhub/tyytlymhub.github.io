@@ -543,3 +543,6 @@ main{animation:pageIn .38s cubic-bezier(.22,.8,.32,1) both}
 @keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .share-list{animation:pageIn .3s ease both}
 .card-leaving{transition:transform .19s ease,opacity .19s ease}
+
+.share-modal-close{display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.05);border:none}
+.share-modal-close:hover{background:rgba(0,0,0,.1)}
