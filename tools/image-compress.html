@@ -34,7 +34,7 @@
 <section class="tool-head">
   <h1>图片压缩</h1>
   <p>在浏览器本地压缩和缩放图片，可调质量与格式，不上传原图。</p>
-  <span class="privacy">🔒 本地处理 · 数据不上传 · 免费使用</span>
+  <span class="privacy">本地处理 · 数据不上传 · 免费使用</span>
 </section>
 <section class="workbench">
 <label class="field">选择图片</label><input type="file" id="file" accept="image/*"><div style="height:18px"></div><div class="row"><div><label class="field">质量 <span id="qualityVal">80%</span></label><input type="range" id="quality" min="10" max="100" value="80"></div><div><label class="field">最大宽度（0 为原尺寸）</label><input type="number" id="maxWidth" value="1920" min="0"></div></div><div style="height:14px"></div><label class="field">输出格式</label><select id="format"><option value="image/jpeg">JPEG（体积小）</option><option value="image/webp">WebP（更小）</option><option value="image/png">PNG（无损）</option></select><div class="actions"><button class="btn primary" id="runBtn">开始压缩</button><button class="btn" id="downloadBtn" disabled>下载压缩图</button></div><img class="preview" id="preview" alt="压缩预览">
