@@ -219,7 +219,7 @@
     loadShares();
     function doRemixDownload(remixBtn) {
         const aEl = document.createElement('a');
-        aEl.href = API + '/source/' + remixBtn.dataset.remix;
+        aEl.href = API + '/source/' + remixBtn.dataset.remix + '?email=' + encodeURIComponent(email);
         aEl.download = remixBtn.dataset.title + '.html';
         document.body.appendChild(aEl); aEl.click(); aEl.remove();
         const parentInput = $('#shareParent');
