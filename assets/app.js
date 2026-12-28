@@ -244,13 +244,14 @@
       const esc = s => String(s || '').replace(/</g, '&lt;').replace(/"/g, '&quot;');
       const card = (it, isChild, childCount) =>
         '<article class="share-card' + (isChild ? ' share-child' : '') + '">' +
-        '<div class="share-cover ' + (it.category === 'game' ? 'cover-game' : 'cover-tool') + '">' + esc((it.title || 'Y').slice(0, 1)) + '</div>' +
+        '<div class="share-cover ' + (it.category === 'game' ? 'cover-game' : 'cover-tool') + '">' + esc((it.title || 'Y').slice(0, 1)) +
+        '<button class="like-btn" data-like="' + it.id + '" type="button">♥ ' + (it.likes || 0) + '</button></div>' +
         '<div class="share-card-body"><b>' + esc(it.title) + '</b>' + (isChild ? ' <span class="share-tag remix-tag">二创</span>' : '') +
         '<small>' + esc(it.desc || '') + '</small>' +
         '<div class="share-meta">' + esc(it.uploader || '匿名') + ' · ' + fmtSize(it.size) + (childCount ? ' · ' + childCount + ' 个二创' : '') + '</div>' +
         '<span class="share-actions"><button class="btn primary" data-play="' + it.id + '" data-title="' + esc(it.title) + '" type="button">打开</button>' +
         '<button class="btn" data-remix="' + it.id + '" data-title="' + esc(it.title) + '" type="button">二创</button>' +
-        '<button class="btn like-btn" data-like="' + it.id + '" type="button">♥ ' + (it.likes || 0) + '</button></span></div></article>';
+'</span></div></article>';
       const q = ($('#shareSearch') || {}).value || '';
       const sort = document.querySelector('.share-subtab.active')?.dataset.sort || 'hot';
       let roots = items.filter(it => !it.parent);
