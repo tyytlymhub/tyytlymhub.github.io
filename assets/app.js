@@ -217,11 +217,15 @@
     if (modal) modal.addEventListener('click', e => { if (e.target === modal) { modal.classList.remove('open'); document.body.style.overflow = ''; } });
     window.__openShareModal = () => { if (modal) { modal.classList.add('open'); document.body.style.overflow = 'hidden'; } };
     loadShares();
-    function doRemixDownload(remixBtn) {
+    async function doRemixDownload(remixBtn) {
+        const srcRes = await fetch(API + '/source/' + remixBtn.dataset.remix, { headers: { Authorization: 'Bearer ' + (localStorage.getItem('yt_token') || '') } });
+        if (!srcRes.ok) { toast('只有创作者可以下载源码'); return; }
+        const blob = await srcRes.blob();
         const aEl = document.createElement('a');
-        aEl.href = API + '/source/' + remixBtn.dataset.remix + '?email=' + encodeURIComponent(email);
+        aEl.href = URL.createObjectURL(blob);
         aEl.download = remixBtn.dataset.title + '.html';
         document.body.appendChild(aEl); aEl.click(); aEl.remove();
+        setTimeout(() => URL.revokeObjectURL(aEl.href), 4000);
         const parentInput = $('#shareParent');
         const parentNote = $('#shareParentNote');
         if (parentInput) parentInput.value = remixBtn.dataset.remix;
@@ -233,7 +237,7 @@
       const remixBtn = e.target.closest('[data-remix]');
       if (remixBtn) {
         if (!loggedIn) { openLogin(); toast('登录并投稿审核通过，成为 YunTai 创作者后即可下载源码'); return; }
-        fetch(API + '/creator?email=' + encodeURIComponent(email || ''))
+        fetch(API + '/creator', { headers: { Authorization: 'Bearer ' + (localStorage.getItem('yt_token') || '') } })
           .then(r => r.json())
           .then(d => {
             if (!d.creator) { toast('投稿一个作品并审核通过，成为 YunTai 创作者后即可下载源码二创'); return; }
@@ -277,7 +281,7 @@
         const parentVal = ($('#shareParent') || {}).value || '';
         if (parentVal) form.append('parent', parentVal);
         form.append('file', file);
-        const res = await fetch(API + '/upload', { method: 'POST', body: form });
+        const res = await fetch(API + '/upload', { method: 'POST', body: form, headers: { Authorization: 'Bearer ' + (localStorage.getItem('yt_token') || '') } });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || '上传失败');
         noteEl.textContent = '投稿成功，审核通过后公开上架。';
