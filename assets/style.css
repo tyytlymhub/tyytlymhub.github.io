@@ -558,3 +558,5 @@ main{animation:pageIn .38s cubic-bezier(.22,.8,.32,1) both}
 @media(max-width:720px){.share-modal{padding:68px 10px 14px}.share-modal-card{max-height:calc(100dvh - 82px)}}
 
 @media(max-width:720px){.share-modal{padding-top:92px}.share-modal-card{max-height:calc(100dvh - 106px)}}
+
+@media(max-width:720px){.share-modal{padding-top:66px}.share-modal-card{max-height:calc(100dvh - 80px)}}
