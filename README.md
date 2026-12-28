@@ -42,6 +42,6 @@
 - [链接清洗](https://yuntai.dpdns.org/tools/link-clean.html): 去掉分享链接里的跟踪参数，还原干净链接，复制分享不带小尾巴。
 - [视频提取音频](https://yuntai.dpdns.org/tools/video-audio.html): 把自己视频里的声音提取成音频文件下载，本地处理不上传。支持上传视频文件或自己的直链视频地址。
 
-## YunTai Prob 交易小模型试用
+## YunTai Prob 1.0 自研模型
 
 BTC / ETH 10 分钟方向概率小模型内测，回测与风险如实公开：https://yuntai.dpdns.org/prob.html
