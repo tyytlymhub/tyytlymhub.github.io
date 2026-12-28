@@ -465,3 +465,6 @@ footer{margin-top:auto;flex:none}
   .step{padding:18px}
   .step p{font-size:13.5px;line-height:1.65}
 }
+
+.declaration{color:var(--text);font-size:15px;line-height:1.8}
+@media(max-width:720px){.declaration{font-size:13.5px;line-height:1.7}}

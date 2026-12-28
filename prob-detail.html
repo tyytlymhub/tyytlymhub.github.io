@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#0da678">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'self' mailto:; base-uri 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230da678'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EY%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=0774657b">
+<link rel="stylesheet" href="assets/style.css?v=af886f1a">
 </head>
 <body data-tool="prob">
 <div class="glow"><i></i><i></i><i></i></div>
@@ -50,7 +50,7 @@
 
 <section class="content" style="max-width:none" id="backtest">
   <h2>声明</h2>
-  <div class="notice"><b>这只是技术交流用的趣味自研。</b>YunTai Prob 1.0 是我们出于兴趣做的技术实验，用来验证「小模型读 K 线形态」这条路线走不走得通，不是产品，也不对外提供服务。10 分钟方向预测接近随机市场，52% 出头的准确率只是薄薄一层统计优势；模型给出 70% 以上高置信时，实际胜率并不更高，接近抛硬币。这些数据公开出来，就是图个技术交流、一起讨论，图一乐。</div>
+  <p class="declaration">YunTai Prob 1.0 为技术交流用途的趣味自研项目，非产品，不对外提供服务。本页内容仅用于技术探讨与学习交流。</p>
 
   <h2>它是怎么工作的？</h2>
   <p>输入不是图片，也不是一堆技术指标，而是数字化的 K 线形态：1 分钟 K 线 120 根加 15 分钟 K 线 96 根，每根提取实体、影线、振幅、量比、位置等 8 个形态特征。编码器用卷积加注意力提取形态，再经过 8 轮迭代精炼，最后输出一个校准过的概率。结算标签精确对齐到入场后 600,000 毫秒，避免回测和实盘对不上。</p>
@@ -114,8 +114,8 @@
     <button class="modal-close" data-close-logout type="button">取消</button>
   </div>
 </div>
-<script src="assets/app.js?v=0774657b" defer></script>
-<script src="assets/tools.js?v=0774657b" defer></script>
+<script src="assets/app.js?v=af886f1a" defer></script>
+<script src="assets/tools.js?v=af886f1a" defer></script>
 
 </body>
 </html>
