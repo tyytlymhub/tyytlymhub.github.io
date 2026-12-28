@@ -166,16 +166,25 @@
         return;
       }
       const esc = s => String(s || '').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-      const card = (it, isChild) =>
-        '<div class="share-item' + (isChild ? ' share-child' : '') + '"><div><b>' + esc(it.title) + '</b>' + (isChild ? ' <span class="share-tag remix-tag">二创</span>' : '') +
-        '<small>' + (it.desc ? esc(it.desc) + ' · ' : '') + fmtSize(it.size) + ' · ' + esc(it.uploader || '匿名') + '</small></div>' +
+      const card = (it, isChild, childCount) =>
+        '<article class="share-card' + (isChild ? ' share-child' : '') + '">' +
+        '<div class="share-cover ' + (it.category === 'game' ? 'cover-game' : 'cover-tool') + '">' + esc((it.title || 'Y').slice(0, 1)) + '</div>' +
+        '<div class="share-card-body"><b>' + esc(it.title) + '</b>' + (isChild ? ' <span class="share-tag remix-tag">二创</span>' : '') +
+        '<small>' + esc(it.desc || '') + '</small>' +
+        '<div class="share-meta">' + esc(it.uploader || '匿名') + ' · ' + fmtSize(it.size) + (childCount ? ' · ' + childCount + ' 个二创' : '') + '</div>' +
         '<span class="share-actions"><button class="btn primary" data-play="' + it.id + '" data-title="' + esc(it.title) + '" type="button">打开</button>' +
-        '<button class="btn" data-remix="' + it.id + '" data-title="' + esc(it.title) + '" type="button">二创</button></span></div>';
-      const roots = items.filter(it => !it.parent);
+        '<button class="btn" data-remix="' + it.id + '" data-title="' + esc(it.title) + '" type="button">二创</button></span></div></article>';
+      const q = ($('#shareSearch') || {}).value || '';
+      const sort = ($('#shareSort') || {}).value || 'new';
+      let roots = items.filter(it => !it.parent);
+      if (q.trim()) roots = roots.filter(it => (it.title + ' ' + (it.desc || '')).toLowerCase().includes(q.trim().toLowerCase()));
+      const childCount = id => items.filter(c => c.parent === id).length;
+      roots.sort((x, y) => sort === 'remix' ? childCount(y.id) - childCount(x.id) : (y.time || 0) - (x.time || 0));
+      if (!roots.length) { listEl.innerHTML = '<p class="share-empty">没有找到作品。</p>'; return; }
       listEl.innerHTML = roots.map(it => {
         const children = items.filter(c => c.parent === it.id);
-        return card(it, false) + (children.length
-          ? '<div class="share-children"><div class="share-children-title">二创作品（' + children.length + '）</div>' + children.map(c => card(c, true)).join('') + '</div>'
+        return card(it, false, children.length) + (children.length
+          ? '<div class="share-children"><div class="share-children-title">二创作品（' + children.length + '）</div><div class="share-grid">' + children.map(c => card(c, true, 0)).join('') + '</div></div>'
           : '');
       }).join('');
     }
@@ -186,6 +195,10 @@
       tabs.querySelectorAll('.share-tab').forEach(t => t.classList.toggle('active', t === tab));
       renderShares(tab.dataset.cat);
     });
+    const searchInput = $('#shareSearch');
+    if (searchInput) searchInput.addEventListener('input', () => renderShares(document.querySelector('.share-tab.active')?.dataset.cat || 'all'));
+    const sortSelect = $('#shareSort');
+    if (sortSelect) sortSelect.addEventListener('change', () => renderShares(document.querySelector('.share-tab.active')?.dataset.cat || 'all'));
     loadShares();
     function doRemixDownload(remixBtn) {
         const aEl = document.createElement('a');
