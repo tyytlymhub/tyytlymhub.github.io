@@ -175,11 +175,11 @@
         '<span class="share-actions"><button class="btn primary" data-play="' + it.id + '" data-title="' + esc(it.title) + '" type="button">打开</button>' +
         '<button class="btn" data-remix="' + it.id + '" data-title="' + esc(it.title) + '" type="button">二创</button></span></div></article>';
       const q = ($('#shareSearch') || {}).value || '';
-      const sort = ($('#shareSort') || {}).value || 'new';
+      const sort = document.querySelector('.share-subtab.active')?.dataset.sort || 'hot';
       let roots = items.filter(it => !it.parent);
       if (q.trim()) roots = roots.filter(it => (it.title + ' ' + (it.desc || '')).toLowerCase().includes(q.trim().toLowerCase()));
       const childCount = id => items.filter(c => c.parent === id).length;
-      roots.sort((x, y) => sort === 'remix' ? childCount(y.id) - childCount(x.id) : (y.time || 0) - (x.time || 0));
+      roots.sort((x, y) => sort === 'hot' ? (childCount(y.id) - childCount(x.id)) || ((y.time||0)-(x.time||0)) : (y.time || 0) - (x.time || 0));
       if (!roots.length) { listEl.innerHTML = '<p class="share-empty">没有找到作品。</p>'; return; }
       listEl.innerHTML = roots.map(it => {
         const children = items.filter(c => c.parent === it.id);
@@ -190,15 +190,30 @@
     }
     const tabs = $('#shareTabs');
     if (tabs) tabs.addEventListener('click', e => {
-      const tab = e.target.closest('.share-tab');
+      const tab = e.target.closest('.share-cat');
       if (!tab) return;
-      tabs.querySelectorAll('.share-tab').forEach(t => t.classList.toggle('active', t === tab));
+      tabs.querySelectorAll('.share-cat').forEach(t => t.classList.toggle('active', t === tab));
       renderShares(tab.dataset.cat);
     });
     const searchInput = $('#shareSearch');
-    if (searchInput) searchInput.addEventListener('input', () => renderShares(document.querySelector('.share-tab.active')?.dataset.cat || 'all'));
+    if (searchInput) searchInput.addEventListener('input', () => renderShares(document.querySelector('.share-cat.active')?.dataset.cat || 'all'));
     const sortSelect = $('#shareSort');
-    if (sortSelect) sortSelect.addEventListener('change', () => renderShares(document.querySelector('.share-tab.active')?.dataset.cat || 'all'));
+    if (sortSelect) sortSelect.addEventListener('change', () => renderShares(document.querySelector('.share-cat.active')?.dataset.cat || 'all'));
+    const sortTabs = $('#shareSortTabs');
+    if (sortTabs) sortTabs.addEventListener('click', e => {
+      const t = e.target.closest('.share-subtab'); if (!t) return;
+      sortTabs.querySelectorAll('.share-subtab').forEach(x => x.classList.toggle('active', x === t));
+      renderShares(document.querySelector('.share-cat.active')?.dataset.cat || 'all');
+    });
+    const fab = $('#shareFab'), modal = $('#shareModal');
+    if (fab && modal) fab.addEventListener('click', () => {
+      if (!loggedIn) { openLogin(); toast('登录后即可发布作品'); return; }
+      modal.classList.add('open'); document.body.style.overflow = 'hidden';
+    });
+    const modalClose = $('#shareModalClose');
+    if (modalClose && modal) modalClose.addEventListener('click', () => { modal.classList.remove('open'); document.body.style.overflow = ''; });
+    if (modal) modal.addEventListener('click', e => { if (e.target === modal) { modal.classList.remove('open'); document.body.style.overflow = ''; } });
+    window.__openShareModal = () => { if (modal) { modal.classList.add('open'); document.body.style.overflow = 'hidden'; } };
     loadShares();
     function doRemixDownload(remixBtn) {
         const aEl = document.createElement('a');
@@ -209,8 +224,7 @@
         const parentNote = $('#shareParentNote');
         if (parentInput) parentInput.value = remixBtn.dataset.remix;
         if (parentNote) parentNote.textContent = '源码已下载。改好后在下方投稿，将作为「' + remixBtn.dataset.title + '」的二创作品展示在其下方。';
-        const form = document.querySelector('.share-form');
-        if (form) form.scrollIntoView({ behavior: 'smooth' });
+        if (window.__openShareModal) window.__openShareModal();
         toast('源码已下载，改好来投稿二创');
     }
     listEl.addEventListener('click', e => {

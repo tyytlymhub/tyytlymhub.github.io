@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#0da678">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.workers.dev; form-action 'self' mailto:; base-uri 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230da678'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EY%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=d40ae82a">
+<link rel="stylesheet" href="assets/style.css?v=15fa535d">
 </head>
 <body data-tool="share">
 <div class="glow"><i></i><i></i><i></i></div>
@@ -40,10 +40,15 @@
 
 <section class="content" style="max-width:none">
   <h2>社区作品</h2>
-  <div class="share-tabs" id="shareTabs">
-    <button class="share-tab active" data-cat="all" type="button">全部</button>
-    <button class="share-tab" data-cat="game" type="button">游戏</button>
-    <button class="share-tab" data-cat="tool" type="button">工具</button>
+  <div class="share-cats" id="shareTabs">
+    <button class="share-cat active" data-cat="all" type="button">全部</button>
+    <button class="share-cat" data-cat="game" type="button">游戏</button>
+    <button class="share-cat" data-cat="tool" type="button">工具</button>
+  </div>
+  <div class="share-subtabs" id="shareSortTabs">
+    <button class="share-subtab active" data-sort="hot" type="button">热门</button>
+    <button class="share-subtab" data-sort="new" type="button">最新</button>
+    <input type="search" id="shareSearch" placeholder="搜索作品…">
   </div>
   <div id="shareList" class="share-list"><p class="share-empty">正在加载…</p></div>
 
@@ -55,7 +60,10 @@
     <iframe id="shareFrame" sandbox="allow-scripts" style="width:100%;height:70vh;border:1px solid var(--border);border-radius:16px;background:#fff"></iframe>
   </div>
 
-  <h2>我要分享</h2>
+  <div class="share-modal" id="shareModal">
+  <div class="share-modal-card">
+  <button class="share-modal-close" id="shareModalClose" type="button">×</button>
+  <h2>发布作品</h2>
   <p>登录后可以投稿：单个 HTML 文件的轻量工具或 H5 小游戏（把代码、样式、图片都装进一个文件）。提交后进入审核，通过后公开上架，所有人点开就能在线用、在线玩。单文件不超过 20MB，每天最多投稿 3 次。请只分享你有权分享的内容，违规与侵权内容不会通过审核。</p>
   <div class="share-form">
     <label class="field">标题</label>
@@ -85,6 +93,9 @@
       <p>5. 所有投稿经审核后公开，YunTai 有权拒绝或下架不符合协议的作品。</p>
     </details>
   </div>
+  </div>
+  </div>
+  <button class="share-fab" id="shareFab" type="button" aria-label="发布作品">+</button>
 </section>
 </main>
 
@@ -129,8 +140,8 @@
     <button class="modal-close" data-close-logout type="button">取消</button>
   </div>
 </div>
-<script src="assets/app.js?v=d40ae82a" defer></script>
-<script src="assets/tools.js?v=d40ae82a" defer></script>
+<script src="assets/app.js?v=15fa535d" defer></script>
+<script src="assets/tools.js?v=15fa535d" defer></script>
 
 </body>
 </html>

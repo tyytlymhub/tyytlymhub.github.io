@@ -510,3 +510,20 @@ footer{margin-top:auto;flex:none}
 .share-children{grid-column:1/-1}
 .share-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 @media(max-width:720px){.share-list{grid-template-columns:repeat(2,1fr);gap:12px}.share-cover{height:76px;font-size:32px}.share-card-body{padding:11px 12px 13px}.share-card-body b{font-size:14px}.share-grid{grid-template-columns:repeat(2,1fr)}}
+
+.share-cats{display:flex;gap:12px;margin:16px 0 12px}
+.share-cat{flex:1;padding:16px 0;font-size:19px;font-weight:750;border-radius:18px;border:1px solid rgba(255,255,255,.62);background:rgba(255,255,255,.38);backdrop-filter:blur(20px) saturate(1.6);color:var(--text);cursor:pointer;transition:.25s}
+.share-cat.active{background:#111;color:#fff;border-color:#111}
+.share-subtabs{display:flex;gap:8px;align-items:center;margin:4px 0 6px}
+.share-subtab{padding:7px 18px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:13.5px;cursor:pointer;transition:.2s}
+.share-subtab.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:650}
+.share-subtabs input{flex:1;min-width:0;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.38);color:var(--text);font-size:13.5px;outline:none}
+.share-fab{position:fixed;right:22px;bottom:26px;width:60px;height:60px;border-radius:20px;background:#111;color:#fff;font-size:34px;line-height:1;border:none;cursor:pointer;box-shadow:0 12px 32px rgba(0,0,0,.35);z-index:60;transition:transform .2s}
+.share-fab:hover{transform:scale(1.06)}
+.share-fab:active{transform:scale(.95)}
+.share-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;z-index:80}
+.share-modal.open{display:flex}
+.share-modal-card{background:var(--panel,#fff);color:var(--text);width:min(640px,100%);max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:24px 22px 30px;position:relative}
+.share-modal-close{position:absolute;right:16px;top:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--text);font-size:19px;cursor:pointer}
+@media(min-width:721px){.share-modal{align-items:center}.share-modal-card{border-radius:24px}}
+@media(max-width:720px){.share-cat{padding:13px 0;font-size:17px}.share-fab{right:16px;bottom:20px;width:56px;height:56px}}
