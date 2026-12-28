@@ -309,8 +309,14 @@
     });
     const closeBtn = $('#sharePlayerClose');
     if (closeBtn) closeBtn.addEventListener('click', () => {
+      const player = $('#sharePlayer');
       $('#shareFrame').src = 'about:blank';
-      $('#sharePlayer').style.display = 'none';
+      player.style.display = 'none';
+      player.classList.remove('immersive');
+      document.body.style.overflow = '';
+      const loading = $('#shareLoading');
+      if (loading) loading.style.display = 'none';
+      window.scrollTo(0, 0);
     });
     const submitBtn = $('#shareSubmit');
     const agreeBox = $('#shareAgree');
