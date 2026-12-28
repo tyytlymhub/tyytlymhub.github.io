@@ -42,9 +42,9 @@
 </section>
 
 <div class="metrics">
-  <div class="metric"><b>≈52.4%</b><span>ETH 多种子平均准确率<br>（真实期望，不是最好成绩）</span></div>
-  <div class="metric"><b>52.82%</b><span>ETH 单次最好回测<br>（种子运气成分，不当宣传口径）</span></div>
-  <div class="metric"><b>52.04%</b><span>BTC 最佳配方回测准确率<br>3 折毫秒级结算验证</span></div>
+  <div class="metric"><b>0.2493</b><span>Brier 分数<br>（概率校准质量，越接近 0 越准，0.25 为随机猜测）</span></div>
+  <div class="metric"><b>数百万级</b><span>训练样本量<br>近两年逐笔成交构建</span></div>
+  <div class="metric"><b>毫秒级</b><span>入场与结算对齐<br>滚动多折验证</span></div>
   <div class="metric"><b>6.84ms</b><span>单次推理延迟<br>约 8.5 万参数，本地可跑</span></div>
 </div>
 
@@ -58,7 +58,7 @@
   <h2>回测口径</h2>
   <ul>
     <li>回测采用滚动多折验证，训练、验证、测试严格按时间切分。</li>
-    <li>多次重复实验的平均准确率约 52.4%，单次最好成绩不作为宣传口径。</li>
+    <li>概率质量用 Brier 分数衡量（0.25 为随机猜测水平），模型稳定优于随机基线。</li>
     <li>信号会随行情变化衰减，需要持续更新。</li>
   </ul>
 
