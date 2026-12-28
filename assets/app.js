@@ -296,7 +296,11 @@
       $('#sharePlayerTitle').textContent = btn.dataset.title;
       const frame = $('#shareFrame');
       frame.src = API + '/play/' + btn.dataset.play;
-      $('#sharePlayer').style.display = 'block';
+      const player = $('#sharePlayer');
+      player.style.display = 'block';
+      player.classList.add('immersive');
+      document.body.appendChild(player);
+      document.body.style.overflow = 'hidden';
       if (frame.requestFullscreen) frame.requestFullscreen().catch(() => {});
       $('#sharePlayer').scrollIntoView({ behavior: 'smooth' });
     });
