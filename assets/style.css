@@ -582,3 +582,6 @@ main{animation:pageIn .38s cubic-bezier(.22,.8,.32,1) both}
 .loading-bar{width:180px;height:5px;border-radius:99px;background:rgba(255,255,255,.3);overflow:hidden}
 .loading-bar span{display:block;height:100%;width:40%;border-radius:99px;background:#fff;animation:loadSlide 1.1s ease-in-out infinite}
 @keyframes loadSlide{0%{transform:translateX(-100%)}100%{transform:translateX(280%)}}
+
+#shareLoading{background:linear-gradient(120deg,#12b76a,#2ea6ff,#7c5cff,#ff7ab6,#12b76a);background-size:300% 300%;animation:gradientMove 3.2s ease-in-out infinite}
+@keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
