@@ -135,6 +135,51 @@
 
 
   // YT共享：列表与投稿（Cloudflare Worker + R2）
+
+  if (document.body.dataset.tool === 'admin') {
+    const API = 'https://yuntai-share.439853439xi.workers.dev';
+    let token = sessionStorage.getItem('yt_admin_token') || '';
+    const escA = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    async function loadPending() {
+      const r = await fetch(API + '/admin/pending', { headers: { 'X-Admin-Token': token } });
+      if (!r.ok) throw new Error('bad token');
+      const items = await r.json();
+      $('#adminGate').style.display = 'none';
+      const list = $('#adminList'); list.style.display = '';
+      list.innerHTML = items.length ? items.map(it =>
+        '<article class="share-card"><div class="share-cover ' + (it.category === 'game' ? 'cover-game' : 'cover-tool') + '">' + escA((it.title || 'Y').slice(0,1)) + '</div>' +
+        '<div class="share-card-body"><b>' + escA(it.title) + '</b><small>' + escA(it.desc || '') + '</small>' +
+        '<div class="share-meta">' + escA(it.uploader || '') + (it.parent ? ' · 二创' : '') + '</div>' +
+        '<span class="share-actions"><button class="btn" data-preview="' + it.id + '" data-title="' + escA(it.title) + '" type="button">预览</button>' +
+        '<button class="btn primary" data-approve="' + it.id + '" type="button">通过</button>' +
+        '<button class="btn" data-reject="' + it.id + '" type="button">拒绝</button></span></div></article>').join('')
+        : '<p class="share-empty">没有待审核作品。</p>';
+    }
+    $('#adminEnter').addEventListener('click', async () => {
+      token = $('#adminToken').value.trim();
+      $('#adminNote').textContent = '正在验证…';
+      try { await loadPending(); sessionStorage.setItem('yt_admin_token', token); }
+      catch (e) { $('#adminNote').textContent = '口令不对，再检查一下。'; }
+    });
+    if (token) loadPending().catch(() => sessionStorage.removeItem('yt_admin_token'));
+    document.addEventListener('click', async e => {
+      const pv = e.target.closest('[data-preview]'), ap = e.target.closest('[data-approve]'), rj = e.target.closest('[data-reject]');
+      if (pv) {
+        $('#adminPlayer').style.display = '';
+        $('#adminPlayerTitle').textContent = pv.dataset.title;
+        $('#adminFrame').src = API + '/play/' + pv.dataset.preview;
+        $('#adminPlayer').scrollIntoView({ behavior: 'smooth' });
+      }
+      if (ap || rj) {
+        const id = (ap || rj).dataset.approve || (ap || rj).dataset.reject;
+        await fetch(API + '/admin/' + (ap ? 'approve' : 'reject') + '?id=' + id, { method: 'POST', headers: { 'X-Admin-Token': token } });
+        toast(ap ? '已通过上架' : '已拒绝');
+        setTimeout(loadPending, 1500);
+      }
+    });
+    $('#adminPlayerClose').addEventListener('click', () => { $('#adminPlayer').style.display = 'none'; $('#adminFrame').src = 'about:blank'; });
+  }
+
   if (document.body.dataset.tool === 'share') {
     const API = 'https://yuntai-share.439853439xi.workers.dev';
     const listEl = $('#shareList');
