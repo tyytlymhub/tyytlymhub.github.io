@@ -139,7 +139,7 @@
 
   if (document.body.dataset.tool === 'admin') {
     const API = 'https://yuntai-share.439853439xi.workers.dev';
-    let token = sessionStorage.getItem('yt_admin_token') || '';
+    let token = localStorage.getItem('yt_admin_token') || '';
     const escA = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     async function loadPending() {
       const r = await fetch(API + '/admin/pending', { headers: { 'X-Admin-Token': token } });
@@ -186,12 +186,12 @@
       }
     });
     $('#adminEnter').addEventListener('click', async () => {
-      token = $('#adminToken').value.trim();
+      token = $('#adminToken').value.replace(/\s+/g, '');
       $('#adminNote').textContent = '正在验证…';
-      try { await loadPending(); sessionStorage.setItem('yt_admin_token', token); }
+      try { await loadPending(); localStorage.setItem('yt_admin_token', token); }
       catch (e) { $('#adminNote').textContent = '口令不对，再检查一下。'; }
     });
-    if (token) loadPending().catch(() => sessionStorage.removeItem('yt_admin_token'));
+    if (token) loadPending().catch(() => localStorage.removeItem('yt_admin_token'));
     document.addEventListener('click', async e => {
       const pv = e.target.closest('[data-preview]'), ap = e.target.closest('[data-approve]'), rj = e.target.closest('[data-reject]');
       if (pv) {
