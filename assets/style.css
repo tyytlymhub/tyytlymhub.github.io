@@ -397,3 +397,27 @@ input[type=file]{width:100%;border:1px dashed var(--border);border-radius:15px;p
 
 .line-icon{width:21px;height:21px;vertical-align:-4px;margin-right:8px;color:var(--text)}
 .feature h3{display:flex;align-items:center}
+
+/* 强化半透明玻璃：背景有色光透过卡片，卡片本身更透 */
+body{background:
+  radial-gradient(900px 520px at 12% -6%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 62%),
+  radial-gradient(820px 520px at 92% 4%,color-mix(in srgb,var(--accent2) 12%,transparent),transparent 62%),
+  radial-gradient(760px 560px at 50% 108%,rgba(255,143,178,.10),transparent 64%),
+  var(--bg)}
+.glow i{opacity:.30}
+.cat-card,.tool-row,.tool-card,.feature,.metric,.step{
+  background:rgba(255,255,255,.38);
+  border:1px solid rgba(255,255,255,.62);
+  box-shadow:0 12px 34px rgba(20,24,40,.09),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.28);
+  backdrop-filter:blur(22px) saturate(1.65);
+  -webkit-backdrop-filter:blur(22px) saturate(1.65);
+}
+.cat-card:hover,.tool-row:hover,.tool-card:hover{background:rgba(255,255,255,.52)}
+@media(prefers-color-scheme:dark){
+  .cat-card,.tool-row,.tool-card,.feature,.metric,.step{
+    background:rgba(255,255,255,.07);
+    border-color:rgba(255,255,255,.14);
+    box-shadow:0 14px 36px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .cat-card:hover,.tool-row:hover,.tool-card:hover{background:rgba(255,255,255,.11)}
+}
