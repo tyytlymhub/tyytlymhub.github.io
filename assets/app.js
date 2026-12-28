@@ -153,15 +153,31 @@
           listEl.innerHTML = '<p class="share-empty">还没有社区作品，来做第一个分享的人吧。</p>';
           return;
         }
-        listEl.innerHTML = items.map(it =>
-          '<div class="share-item"><div><b>' + it.title.replace(/</g, '&lt;') + '</b>' +
-          '<small>' + (it.desc ? it.desc.replace(/</g, '&lt;') + ' · ' : '') + fmtSize(it.size) + ' · ' + (it.uploader || '匿名') + '</small></div>' +
-          '<button class="btn primary" data-play="' + it.id + '" data-title="' + it.title.replace(/"/g, '&quot;') + '" type="button">打开</button></div>'
-        ).join('');
+        window.__shareItems = items;
+        renderShares('all');
       } catch {
         listEl.innerHTML = '<p class="share-empty">共享区即将开放，敬请期待。</p>';
       }
     }
+    function renderShares(cat) {
+      const items = (window.__shareItems || []).filter(it => cat === 'all' || it.category === cat);
+      if (!items.length) {
+        listEl.innerHTML = '<p class="share-empty">这个分类还没有作品，来做第一个分享的人吧。</p>';
+        return;
+      }
+      listEl.innerHTML = items.map(it =>
+          '<div class="share-item"><div><b>' + it.title.replace(/</g, '&lt;') + '</b>' +
+          '<small>' + (it.desc ? it.desc.replace(/</g, '&lt;') + ' · ' : '') + fmtSize(it.size) + ' · ' + (it.uploader || '匿名') + '</small></div>' +
+          '<button class="btn primary" data-play="' + it.id + '" data-title="' + it.title.replace(/"/g, '&quot;') + '" type="button">打开</button></div>'
+        ).join('');
+    }
+    const tabs = $('#shareTabs');
+    if (tabs) tabs.addEventListener('click', e => {
+      const tab = e.target.closest('.share-tab');
+      if (!tab) return;
+      tabs.querySelectorAll('.share-tab').forEach(t => t.classList.toggle('active', t === tab));
+      renderShares(tab.dataset.cat);
+    });
     loadShares();
     listEl.addEventListener('click', e => {
       const btn = e.target.closest('[data-play]');
@@ -191,6 +207,7 @@
         const form = new FormData();
         form.append('title', title);
         form.append('desc', desc);
+        form.append('category', $('#shareCat').value);
         form.append('email', email || '');
         form.append('file', file);
         const res = await fetch(API + '/upload', { method: 'POST', body: form });

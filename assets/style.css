@@ -482,3 +482,7 @@ footer{margin-top:auto;flex:none}
 .share-form{margin-top:14px}
 .share-note{color:var(--muted);font-size:13px;margin-top:12px}
 @media(max-width:720px){.share-item{padding:13px 14px}.share-item b{font-size:14.5px}}
+
+.share-tabs{display:flex;gap:8px;margin:14px 0 4px}
+.share-tab{padding:8px 20px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.38);backdrop-filter:blur(18px);color:var(--text);font-size:14px;cursor:pointer;transition:.25s}
+.share-tab.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:650}
