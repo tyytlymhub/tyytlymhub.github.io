@@ -93,6 +93,7 @@
     if (gate) {
       gate.classList.add('open');
       document.body.style.overflow = 'hidden';
+      history.pushState({ sharePlayer: true }, '', location.href);
       const confirm = $('#gateConfirm');
       if (confirm) confirm.addEventListener('click', () => { location.href = 'index.html'; });
     }
