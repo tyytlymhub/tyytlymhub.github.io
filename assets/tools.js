@@ -771,6 +771,53 @@
         msg('转换完成，图片未上传');
       });
     }
+,
+    'aes-encrypt'() {
+      const enc = new TextEncoder(), dec = new TextDecoder();
+      const b64 = bytes => { let bin=''; for (let i=0;i<bytes.length;i+=8192) bin += String.fromCharCode(...bytes.subarray(i,i+8192)); return btoa(bin); };
+      const unb64 = str => Uint8Array.from(atob(str.replace(/\s/g,'')), c => c.charCodeAt(0));
+      const derive = async (password, salt) => {
+        const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey(
+          {name:'PBKDF2', salt, iterations:100000, hash:'SHA-256'},
+          base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+      };
+      const need = () => {
+        const text = val('input'), password = val('aesPassword');
+        if (!text) throw new Error('请先输入内容');
+        if (!password) throw new Error('请输入密码');
+        return {text, password};
+      };
+      click('encryptBtn', async () => {
+        const {text, password} = need();
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await derive(password, salt);
+        const sealed = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv, tagLength:128}, key, enc.encode(text)));
+        const data = sealed.subarray(0, sealed.length - 16);
+        const tag = sealed.subarray(sealed.length - 16);
+        const outBytes = new Uint8Array(16 + 12 + 16 + data.length);
+        outBytes.set(salt, 0); outBytes.set(iv, 16); outBytes.set(tag, 28); outBytes.set(data, 44);
+        setOut('output', b64(outBytes));
+        msg('加密完成，密文只在本机生成');
+      });
+      click('decryptBtn', async () => {
+        const {text, password} = need();
+        let buf;
+        try { buf = unb64(text.trim()); } catch (e) { throw new Error('密文不是有效的 Base64'); }
+        if (buf.length < 44) throw new Error('密文太短，请检查是否复制完整');
+        const salt = buf.subarray(0,16), iv = buf.subarray(16,28), tag = buf.subarray(28,44), data = buf.subarray(44);
+        const key = await derive(password, salt);
+        const sealed = new Uint8Array(data.length + 16);
+        sealed.set(data, 0); sealed.set(tag, data.length);
+        let plain;
+        try {
+          plain = await crypto.subtle.decrypt({name:'AES-GCM', iv, tagLength:128}, key, sealed);
+        } catch (e) { throw new Error('解密失败：密码错误或密文被篡改'); }
+        setOut('output', dec.decode(plain));
+        msg('解密成功');
+      });
+    }
 
   };
 
