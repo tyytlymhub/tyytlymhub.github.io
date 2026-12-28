@@ -146,6 +146,7 @@
       if (!r.ok) throw new Error('bad token');
       const items = await r.json();
       $('#adminGate').style.display = 'none';
+      $('#adminTabs').style.display = '';
       const list = $('#adminList'); list.style.display = '';
       list.innerHTML = items.length ? items.map(it =>
         '<article class="share-card"><div class="share-cover ' + (it.category === 'game' ? 'cover-game' : 'cover-tool') + '">' + escA((it.title || 'Y').slice(0,1)) + '</div>' +
@@ -156,6 +157,34 @@
         '<button class="btn" data-reject="' + it.id + '" type="button">拒绝</button></span></div></article>').join('')
         : '<p class="share-empty">没有待审核作品。</p>';
     }
+    async function loadPublished() {
+      const r = await fetch(API + '/list');
+      const items = await r.json();
+      const list = $('#adminPublished');
+      list.innerHTML = items.length ? items.map(it =>
+        '<article class="share-card"><div class="share-cover ' + (it.category === 'game' ? 'cover-game' : 'cover-tool') + '">' + escA((it.title || 'Y').slice(0,1)) + '</div>' +
+        '<div class="share-card-body"><b>' + escA(it.title) + '</b><small>' + escA(it.desc || '') + '</small>' +
+        '<div class="share-meta">' + escA(it.uploader || '') + '</div>' +
+        '<span class="share-actions"><button class="btn" data-preview="' + it.id + '" data-title="' + escA(it.title) + '" type="button">预览</button>' +
+        '<button class="btn" data-delete="' + it.id + '" type="button">下架</button></span></div></article>').join('')
+        : '<p class="share-empty">还没有已上架作品。</p>';
+    }
+    document.addEventListener('click', async e => {
+      const tab = e.target.closest('[data-admintab]');
+      if (tab) {
+        document.querySelectorAll('[data-admintab]').forEach(x => x.classList.toggle('active', x === tab));
+        const pub = tab.dataset.admintab === 'published';
+        $('#adminList').style.display = pub ? 'none' : '';
+        $('#adminPublished').style.display = pub ? '' : 'none';
+        if (pub) loadPublished();
+      }
+      const del = e.target.closest('[data-delete]');
+      if (del) {
+        await fetch(API + '/admin/delete?id=' + del.dataset.delete, { method: 'POST', headers: { 'X-Admin-Token': token } });
+        toast('已下架');
+        setTimeout(loadPublished, 1500);
+      }
+    });
     $('#adminEnter').addEventListener('click', async () => {
       token = $('#adminToken').value.trim();
       $('#adminNote').textContent = '正在验证…';
