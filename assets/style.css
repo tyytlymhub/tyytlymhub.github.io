@@ -190,7 +190,7 @@ input[type=file]{width:100%;border:1px dashed var(--border);border-radius:15px;p
 @media(max-width:720px){
   .bar{padding:11px 14px;gap:9px}
   .logo{font-size:18px}.logo small{display:none}
-  nav a:not(.trial):not(.home-link){display:none}
+  nav a:not(.trial):not(.home-link):not(.share-link){display:none}
   nav a,nav button{padding:8px 11px;font-size:13.5px}
   #loginBtn{max-width:132px}
   main{padding:0 15px 70px}
