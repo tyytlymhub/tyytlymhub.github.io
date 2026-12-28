@@ -249,8 +249,10 @@
       const btn = e.target.closest('[data-play]');
       if (!btn) return;
       $('#sharePlayerTitle').textContent = btn.dataset.title;
-      $('#shareFrame').src = API + '/play/' + btn.dataset.play;
+      const frame = $('#shareFrame');
+      frame.src = API + '/play/' + btn.dataset.play;
       $('#sharePlayer').style.display = 'block';
+      if (frame.requestFullscreen) frame.requestFullscreen().catch(() => {});
       $('#sharePlayer').scrollIntoView({ behavior: 'smooth' });
     });
     const closeBtn = $('#sharePlayerClose');
