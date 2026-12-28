@@ -20,7 +20,7 @@
       click('validateBtn', () => { const v = parse(); setOut('output', '✓ JSON 格式有效\n类型：' + (Array.isArray(v) ? '数组，长度 ' + v.length : typeof v)); msg('校验通过'); });
     },
     'base64'() {
-      sample('sampleBtn', 'YunTai 免费工具箱');
+      sample('sampleBtn', 'YunTai');
       click('encodeBtn', () => { setOut('output', btoa(String.fromCharCode(...new TextEncoder().encode(val('input'))))); msg('已编码'); });
       click('decodeBtn', () => {
         const bin = atob(val('input').trim().replace(/\s/g, ''));
@@ -161,7 +161,7 @@
       document.querySelectorAll('[data-case]').forEach(btn => btn.addEventListener('click', () => setOut('output', map[btn.dataset.case](val('input')))));
     },
     'markdown-preview'() {
-      sample('sampleBtn', '# YunTai 工具箱\n\n免费、好用、**不上传数据**。\n\n- JSON 格式化\n- 图片压缩\n- 强密码生成\n\n> 打开就能用。');
+      sample('sampleBtn', '# YunTai\n\n免费、好用、**不上传数据**。\n\n- JSON 格式化\n- 图片压缩\n- 强密码生成\n\n> 打开就能用。');
       const render = () => {
         let html = esc(val('input'))
           .replace(/^### (.*)$/gm,'<h3>$1</h3>').replace(/^## (.*)$/gm,'<h2>$1</h2>').replace(/^# (.*)$/gm,'<h1>$1</h1>')
