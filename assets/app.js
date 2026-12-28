@@ -65,6 +65,17 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLogin(); });
   }
 
+  // 模型页登录门：未登录弹出说明弹窗，确定回到首页
+  if (document.body.dataset.tool === 'prob' && !loggedIn) {
+    const gate = $('#gateModal');
+    if (gate) {
+      gate.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      const confirm = $('#gateConfirm');
+      if (confirm) confirm.addEventListener('click', () => { location.href = 'index.html'; });
+    }
+  }
+
   // 模型试用申请：未登录先登录，已登录用邮件申请（不把名单存在不可靠的免费服务器上）
   $$('[data-apply-trial]').forEach(btn => btn.addEventListener('click', e => {
     e.preventDefault();

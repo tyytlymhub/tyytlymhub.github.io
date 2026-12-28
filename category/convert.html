@@ -126,6 +126,14 @@
     <button class="modal-close" data-close-login type="button">暂不登录</button>
   </div>
 </div>
+<div class="modal" id="gateModal" role="dialog" aria-modal="true" aria-label="需要登录">
+  <div class="modal-card">
+    <h2>需要登录后查看</h2>
+    <p>模型试用页需要登录后才能查看。不登录无法查看模型说明与回测数据，免费工具不受影响，照常使用。</p>
+    <a class="github-btn" href="https://yuntai-auth.439853439xi.workers.dev/auth/github">使用 GitHub 登录</a>
+    <button class="modal-close" id="gateConfirm" type="button">确定，回到首页</button>
+  </div>
+</div>
 <div class="modal" id="logoutModal" role="dialog" aria-modal="true" aria-label="退出登录">
   <div class="modal-card">
     <h2>退出登录？</h2>

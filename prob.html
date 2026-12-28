@@ -16,7 +16,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230da678'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EY%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 </head>
-<body data-tool="">
+<body data-tool="prob">
 <div class="glow"><i></i><i></i><i></i></div>
 <header><div class="bar">
 <a class="logo" href="index.html">Yun<em>Tai</em><small>TOOLS</small></a>
@@ -29,7 +29,14 @@
 </div></header>
 
 <main>
-<section class="prob-hero">
+<section class="trial-band" style="margin-top:34px">
+  <span class="tag">内测试用 · 名额有限</span>
+  <h2>YunTai Prob 交易小模型，开放试用申请</h2>
+  <p>我们自己训练的轻量小模型，读取 BTC / ETH 的 K 线形态，实时输出「10 分钟后价格高于入场价」的概率。它不替你下单，只给概率参考，判断权在你手里。历史回测与风险我们如实公开，不吹胜率。</p>
+  <div class="trial-points"><span>BTC / ETH</span><span>10 分钟方向概率</span><span>约 8.5 万参数</span><span>毫秒级推理</span><span>回测数据公开</span></div>
+  <a class="btn white" href="#detail">查看模型说明与回测 →</a>
+</section>
+<section class="prob-hero" id="detail">
   <div class="kicker">Internal Trial</div>
   <h1>YunTai Prob<br>交易小模型试用</h1>
   <p>一个专精小模型，只做一件事：读取 BTC / ETH 的 K 线形态与成交量，实时输出「入场 10 分钟后，价格高于入场价」的概率。它不替你下单，不喊单，只给一个诚实的概率，入不入场由你判断。</p>
@@ -94,6 +101,14 @@
       使用 GitHub 登录
     </a>
     <button class="modal-close" data-close-login type="button">暂不登录</button>
+  </div>
+</div>
+<div class="modal" id="gateModal" role="dialog" aria-modal="true" aria-label="需要登录">
+  <div class="modal-card">
+    <h2>需要登录后查看</h2>
+    <p>模型试用页需要登录后才能查看。不登录无法查看模型说明与回测数据，免费工具不受影响，照常使用。</p>
+    <a class="github-btn" href="https://yuntai-auth.439853439xi.workers.dev/auth/github">使用 GitHub 登录</a>
+    <button class="modal-close" id="gateConfirm" type="button">确定，回到首页</button>
   </div>
 </div>
 <div class="modal" id="logoutModal" role="dialog" aria-modal="true" aria-label="退出登录">

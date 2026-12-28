@@ -286,20 +286,12 @@
   <div class="empty" id="noTools">没有找到这个工具，换个关键词试试。也可以邮件告诉我们你想要什么工具。</div>
 </section>
 
-<section class="trial-band">
-  <span class="tag">内测试用 · 名额有限</span>
-  <h2>YunTai Prob 交易小模型，开放试用申请</h2>
-  <p>我们自己训练的轻量小模型，读取 BTC / ETH 的 K 线形态，实时输出「10 分钟后价格高于入场价」的概率。它不替你下单，只给概率参考，判断权在你手里。历史回测与风险我们如实公开，不吹胜率。</p>
-  <div class="trial-points"><span>BTC / ETH</span><span>10 分钟方向概率</span><span>约 8.5 万参数</span><span>毫秒级推理</span><span>回测数据公开</span></div>
-  <a class="btn white" href="prob.html">查看回测并申请试用 →</a>
-</section>
-
 <section class="section" id="about">
   <div class="section-head"><div><h2>为什么做这个工具箱</h2><p>不装高端，不搞学术门面。就是把日常真正用得上的小工具做得干净、快速、免费。</p></div></div>
   <div class="features">
     <div class="feature"><h3>🔒 数据不出本机</h3><p>文本、图片、密码都在你的浏览器里处理，不经过我们的服务器。关掉页面，数据就没了。</p></div>
     <div class="feature"><h3>⚡ 打开就用</h3><p>没有注册墙、没有付费墙、没有广告弹窗。收藏本站，下次需要时直接打开。</p></div>
-    <div class="feature"><h3>🧪 顺带做实验</h3><p>工具箱之外，我们也在训练自己的交易小模型。试用名额优先开放给本站用户。</p></div>
+    <div class="feature"><h3>🧰 持续加工具</h3><p>二维码、PDF、图片转换、EXIF 清除这些真正用得上的工具持续更新，需求多的优先做。</p></div>
   </div>
 </section>
 
@@ -307,7 +299,7 @@
   <div class="section-head"><div><h2>常见问题</h2></div></div>
   <details><summary>这些工具真的免费吗？</summary><p>真的免费，也不需要登录。工具运行在你的浏览器里，我们几乎没有服务器成本，所以可以一直免费。</p></details>
   <details><summary>我的数据会被上传吗？</summary><p>不会。所有工具都在本地浏览器运行，输入的文本、图片和生成的密码都不会发送到服务器。</p></details>
-  <details><summary>交易小模型试用是什么？</summary><p>是我们自研的 BTC / ETH 方向概率模型内测。登录后可申请，审核通过后通知。它只提供概率参考，不构成投资建议，也不保证收益。</p></details>
+  <details><summary>工具要登录才能用吗？</summary><p>不用。全部工具打开就能用，不注册、不付费、不上传数据。登录只是给需要账号的功能准备的。</p></details>
   <details><summary>想要新工具怎么办？</summary><p>发邮件到 tyyteny@yuntai.dpdns.org 告诉我们，需求多的工具优先做。</p></details>
 </section>
 </main>
@@ -327,6 +319,14 @@
       使用 GitHub 登录
     </a>
     <button class="modal-close" data-close-login type="button">暂不登录</button>
+  </div>
+</div>
+<div class="modal" id="gateModal" role="dialog" aria-modal="true" aria-label="需要登录">
+  <div class="modal-card">
+    <h2>需要登录后查看</h2>
+    <p>模型试用页需要登录后才能查看。不登录无法查看模型说明与回测数据，免费工具不受影响，照常使用。</p>
+    <a class="github-btn" href="https://yuntai-auth.439853439xi.workers.dev/auth/github">使用 GitHub 登录</a>
+    <button class="modal-close" id="gateConfirm" type="button">确定，回到首页</button>
   </div>
 </div>
 <div class="modal" id="logoutModal" role="dialog" aria-modal="true" aria-label="退出登录">
