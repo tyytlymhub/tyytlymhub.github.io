@@ -394,3 +394,6 @@ input[type=file]{width:100%;border:1px dashed var(--border);border-radius:15px;p
 @media(max-width:720px){
   .cat-card,.tool-row{border-radius:16px}
 }
+
+.line-icon{width:21px;height:21px;vertical-align:-4px;margin-right:8px;color:var(--text)}
+.feature h3{display:flex;align-items:center}
