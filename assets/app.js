@@ -132,6 +132,67 @@
     if (declareModal) { declareModal.classList.add('open'); document.body.style.overflow = 'hidden'; }
   }));
 
+
+  // YT共享：列表与投稿（Cloudflare Worker + R2）
+  if (document.body.dataset.tool === 'share') {
+    const API = 'https://yuntai-share.439853439xi.workers.dev';
+    const listEl = $('#shareList');
+    const noteEl = $('#shareNote');
+    function fmtSize(n) {
+      if (!n) return '';
+      if (n < 1024) return n + ' B';
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+      return (n / 1024 / 1024).toFixed(1) + ' MB';
+    }
+    async function loadShares() {
+      try {
+        const res = await fetch(API + '/list');
+        if (!res.ok) throw new Error('bad');
+        const items = await res.json();
+        if (!items.length) {
+          listEl.innerHTML = '<p class="share-empty">还没有共享资源，来做第一个分享的人吧。</p>';
+          return;
+        }
+        listEl.innerHTML = items.map(it =>
+          '<div class="share-item"><div><b>' + it.title.replace(/</g, '&lt;') + '</b>' +
+          '<small>' + (it.desc ? it.desc.replace(/</g, '&lt;') + ' · ' : '') + fmtSize(it.size) + ' · ' + (it.uploader || '匿名') + '</small></div>' +
+          '<a class="btn" href="' + API + '/download/' + it.id + '">下载</a></div>'
+        ).join('');
+      } catch {
+        listEl.innerHTML = '<p class="share-empty">共享区即将开放，敬请期待。</p>';
+      }
+    }
+    loadShares();
+    const submitBtn = $('#shareSubmit');
+    if (submitBtn) submitBtn.addEventListener('click', async () => {
+      if (!loggedIn) { openLogin(); toast('登录后即可投稿'); return; }
+      const title = $('#shareTitle').value.trim();
+      const desc = $('#shareDesc').value.trim();
+      const file = $('#shareFile').files[0];
+      if (!title) { noteEl.textContent = '请填写标题。'; return; }
+      if (!file) { noteEl.textContent = '请选择要分享的文件。'; return; }
+      if (file.size > 20 * 1024 * 1024) { noteEl.textContent = '文件超过 20MB 上限。'; return; }
+      submitBtn.disabled = true;
+      noteEl.textContent = '正在上传…';
+      try {
+        const form = new FormData();
+        form.append('title', title);
+        form.append('desc', desc);
+        form.append('email', email || '');
+        form.append('file', file);
+        const res = await fetch(API + '/upload', { method: 'POST', body: form });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || '上传失败');
+        noteEl.textContent = '投稿成功，审核通过后公开上架。';
+        $('#shareTitle').value = ''; $('#shareDesc').value = ''; $('#shareFile').value = '';
+      } catch (err) {
+        noteEl.textContent = '上传失败：' + err.message + '（共享区可能尚未开放）';
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  }
+
   // 卡片点击动画：涟漪 + 轻微按压后跳转
   $$('.cat-card,.tool-row,.tool-card').forEach(card => {
     card.addEventListener('click', e => {
