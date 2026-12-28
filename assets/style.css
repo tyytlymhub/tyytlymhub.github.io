@@ -552,3 +552,7 @@ main{animation:pageIn .38s cubic-bezier(.22,.8,.32,1) both}
 
 .share-modal-close{background:none;border:none;width:auto;height:auto;right:20px;top:18px;padding:4px}
 .share-modal-close:hover{background:none;opacity:.65}
+
+.share-modal{z-index:200;align-items:flex-start;padding:76px 12px 18px}
+.share-modal-card{max-height:calc(100dvh - 94px)}
+@media(max-width:720px){.share-modal{padding:68px 10px 14px}.share-modal-card{max-height:calc(100dvh - 82px)}}

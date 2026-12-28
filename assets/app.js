@@ -207,6 +207,7 @@
       renderShares(document.querySelector('.share-cat.active')?.dataset.cat || 'all');
     });
     const fab = $('#shareFab'), modal = $('#shareModal');
+    if (modal) document.body.appendChild(modal);
     if (fab && modal) fab.addEventListener('click', () => {
       if (!loggedIn) { openLogin(); toast('登录后即可发布作品'); return; }
       modal.classList.add('open'); document.body.style.overflow = 'hidden';
