@@ -165,11 +165,19 @@
         listEl.innerHTML = '<p class="share-empty">这个分类还没有作品，来做第一个分享的人吧。</p>';
         return;
       }
-      listEl.innerHTML = items.map(it =>
-          '<div class="share-item"><div><b>' + it.title.replace(/</g, '&lt;') + '</b>' +
-          '<small>' + (it.desc ? it.desc.replace(/</g, '&lt;') + ' · ' : '') + fmtSize(it.size) + ' · ' + (it.uploader || '匿名') + '</small></div>' +
-          '<button class="btn primary" data-play="' + it.id + '" data-title="' + it.title.replace(/"/g, '&quot;') + '" type="button">打开</button></div>'
-        ).join('');
+      const esc = s => String(s || '').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+      const card = (it, isChild) =>
+        '<div class="share-item' + (isChild ? ' share-child' : '') + '"><div><b>' + esc(it.title) + '</b>' + (isChild ? ' <span class="share-tag remix-tag">二创</span>' : '') +
+        '<small>' + (it.desc ? esc(it.desc) + ' · ' : '') + fmtSize(it.size) + ' · ' + esc(it.uploader || '匿名') + '</small></div>' +
+        '<span class="share-actions"><button class="btn primary" data-play="' + it.id + '" data-title="' + esc(it.title) + '" type="button">打开</button>' +
+        '<button class="btn" data-remix="' + it.id + '" data-title="' + esc(it.title) + '" type="button">二创</button></span></div>';
+      const roots = items.filter(it => !it.parent);
+      listEl.innerHTML = roots.map(it => {
+        const children = items.filter(c => c.parent === it.id);
+        return card(it, false) + (children.length
+          ? '<div class="share-children"><div class="share-children-title">二创作品（' + children.length + '）</div>' + children.map(c => card(c, true)).join('') + '</div>'
+          : '');
+      }).join('');
     }
     const tabs = $('#shareTabs');
     if (tabs) tabs.addEventListener('click', e => {
@@ -180,6 +188,21 @@
     });
     loadShares();
     listEl.addEventListener('click', e => {
+      const remixBtn = e.target.closest('[data-remix]');
+      if (remixBtn) {
+        const aEl = document.createElement('a');
+        aEl.href = API + '/source/' + remixBtn.dataset.remix;
+        aEl.download = remixBtn.dataset.title + '.html';
+        document.body.appendChild(aEl); aEl.click(); aEl.remove();
+        const parentInput = $('#shareParent');
+        const parentNote = $('#shareParentNote');
+        if (parentInput) parentInput.value = remixBtn.dataset.remix;
+        if (parentNote) parentNote.textContent = '源码已下载。改好后在下方投稿，将作为「' + remixBtn.dataset.title + '」的二创作品展示在其下方。';
+        const form = document.querySelector('.share-form');
+        if (form) form.scrollIntoView({ behavior: 'smooth' });
+        toast('源码已下载，改好来投稿二创');
+        return;
+      }
       const btn = e.target.closest('[data-play]');
       if (!btn) return;
       $('#sharePlayerTitle').textContent = btn.dataset.title;
@@ -212,6 +235,8 @@
         form.append('desc', desc);
         form.append('category', $('#shareCat').value);
         form.append('email', email || '');
+        const parentVal = ($('#shareParent') || {}).value || '';
+        if (parentVal) form.append('parent', parentVal);
         form.append('file', file);
         const res = await fetch(API + '/upload', { method: 'POST', body: form });
         const data = await res.json().catch(() => ({}));
