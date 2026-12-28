@@ -190,6 +190,7 @@
     listEl.addEventListener('click', e => {
       const remixBtn = e.target.closest('[data-remix]');
       if (remixBtn) {
+        if (!loggedIn) { openLogin(); toast('成为创作者（登录）后即可下载源码二创'); return; }
         const aEl = document.createElement('a');
         aEl.href = API + '/source/' + remixBtn.dataset.remix;
         aEl.download = remixBtn.dataset.title + '.html';
