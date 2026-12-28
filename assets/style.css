@@ -592,3 +592,6 @@ main{animation:pageIn .38s cubic-bezier(.22,.8,.32,1) both}
 @keyframes petalOpen{0%,100%{transform:rotate(var(--a)) scale(.55);opacity:.75}50%{transform:rotate(var(--a)) scale(1);opacity:1}}
 
 .loading-logo{background:linear-gradient(120deg,#fff,#ffe9f4,#d8f3ff,#fff);background-size:250% 250%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradientMove 3.2s ease-in-out infinite}
+
+.loading-logo{background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:logoPush 1.8s linear infinite}
+@keyframes logoPush{0%{background-position:0% 0}100%{background-position:200% 0}}
