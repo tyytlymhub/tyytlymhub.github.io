@@ -296,6 +296,9 @@
       if (!btn) return;
       $('#sharePlayerTitle').textContent = btn.dataset.title;
       const frame = $('#shareFrame');
+      const loading = $('#shareLoading');
+      if (loading) loading.style.display = 'flex';
+      frame.onload = () => setTimeout(() => { if (loading) loading.style.display = 'none'; }, 600);
       frame.src = API + '/play/' + btn.dataset.play;
       const player = $('#sharePlayer');
       player.style.display = 'block';
