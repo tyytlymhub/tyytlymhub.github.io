@@ -12,6 +12,17 @@
     history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
   }
 
+  // 顶栏当前页高亮：在哪页，哪页按钮是强调色
+  (() => {
+    const path = location.pathname;
+    let selector = null;
+    if (path.endsWith('/prob.html') || path.endsWith('/prob-detail.html')) selector = 'nav a.trial';
+    else if (path === '/' || path.endsWith('/index.html')) selector = 'nav a.home-link';
+    else selector = 'nav a[href*="#categories"]';
+    const current = selector && $(selector);
+    if (current) current.classList.add('active');
+  })();
+
   const loginBtn = $('#loginBtn');
   const modal = $('#loginModal');
   const email = localStorage.getItem('yt_email');

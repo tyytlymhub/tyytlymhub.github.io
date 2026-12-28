@@ -33,7 +33,7 @@ nav{margin-left:auto;display:flex;align-items:center;gap:3px;padding:4px;border-
   backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)}
 nav a,nav button{border:0;background:none;cursor:pointer;padding:8px 14px;border-radius:999px;font-size:14px;color:var(--muted);white-space:nowrap;transition:.25s}
 nav a:hover,nav button:hover{color:var(--text);background:color-mix(in srgb,var(--panel) 65%,transparent)}
-nav .trial{color:var(--accent);font-weight:700}
+nav a.active{color:var(--accent);font-weight:750;background:color-mix(in srgb,var(--accent) 13%,transparent)}
 #loginBtn{display:inline-flex;align-items:center;gap:7px;max-width:190px}
 #loginBtn .avatar{width:22px;height:22px;border-radius:50%;display:none;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:11px;font-weight:800;flex:none}
 #loginBtn.logged .avatar{display:grid}
