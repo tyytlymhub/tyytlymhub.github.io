@@ -193,8 +193,11 @@
       $('#sharePlayer').style.display = 'none';
     });
     const submitBtn = $('#shareSubmit');
+    const agreeBox = $('#shareAgree');
+    if (agreeBox && submitBtn) agreeBox.addEventListener('change', () => { submitBtn.disabled = !agreeBox.checked; });
     if (submitBtn) submitBtn.addEventListener('click', async () => {
       if (!loggedIn) { openLogin(); toast('登录后即可投稿'); return; }
+      if (agreeBox && !agreeBox.checked) { noteEl.textContent = '请先勾选同意《YT共享投稿协议》。'; return; }
       const title = $('#shareTitle').value.trim();
       const desc = $('#shareDesc').value.trim();
       const file = $('#shareFile').files[0];
