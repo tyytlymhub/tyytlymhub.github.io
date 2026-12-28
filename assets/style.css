@@ -50,6 +50,8 @@ main{max-width:1120px;margin:auto;padding:0 20px 90px;position:relative;z-index:
   backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5)}
 .search svg{flex:none;color:var(--muted)}
 .search input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px}
+.search input:focus{border:0;box-shadow:none;outline:0}
+.search:focus-within{border-color:color-mix(in srgb,var(--text) 22%,transparent);box-shadow:0 18px 44px rgba(20,30,60,.14)}
 .search button{border:0;cursor:pointer;border-radius:999px;padding:12px 24px;background:var(--text);color:var(--bg);font-weight:700;transition:.3s var(--spring)}
 .search button:hover{background:var(--accent);color:#fff;transform:scale(1.03)}
 .stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:24px;color:var(--muted);font-size:13.5px}
