@@ -289,6 +289,9 @@
     });
   }
 
+  window.addEventListener('pageshow', () => {
+    $$('.card-leaving').forEach(c => c.classList.remove('card-leaving'));
+  });
   // 卡片点击动画：涟漪 + 轻微按压后跳转
   $$('.cat-card,.tool-row,.tool-card').forEach(card => {
     card.addEventListener('click', e => {
