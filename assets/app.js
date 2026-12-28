@@ -245,7 +245,7 @@
       const card = (it, isChild, childCount) =>
         '<article class="share-card' + (isChild ? ' share-child' : '') + '">' +
         '<div class="share-cover ' + (it.category === 'game' ? 'cover-game' : 'cover-tool') + '">' + esc((it.title || 'Y').slice(0, 1)) +
-        '<button class="like-btn" data-like="' + it.id + '" type="button">♥ ' + (it.likes || 0) + '</button></div>' +
+        '<button class="like-btn' + (localStorage.getItem('yt_liked_' + it.id) ? ' liked' : '') + '" data-like="' + it.id + '" type="button">♥ ' + (it.likes || 0) + '</button></div>' +
         '<div class="share-card-body"><b>' + esc(it.title) + '</b>' + (isChild ? ' <span class="share-tag remix-tag">二创</span>' : '') +
         '<small>' + esc(it.desc || '') + '</small>' +
         '<div class="share-meta">' + esc(it.uploader || '匿名') + ' · ' + fmtSize(it.size) + (childCount ? ' · ' + childCount + ' 个二创' : '') + '</div>' +
@@ -316,7 +316,7 @@
         if (!loggedIn) { openLogin(); toast('登录后即可点爱心'); return; }
         const r = await fetch(API + '/like/' + likeBtn.dataset.like, { method: 'POST', headers: { Authorization: 'Bearer ' + (localStorage.getItem('yt_token') || '') } });
         const d = await r.json().catch(() => ({}));
-        if (r.ok) { likeBtn.textContent = '♥ ' + d.likes; likeBtn.classList.toggle('liked', d.liked); }
+        if (r.ok) { likeBtn.textContent = '♥ ' + d.likes; likeBtn.classList.toggle('liked', d.liked); if (d.liked) localStorage.setItem('yt_liked_' + likeBtn.dataset.like, '1'); else localStorage.removeItem('yt_liked_' + likeBtn.dataset.like); }
         return;
       }
       const remixBtn = e.target.closest('[data-remix]');
