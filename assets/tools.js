@@ -676,6 +676,70 @@
         setOut('output', [...new Set(cleaned)].join('\n'));
         msg('已清洗 ' + cleaned.length + ' 条链接的跟踪参数');
       });
+    },
+    'video-audio'() {
+      let audioUrl = '', audioName = 'yuntai-audio.wav';
+      const encodeWav = buffer => {
+        const channels = Math.min(2, buffer.numberOfChannels);
+        const rate = buffer.sampleRate;
+        const length = buffer.length * channels * 2 + 44;
+        const out = new ArrayBuffer(length);
+        const view = new DataView(out);
+        const writeStr = (offset, str) => { for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i)); };
+        writeStr(0, 'RIFF'); view.setUint32(4, length - 8, true); writeStr(8, 'WAVE');
+        writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+        view.setUint16(22, channels, true); view.setUint32(24, rate, true);
+        view.setUint32(28, rate * channels * 2, true); view.setUint16(32, channels * 2, true);
+        view.setUint16(34, 16, true); writeStr(36, 'data'); view.setUint32(40, length - 44, true);
+        const channelData = [];
+        for (let c = 0; c < channels; c++) channelData.push(buffer.getChannelData(c));
+        let offset = 44;
+        for (let i = 0; i < buffer.length; i++) {
+          for (let c = 0; c < channels; c++) {
+            const sample = Math.max(-1, Math.min(1, channelData[c][i]));
+            view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+            offset += 2;
+          }
+        }
+        return new Blob([out], { type: 'audio/wav' });
+      };
+      click('runBtn', async () => {
+        let arrayBuffer, baseName = 'yuntai-video';
+        const file = $('file').files[0];
+        const url = val('url').trim();
+        if (file) {
+          if (file.size > 300 * 1024 * 1024) throw new Error('文件超过 300MB，手机浏览器内存扛不住，请用电脑或先剪短');
+          baseName = file.name.replace(/\.[^.]+$/, '');
+          msg('正在读取视频…');
+          arrayBuffer = await file.arrayBuffer();
+        } else if (url) {
+          if (!/^https?:\/\//i.test(url)) throw new Error('直链地址要以 http:// 或 https:// 开头');
+          msg('正在下载直链视频…');
+          let response;
+          try { response = await fetch(url); }
+          catch { throw new Error('直链下载失败：对方服务器不允许跨域，或这不是视频文件直链。平台分享链接请先保存成文件再上传'); }
+          if (!response.ok) throw new Error('直链下载失败，状态码 ' + response.status);
+          arrayBuffer = await response.arrayBuffer();
+        } else {
+          throw new Error('先选择视频文件，或粘贴自己的直链视频地址');
+        }
+        msg('正在解码提取音频，视频越长等得越久…');
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        let decoded;
+        try { decoded = await ctx.decodeAudioData(arrayBuffer); }
+        catch { throw new Error('解码失败：浏览器不支持这个视频的音频编码，换 MP4（AAC 音频）试试'); }
+        const blob = encodeWav(decoded);
+        if (audioUrl) URL.revokeObjectURL(audioUrl);
+        audioUrl = URL.createObjectURL(blob);
+        audioName = baseName + '-audio.wav';
+        const player = $('player');
+        player.src = audioUrl; player.style.display = 'block';
+        $('downloadBtn').disabled = false;
+        const minutes = Math.floor(decoded.duration / 60), seconds = Math.round(decoded.duration % 60);
+        setOut('output', '提取完成：时长 ' + minutes + ' 分 ' + seconds + ' 秒，' + decoded.numberOfChannels + ' 声道，WAV 约 ' + Math.max(1, Math.round(blob.size / 1024 / 1024 * 10) / 10) + ' MB。可以先播放确认，再下载。');
+        msg('音频提取完成，文件未上传');
+      });
+      click('downloadBtn', () => { if (audioUrl) download(audioName, audioUrl); });
     }
 
   };
