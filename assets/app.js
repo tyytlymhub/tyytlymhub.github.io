@@ -187,10 +187,7 @@
       renderShares(tab.dataset.cat);
     });
     loadShares();
-    listEl.addEventListener('click', e => {
-      const remixBtn = e.target.closest('[data-remix]');
-      if (remixBtn) {
-        if (!loggedIn) { openLogin(); toast('成为创作者（登录）后即可下载源码二创'); return; }
+    function doRemixDownload(remixBtn) {
         const aEl = document.createElement('a');
         aEl.href = API + '/source/' + remixBtn.dataset.remix;
         aEl.download = remixBtn.dataset.title + '.html';
@@ -202,6 +199,18 @@
         const form = document.querySelector('.share-form');
         if (form) form.scrollIntoView({ behavior: 'smooth' });
         toast('源码已下载，改好来投稿二创');
+    }
+    listEl.addEventListener('click', e => {
+      const remixBtn = e.target.closest('[data-remix]');
+      if (remixBtn) {
+        if (!loggedIn) { openLogin(); toast('登录并投稿审核通过，成为 YunTai 创作者后即可下载源码'); return; }
+        fetch(API + '/creator?email=' + encodeURIComponent(email || ''))
+          .then(r => r.json())
+          .then(d => {
+            if (!d.creator) { toast('投稿一个作品并审核通过，成为 YunTai 创作者后即可下载源码二创'); return; }
+            doRemixDownload(remixBtn);
+          })
+          .catch(() => toast('创作者身份校验失败，稍后再试'));
         return;
       }
       const btn = e.target.closest('[data-play]');
