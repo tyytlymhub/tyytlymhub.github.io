@@ -590,3 +590,5 @@ main{animation:pageIn .38s cubic-bezier(.22,.8,.32,1) both}
 .petal{position:absolute;left:50%;top:50%;width:34px;height:52px;margin:-52px 0 0 -17px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:rgba(255,255,255,.92);transform-origin:50% 100%;animation:petalOpen 1.6s ease-in-out infinite}
 .petal.p1{--a:0deg}.petal.p2{--a:120deg}.petal.p3{--a:240deg}
 @keyframes petalOpen{0%,100%{transform:rotate(var(--a)) scale(.55);opacity:.75}50%{transform:rotate(var(--a)) scale(1);opacity:1}}
+
+.loading-logo{background:linear-gradient(120deg,#fff,#ffe9f4,#d8f3ff,#fff);background-size:250% 250%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradientMove 3.2s ease-in-out infinite}
