@@ -585,3 +585,8 @@ main{animation:pageIn .38s cubic-bezier(.22,.8,.32,1) both}
 
 #shareLoading{background:linear-gradient(120deg,#12b76a,#2ea6ff,#7c5cff,#ff7ab6,#12b76a);background-size:300% 300%;animation:gradientMove 3.2s ease-in-out infinite}
 @keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+.petals{position:relative;width:90px;height:90px}
+.petal{position:absolute;left:50%;top:50%;width:34px;height:52px;margin:-52px 0 0 -17px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:rgba(255,255,255,.92);transform-origin:50% 100%;animation:petalOpen 1.6s ease-in-out infinite}
+.petal.p1{--a:0deg}.petal.p2{--a:120deg}.petal.p3{--a:240deg}
+@keyframes petalOpen{0%,100%{transform:rotate(var(--a)) scale(.55);opacity:.75}50%{transform:rotate(var(--a)) scale(1);opacity:1}}
