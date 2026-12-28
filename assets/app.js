@@ -107,7 +107,7 @@
       '登录邮箱：' + (email || '') + '\n' +
       '关注品种：BTC / ETH（请保留一个）\n' +
       '使用方式：只看概率参考 / 其他（请简单说明）\n\n' +
-      '我已了解：模型只输出概率，不构成投资建议，不保证收益。'
+      '我已了解：这是技术交流用的趣味自研项目，不是产品或服务。'
     );
     location.href = 'mailto:tyyteny@yuntai.dpdns.org?subject=' + subject + '&body=' + body;
   }));
