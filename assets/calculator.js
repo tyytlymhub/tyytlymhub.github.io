@@ -64,16 +64,24 @@
     catch (e) { set('calcStandardOut', e.message); }
   }
   if (exprInput) {
+    // 手机上点屏幕按键时不弹系统键盘：触屏设备把表达式框设为只读+无输入法，靠屏幕键盘输入；电脑保留打字
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+      exprInput.readOnly = true;
+      exprInput.setAttribute('inputmode', 'none');
+    }
     exprInput.addEventListener('input', calcStandard);
     exprInput.addEventListener('keydown', e => { if (e.key === 'Enter') calcStandard(); });
-    document.querySelectorAll('[data-key]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-key]').forEach(b => {
+      b.addEventListener('mousedown', e => e.preventDefault());
+      b.addEventListener('click', () => {
       const k = b.dataset.key;
       if (k === 'C') exprInput.value = '';
       else if (k === '⌫') exprInput.value = exprInput.value.slice(0, -1);
       else if (k === '=') { calcStandard(); if (!/无法|有误|只支持|不匹配/.test($('calcStandardOut').textContent)) exprInput.value = $('calcStandardOut').textContent; return; }
       else exprInput.value += k;
-      calcStandard(); exprInput.focus();
-    }));
+      calcStandard();
+      });
+    });
     calcStandard();
   }
 
