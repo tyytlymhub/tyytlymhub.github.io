@@ -1,6 +1,6 @@
 # YunTai
 
-> 32 个免费在线工具，全部在浏览器本地运行，不上传数据。
+> 33 个免费在线工具，全部在浏览器本地运行，不上传数据。
 
 ## 主要页面
 - [首页](https://yuntai.dpdns.org/)
@@ -40,3 +40,4 @@
 - [照片 EXIF 查看与清除](https://yuntai.dpdns.org/tools/exif.html): 查看照片拍摄时间、相机、GPS 等 EXIF 信息，并一键清除后下载，发图前保护隐私。
 - [链接清洗](https://yuntai.dpdns.org/tools/link-clean.html): 去掉分享链接里的跟踪参数，还原干净链接，复制分享不带小尾巴。
 - [视频提取音频](https://yuntai.dpdns.org/tools/video-audio.html): 把自己视频里的声音提取成音频文件下载，本地处理不上传。支持上传视频文件或自己的直链视频地址。
+- [图片转 PDF](https://yuntai.dpdns.org/tools/image-pdf.html): 多张 JPG / PNG 图片合成一个 PDF，按选择顺序排页，本地转换不上传。适合证件、作业、票据整理成册。

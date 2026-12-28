@@ -740,6 +740,36 @@
         msg('音频提取完成，文件未上传');
       });
       click('downloadBtn', () => { if (audioUrl) download(audioName, audioUrl); });
+    },
+    'image-pdf'() {
+      click('runBtn', async () => {
+        const files = [...$('imgFiles').files];
+        if (!files.length) throw new Error('先选择 JPG 或 PNG 图片');
+        if (!window.PDFLib) throw new Error('PDF 库加载中，请稍后再试');
+        const { PDFDocument } = window.PDFLib;
+        const doc = await PDFDocument.create();
+        const a4 = val('pageSize') === 'a4';
+        for (const file of files) {
+          const bytes = await file.arrayBuffer();
+          const image = file.type === 'image/png' ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+          if (a4) {
+            const pageW = 595.28, pageH = 841.89, margin = 36;
+            const scale = Math.min((pageW - margin * 2) / image.width, (pageH - margin * 2) / image.height);
+            const w = image.width * scale, h = image.height * scale;
+            const page = doc.addPage([pageW, pageH]);
+            page.drawImage(image, { x: (pageW - w) / 2, y: (pageH - h) / 2, width: w, height: h });
+          } else {
+            const page = doc.addPage([image.width, image.height]);
+            page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
+          }
+        }
+        const pdfBytes = await doc.save();
+        const url = URL.createObjectURL(new Blob([pdfBytes], { type: 'application/pdf' }));
+        download('yuntai-images.pdf', url);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        setOut('output', '已把 ' + files.length + ' 张图片合成 PDF（' + (a4 ? 'A4 页面' : '跟随图片大小') + '），开始下载。');
+        msg('转换完成，图片未上传');
+      });
     }
 
   };
