@@ -352,3 +352,45 @@ input[type=file]{width:100%;border:1px dashed var(--border);border-radius:15px;p
 
 .trial-band .btn.white{position:relative;z-index:2}
 .trial-band .btn.white::after{content:"";position:absolute;inset:-999px;cursor:pointer}
+
+/* 简约毛玻璃卡片：去彩虹渐变与 AI 味，点击有按压动画 */
+.glow i{opacity:.16}
+.cat-card,.tool-row,.tool-card,.feature,.metric,.step{
+  background:color-mix(in srgb,var(--panel) 52%,transparent);
+  border:1px solid color-mix(in srgb,var(--text) 8%,transparent);
+  border-radius:18px;
+  box-shadow:0 8px 28px rgba(20,24,40,.06),inset 0 1px 0 rgba(255,255,255,.55);
+  backdrop-filter:blur(18px) saturate(1.35);
+  -webkit-backdrop-filter:blur(18px) saturate(1.35);
+  transition:transform .32s var(--ease),box-shadow .32s var(--ease),border-color .32s,background .32s;
+  overflow:hidden;
+}
+@media(prefers-color-scheme:dark){
+  .cat-card,.tool-row,.tool-card,.feature,.metric,.step{
+    background:rgba(255,255,255,.055);
+    border-color:rgba(255,255,255,.09);
+    box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07);
+  }
+}
+.cat-card:hover,.tool-row:hover,.tool-card:hover{
+  transform:translateY(-3px);
+  border-color:color-mix(in srgb,var(--text) 16%,transparent);
+  box-shadow:0 16px 38px rgba(20,24,40,.10),inset 0 1px 0 rgba(255,255,255,.65);
+}
+.cat-card:active,.tool-row:active,.tool-card:active{transform:scale(.972);transition-duration:.12s}
+.cat-card .row-icon,.tool-row .row-icon,.tool-card .icon{
+  background:color-mix(in srgb,var(--accent) 11%,transparent) !important;
+  color:var(--accent);
+  border:1px solid color-mix(in srgb,var(--accent) 16%,transparent);
+  border-radius:13px;
+  box-shadow:none;
+}
+.cat-card b,.tool-row .row-main b{letter-spacing:-.01em}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(0);
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 22%,transparent) 0%,transparent 68%);
+  animation:ripple .55s var(--ease) forwards;z-index:0}
+@keyframes ripple{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.card-leaving{transform:scale(.965) !important;opacity:.72}
+@media(max-width:720px){
+  .cat-card,.tool-row{border-radius:16px}
+}

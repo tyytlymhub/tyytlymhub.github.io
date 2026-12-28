@@ -102,6 +102,28 @@
     location.href = 'mailto:tyyteny@yuntai.dpdns.org?subject=' + subject + '&body=' + body;
   }));
 
+  // 卡片点击动画：涟漪 + 轻微按压后跳转
+  $$('.cat-card,.tool-row,.tool-card').forEach(card => {
+    card.addEventListener('click', e => {
+      if (e.target.closest('.row-fav')) return;
+      const rect = card.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple';
+      const size = Math.max(rect.width, rect.height) * 2.1;
+      ripple.style.width = ripple.style.height = size + 'px';
+      ripple.style.left = (e.clientX - rect.left) + 'px';
+      ripple.style.top = (e.clientY - rect.top) + 'px';
+      card.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+      const href = card.getAttribute('href');
+      if (href && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+        e.preventDefault();
+        card.classList.add('card-leaving');
+        setTimeout(() => { location.href = href; }, 190);
+      }
+    });
+  });
+
   // 收藏与最近使用（只存在本机浏览器）
   const favKey = 'yt_favorites', recentKey = 'yt_recent';
   const readList = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
