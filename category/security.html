@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#0da678">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'self' mailto:; base-uri 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230da678'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EY%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/style.css?v=af886f1a">
+<link rel="stylesheet" href="../assets/style.css?v=56b36853">
 </head>
 <body data-tool="">
 <div class="glow"><i></i><i></i><i></i></div>
@@ -85,6 +85,15 @@
     <button class="modal-close" data-close-login type="button">暂不登录</button>
   </div>
 </div>
+<div class="modal" id="declareModal" role="dialog" aria-modal="true" aria-label="声明">
+  <div class="modal-card">
+    <h2>声明</h2>
+    <p>YunTai Prob 1.0 为技术交流用途的趣味自研项目，非产品，不对外提供服务。本页内容仅用于技术探讨与学习交流。</p>
+    <label class="declare-check"><input type="checkbox" id="declareCheck"> 我已清楚了解</label>
+    <button class="github-btn" id="declareConfirm" type="button" disabled>发送申请邮件</button>
+    <button class="modal-close" data-close-declare type="button">取消</button>
+  </div>
+</div>
 <div class="modal" id="gateModal" role="dialog" aria-modal="true" aria-label="需要登录">
   <div class="modal-card">
     <h2>需要登录后查看</h2>
@@ -101,8 +110,8 @@
     <button class="modal-close" data-close-logout type="button">取消</button>
   </div>
 </div>
-<script src="../assets/app.js?v=af886f1a" defer></script>
-<script src="../assets/tools.js?v=af886f1a" defer></script>
+<script src="../assets/app.js?v=56b36853" defer></script>
+<script src="../assets/tools.js?v=56b36853" defer></script>
 
 </body>
 </html>

@@ -468,3 +468,7 @@ footer{margin-top:auto;flex:none}
 
 .declaration{color:var(--text);font-size:15px;line-height:1.8}
 @media(max-width:720px){.declaration{font-size:13.5px;line-height:1.7}}
+
+.declare-check{display:flex;align-items:center;gap:9px;margin:18px 0 20px;font-size:14.5px;cursor:pointer}
+.declare-check input{width:18px;height:18px;accent-color:var(--accent)}
+#declareConfirm:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}

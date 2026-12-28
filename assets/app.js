@@ -98,18 +98,38 @@
   }
 
   // 模型试用申请：未登录先登录，已登录用邮件申请（不把名单存在不可靠的免费服务器上）
+  const declareModal = $('#declareModal');
+  const declareCheck = $('#declareCheck');
+  const declareConfirm = $('#declareConfirm');
+  function closeDeclare() {
+    if (declareModal) { declareModal.classList.remove('open'); document.body.style.overflow = ''; }
+  }
+  if (declareModal) {
+    declareModal.addEventListener('click', e => { if (e.target === declareModal) closeDeclare(); });
+    const cancel = declareModal.querySelector('[data-close-declare]');
+    if (cancel) cancel.addEventListener('click', closeDeclare);
+    if (declareCheck && declareConfirm) {
+      declareCheck.addEventListener('change', () => { declareConfirm.disabled = !declareCheck.checked; });
+    }
+    if (declareConfirm) declareConfirm.addEventListener('click', () => {
+      if (!declareCheck || !declareCheck.checked) return;
+      closeDeclare();
+      const subject = encodeURIComponent('申请 YunTai Prob 1.0 交流体验');
+      const body = encodeURIComponent(
+        '你好，我想申请 YunTai Prob 1.0 交流体验。\n\n' +
+        '登录邮箱：' + (email || '') + '\n' +
+        '关注品种：BTC / ETH（请保留一个）\n\n' +
+        '我已清楚了解：YunTai Prob 1.0 为技术交流用途的趣味自研项目，非产品，不对外提供服务。'
+      );
+      location.href = 'mailto:tyyteny@yuntai.dpdns.org?subject=' + subject + '&body=' + body;
+    });
+  }
   $$('[data-apply-trial]').forEach(btn => btn.addEventListener('click', e => {
     e.preventDefault();
-    if (!loggedIn) { openLogin(); toast('登录后即可申请试用'); return; }
-    const subject = encodeURIComponent('申请 YunTai Prob 交易小模型试用');
-    const body = encodeURIComponent(
-      '你好，我想申请 YunTai Prob 交易小模型试用。\n\n' +
-      '登录邮箱：' + (email || '') + '\n' +
-      '关注品种：BTC / ETH（请保留一个）\n' +
-      '使用方式：只看概率参考 / 其他（请简单说明）\n\n' +
-      '我已了解：这是技术交流用的趣味自研项目，不是产品或服务。'
-    );
-    location.href = 'mailto:tyyteny@yuntai.dpdns.org?subject=' + subject + '&body=' + body;
+    if (!loggedIn) { openLogin(); toast('登录后即可申请'); return; }
+    if (declareCheck) declareCheck.checked = false;
+    if (declareConfirm) declareConfirm.disabled = true;
+    if (declareModal) { declareModal.classList.add('open'); document.body.style.overflow = 'hidden'; }
   }));
 
   // 卡片点击动画：涟漪 + 轻微按压后跳转
