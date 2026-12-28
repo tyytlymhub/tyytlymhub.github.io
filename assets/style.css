@@ -595,3 +595,6 @@ main{animation:pageIn .38s cubic-bezier(.22,.8,.32,1) both}
 
 .loading-logo{background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:logoPush 1.8s linear infinite}
 @keyframes logoPush{0%{background-position:0% 0}100%{background-position:200% 0}}
+
+.like-btn{color:#e5484d!important}
+.like-btn.liked{background:#e5484d!important;color:#fff!important;border-color:#e5484d!important}

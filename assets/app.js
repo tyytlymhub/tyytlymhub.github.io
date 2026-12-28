@@ -249,13 +249,14 @@
         '<small>' + esc(it.desc || '') + '</small>' +
         '<div class="share-meta">' + esc(it.uploader || '匿名') + ' · ' + fmtSize(it.size) + (childCount ? ' · ' + childCount + ' 个二创' : '') + '</div>' +
         '<span class="share-actions"><button class="btn primary" data-play="' + it.id + '" data-title="' + esc(it.title) + '" type="button">打开</button>' +
-        '<button class="btn" data-remix="' + it.id + '" data-title="' + esc(it.title) + '" type="button">二创</button></span></div></article>';
+        '<button class="btn" data-remix="' + it.id + '" data-title="' + esc(it.title) + '" type="button">二创</button>' +
+        '<button class="btn like-btn" data-like="' + it.id + '" type="button">♥ ' + (it.likes || 0) + '</button></span></div></article>';
       const q = ($('#shareSearch') || {}).value || '';
       const sort = document.querySelector('.share-subtab.active')?.dataset.sort || 'hot';
       let roots = items.filter(it => !it.parent);
       if (q.trim()) roots = roots.filter(it => (it.title + ' ' + (it.desc || '')).toLowerCase().includes(q.trim().toLowerCase()));
       const childCount = id => items.filter(c => c.parent === id).length;
-      roots.sort((x, y) => sort === 'hot' ? (childCount(y.id) - childCount(x.id)) || ((y.time||0)-(x.time||0)) : (y.time || 0) - (x.time || 0));
+      roots.sort((x, y) => sort === 'hot' ? ((y.likes||0) - (x.likes||0)) || (childCount(y.id) - childCount(x.id)) || ((y.time||0)-(x.time||0)) : (y.time || 0) - (x.time || 0));
       if (!roots.length) { listEl.innerHTML = '<p class="share-empty">没有找到作品。</p>'; return; }
       listEl.innerHTML = roots.map(it => {
         const children = items.filter(c => c.parent === it.id);
@@ -308,7 +309,15 @@
         if (window.__openShareModal) window.__openShareModal();
         toast('源码已下载，改好来投稿二创');
     }
-    listEl.addEventListener('click', e => {
+    listEl.addEventListener('click', async e => {
+      const likeBtn = e.target.closest('[data-like]');
+      if (likeBtn) {
+        if (!loggedIn) { openLogin(); toast('登录后即可点爱心'); return; }
+        const r = await fetch(API + '/like/' + likeBtn.dataset.like, { method: 'POST', headers: { Authorization: 'Bearer ' + (localStorage.getItem('yt_token') || '') } });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok) { likeBtn.textContent = '♥ ' + d.likes; likeBtn.classList.toggle('liked', d.liked); }
+        return;
+      }
       const remixBtn = e.target.closest('[data-remix]');
       if (remixBtn) {
         if (!loggedIn) { openLogin(); toast('登录并投稿审核通过，成为 YunTai 创作者后即可下载源码'); return; }
