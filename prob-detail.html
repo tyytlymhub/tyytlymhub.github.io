@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#0da678">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'self' mailto:; base-uri 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230da678'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EY%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=24aaafd7">
+<link rel="stylesheet" href="assets/style.css?v=98a8de89">
 </head>
 <body data-tool="prob">
 <div class="glow"><i></i><i></i><i></i></div>
@@ -32,11 +32,11 @@
 <main>
 <div class="crumb"><a href="index.html">YunTai 工具箱</a> / <a href="prob.html"><span class="trial-full">模型试用</span><span class="trial-short">自研模型</span></a> / 模型说明</div>
 <section class="prob-hero">
-  <div class="kicker">Internal Trial</div>
+  <div class="kicker">Research Project</div>
   <h1>YunTai Prob 1.0<br><span class="trial-full">交易小模型试用</span><span class="trial-short">自研模型</span></h1>
-  <p>一个专精小模型，只做一件事：读取 BTC / ETH 的 K 线形态与成交量，实时输出「入场 10 分钟后，价格高于入场价」的概率。它不替你下单，不喊单，只给一个诚实的概率，入不入场由你判断。</p>
+  <p>YunTai Prob 1.0 是我们自研的一个技术实验项目，不是产品，也不对外提供服务。它只做一件事：读取 BTC / ETH 的 K 线形态与成交量，输出「入场 10 分钟后，价格高于入场价」的概率，用来验证小模型读形态这条路线走不走得通。本页仅供学习交流，数据和结论如实公开。</p>
   <div class="actions" style="justify-content:center;margin-top:32px">
-    <a class="btn primary" href="#" data-apply-trial>登录并申请试用</a>
+    <a class="btn primary" href="#" data-apply-trial>申请交流体验</a>
     <a class="btn" href="#backtest">先看回测数据</a>
   </div>
 </section>
@@ -50,7 +50,7 @@
 
 <section class="content" style="max-width:none" id="backtest">
   <h2>先把丑话说在前面</h2>
-  <div class="notice"><b>这个模型不是印钞机。</b>10 分钟方向预测接近随机市场，52% 出头的准确率只是薄薄一层统计优势。我们的回测还发现：模型给出 70% 以上高置信时，实际胜率并不更高，接近抛硬币。所以试用时请把概率当参考，不要因为概率高就重仓。事件合约的赔付率如果低于约 92%，即使 52% 胜率也可能覆盖不了赔付损耗。模型不构成投资建议，盈亏自负。</div>
+  <div class="notice"><b>先说清性质：这是技术实验，不是产品。</b>它不是印钞机，也不构成任何服务承诺。10 分钟方向预测接近随机市场，52% 出头的准确率只是薄薄一层统计优势。我们的回测还发现：模型给出 70% 以上高置信时，实际胜率并不更高，接近抛硬币。所以交流体验时请把概率当研究参考，不要因为概率高就重仓。事件合约的赔付率如果低于约 92%，即使 52% 胜率也可能覆盖不了赔付损耗。模型不构成投资建议，盈亏自负。</div>
 
   <h2>它是怎么工作的？</h2>
   <p>输入不是图片，也不是一堆技术指标，而是数字化的 K 线形态：1 分钟 K 线 120 根加 15 分钟 K 线 96 根，每根提取实体、影线、振幅、量比、位置等 8 个形态特征。编码器用卷积加注意力提取形态，再经过 8 轮迭代精炼，最后输出一个校准过的概率。结算标签精确对齐到入场后 600,000 毫秒，避免回测和实盘对不上。</p>
@@ -64,19 +64,19 @@
     <li>55% 概率区间的实际胜率约 55%–57%，是目前相对可用的区间；60% 以上区间样本少且不稳定。</li>
   </ul>
 
-  <h2>试用怎么进行？</h2>
+  <h2>交流体验怎么进行？</h2>
   <div class="steps">
-    <div class="step"><i>1</i><h3>登录申请</h3><p>用 GitHub 登录本站，点击申请试用，邮件会带上你的登录邮箱，注明关注 BTC 还是 ETH。</p></div>
-    <div class="step"><i>2</i><h3>小批量开通</h3><p>内测名额有限，我们分批开通并邮件通知。先给愿意反馈真实使用感受的人。</p></div>
-    <div class="step"><i>3</i><h3>只看概率</h3><p>试用期间只提供概率参考，不接管账户、不自动下单。你的资金始终在你自己手里。</p></div>
+    <div class="step"><i>1</i><h3>登录申请</h3><p>用 GitHub 登录本站，点击申请交流体验，邮件会带上你的登录邮箱，注明关注 BTC 还是 ETH。</p></div>
+    <div class="step"><i>2</i><h3>小批量开通</h3><p>体验名额有限，我们分批开通并邮件通知。先给愿意反馈真实感受、一起讨论技术问题的人。</p></div>
+    <div class="step"><i>3</i><h3>只看概率</h3><p>体验期间只提供概率参考，不接管账户、不自动下单。你的资金始终在你自己手里。</p></div>
     <div class="step"><i>4</i><h3>反馈迭代</h3><p>告诉我们概率在什么行情下最不靠谱，这比夸模型有用得多，也决定下一版怎么改。</p></div>
   </div>
 
   <h2>适合谁，不适合谁？</h2>
-  <p>适合：已经在做事件合约、想多一个量化参考、能接受概率思维的人。不适合：希望模型保证赚钱、想跟单躺赚、或者会因为一次判断错误就情绪化加仓的人。后者请不要申请，真的。</p>
+  <p>适合：对量化建模、K 线形态学习感兴趣，想一起讨论技术路线的人。不适合：把这里当产品或服务、希望保证赚钱、想跟单躺赚的人。这只是一个学习交流的技术项目，后者请不要申请，真的。</p>
 
   <div class="actions" style="margin-top:34px">
-    <a class="btn primary" href="#" data-apply-trial>申请内测试用</a>
+    <a class="btn primary" href="#" data-apply-trial>申请交流体验</a>
     <a class="btn" href="index.html#categories">先去用免费工具</a>
   </div>
 </section>
@@ -114,8 +114,8 @@
     <button class="modal-close" data-close-logout type="button">取消</button>
   </div>
 </div>
-<script src="assets/app.js?v=24aaafd7" defer></script>
-<script src="assets/tools.js?v=24aaafd7" defer></script>
+<script src="assets/app.js?v=98a8de89" defer></script>
+<script src="assets/tools.js?v=98a8de89" defer></script>
 
 </body>
 </html>
