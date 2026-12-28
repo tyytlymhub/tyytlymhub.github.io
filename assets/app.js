@@ -301,7 +301,6 @@
       player.classList.add('immersive');
       document.body.appendChild(player);
       document.body.style.overflow = 'hidden';
-      if (frame.requestFullscreen) frame.requestFullscreen().catch(() => {});
       $('#sharePlayer').scrollIntoView({ behavior: 'smooth' });
     });
     const closeBtn = $('#sharePlayerClose');
