@@ -576,3 +576,9 @@ main{animation:pageIn .38s cubic-bezier(.22,.8,.32,1) both}
 .loading-ring{width:52px;height:52px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#fff;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #sharePlayer.immersive{position:fixed}
+
+#shareLoading{background:linear-gradient(135deg,#12b76a,#2ea6ff 55%,#7c5cff)}
+.loading-logo{font-size:44px;font-weight:850;letter-spacing:-.03em;color:#fff}
+.loading-bar{width:180px;height:5px;border-radius:99px;background:rgba(255,255,255,.3);overflow:hidden}
+.loading-bar span{display:block;height:100%;width:40%;border-radius:99px;background:#fff;animation:loadSlide 1.1s ease-in-out infinite}
+@keyframes loadSlide{0%{transform:translateX(-100%)}100%{transform:translateX(280%)}}
