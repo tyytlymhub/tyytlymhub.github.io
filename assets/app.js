@@ -10,6 +10,12 @@
     params.delete('token'); params.delete('email'); params.delete('provider');
     const q = params.toString();
     history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+    sessionStorage.setItem('yt_login_toast', '1');
+    const back = sessionStorage.getItem('yt_login_return');
+    sessionStorage.removeItem('yt_login_return');
+    if (back && back !== location.pathname + location.search) {
+      location.replace(back);
+    }
   }
 
   // 顶栏当前页高亮：在哪页，哪页按钮是强调色
@@ -22,6 +28,10 @@
     const current = selector && $(selector);
     if (current) current.classList.add('active');
   })();
+
+  $$('a.github-btn').forEach(link => link.addEventListener('click', () => {
+    sessionStorage.setItem('yt_login_return', location.pathname + location.search);
+  }));
 
   const loginBtn = $('#loginBtn');
   const modal = $('#loginModal');
@@ -246,4 +256,8 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
   }
   window.ytToast = toast;
+  if (sessionStorage.getItem('yt_login_toast')) {
+    sessionStorage.removeItem('yt_login_toast');
+    setTimeout(() => toast('登录成功'), 350);
+  }
 })();

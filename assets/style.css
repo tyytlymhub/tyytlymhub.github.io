@@ -421,3 +421,16 @@ body{background:
   }
   .cat-card:hover,.tool-row:hover,.tool-card:hover{background:rgba(255,255,255,.11)}
 }
+
+/* 手机端：模型入口改名、分类卡更矮更像长方形、登录成功小提示 */
+.trial-short{display:none}
+.toast{font-size:13px;padding:9px 18px;border-radius:999px}
+@media(max-width:720px){
+  .trial-full{display:none}
+  .trial-short{display:inline}
+  .cat-card{padding:13px 14px;min-height:0;border-radius:16px}
+  .cat-card .row-icon{width:34px;height:34px;border-radius:10px;margin-bottom:8px}
+  .cat-card b{font-size:15.5px;margin-bottom:3px}
+  .cat-card small{font-size:10.5px;line-height:1.45}
+  .cat-meta{font-size:10px;padding-top:7px;line-height:1.45}
+}
