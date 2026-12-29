@@ -1021,3 +1021,5 @@ body.flooded .cat-card:nth-child(2n),body.flooded .tool-card:nth-child(2n){anima
 .flood-gl{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
 body.flood-gl-on .flood-gl{display:block}
 body.flood-gl-on .flood-wave,body.flood-gl-on .flood-body,body.flood-gl-on .flood-bubble{display:none}
+/* WebGL水去马赛克：全屏固定画布按设备像素比渲染，平滑缩放 */
+.flood-gl{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:350;image-rendering:auto}

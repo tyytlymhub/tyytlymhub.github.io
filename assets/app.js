@@ -740,14 +740,22 @@
   /* WebGL 真水：波面/焦散/光线/气泡，性能降级回退CSS */
   const glCanvas = document.createElement('canvas');
   glCanvas.className = 'flood-gl'; glCanvas.setAttribute('aria-hidden','true');
-  water.appendChild(glCanvas);
-  let gl = null, glProg = null, glUni = {}, glRaf = 0, glLastDraw = 0, glScale = innerWidth < 720 ? 0.5 : 0.72;
+  document.body.appendChild(glCanvas); /* 全屏固定画布：尺寸恒定，水位由着色器控制，避免涨水时逐帧重分配 */
+  /* 按设备像素比渲染（旧版手机0.5倍CSS像素=原生1/4~1/6，马赛克根源）；动态分辨率保流畅 */
+  const dpr = Math.min(devicePixelRatio || 1, 3);
+  const glMaxScale = innerWidth < 720 ? Math.min(dpr, 2) : Math.min(Math.max(dpr, 1) * 1.25, 2);
+  const glMinScale = 0.85;
+  let gl = null, glProg = null, glUni = {}, glRaf = 0;
+  let glScale = innerWidth < 720 ? Math.min(dpr, 1.5) : glMaxScale;
+  let glFrameAcc = 0, glFrameCnt = 0, glLastTs = 0;
   function initGL() {
     if (reduced) return false;
-    try { gl = glCanvas.getContext('webgl', {alpha:true, antialias:false, depth:false, stencil:false, powerPreference:'low-power'}); } catch(e) {}
+    try { gl = glCanvas.getContext('webgl', {alpha:true, antialias:true, depth:false, stencil:false, powerPreference:'high-performance'}); } catch(e) {}
     if (!gl) return false;
+    const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
+    const prec = hp && hp.precision > 0 ? 'highp' : 'mediump';
     const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
-    const fs = `precision mediump float;
+    const fs = `precision ${prec} float;
       uniform vec2 uRes; uniform float uTime; uniform float uLevel;
       float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -757,38 +765,40 @@
         for(int n=0;n<4;n++){float tt=t*(1.-(3.5/float(n+1)));
           i=p+vec2(cos(tt-i.x)+sin(tt+i.y),sin(tt-i.y)+cos(tt+i.x));
           c+=1./length(vec2(p.x/(sin(i.x+tt)/inten),p.y/(cos(i.y+tt)/inten)));}
-        c/=4.; c=1.17-pow(c,1.4); return pow(abs(c),7.);}
+        c/=4.; c=1.17-pow(c,1.4); return pow(abs(c),5.);} /* 降幂柔化焦散边缘，减锯齿 */
       void main(){
-        vec2 uv=gl_FragCoord.xy/uRes; /* y:0底 1水面 */
+        vec2 uv=gl_FragCoord.xy/uRes; /* 全屏坐标 y:0底 1顶 */
+        float aspect=uRes.x/uRes.y;
         float t=uTime;
-        /* 物理波面：多频正弦叠加，水面在顶部起伏 */
-        float wave=sin(uv.x*22.+t*2.2)*.006+sin(uv.x*47.-t*3.4)*.0035+sin(uv.x*9.+t*1.3)*.008;
-        float surf=1.-.018+wave;
-        if(uv.y>surf+0.012) discard;
-        float depth=1.-uv.y;
+        /* 物理波面：多频正弦叠加（降高频分量减闪烁锯齿） */
+        float wave=sin(uv.x*18.+t*2.2)*.005+sin(uv.x*34.-t*3.1)*.0025+sin(uv.x*8.+t*1.3)*.007;
+        float surf=uLevel*1.04+wave;
+        if(uv.y>surf+0.008) discard;
+        float depth=clamp((surf-uv.y)/max(surf,0.02),0.,1.); /* 相对水深 */
         vec3 shallow=vec3(.35,.90,.95), mid=vec3(.02,.62,.85), deep=vec3(.0,.25,.60);
         vec3 col=mix(shallow,mid,smoothstep(0.,.45,depth));
         col=mix(col,deep,smoothstep(.4,1.,depth));
-        /* 折射扰动坐标 */
-        vec2 ruv=uv+vec2(noise(uv*9.+t*.25)-.5,noise(uv*9.-t*.2)-.5)*.045*(0.3+depth);
-        float ca=caustic(ruv*vec2(1.,1.6),t*.55);
-        col+=vec3(.75,.98,1.)*ca*(1.-depth*.75)*.85;
+        /* 折射扰动坐标（宽高比校正，防拉伸块感） */
+        vec2 auv=vec2(uv.x*aspect,uv.y);
+        vec2 ruv=auv+vec2(noise(auv*6.+t*.22)-.5,noise(auv*6.-t*.18)-.5)*.035*(0.3+depth);
+        float ca=caustic(ruv*1.35,t*.5);
+        col+=vec3(.75,.98,1.)*ca*(1.-depth*.75)*.8;
         /* 斜射光束 */
-        float rays=pow(max(0.,sin((ruv.x*7.+depth*2.2)+t*.35)),6.)*(1.-depth)*.20;
+        float rays=pow(max(0.,sin((ruv.x*5.+depth*2.2)+t*.35)),4.)*(1.-depth)*.18;
         col+=vec3(.8,.97,1.)*rays;
-        /* 程序气泡 */
-        vec2 bp=vec2(uv.x*36.,uv.y*22.-t*.55);
+        /* 程序气泡（放大+宽柔边，减硬边锯齿） */
+        vec2 bp=vec2(auv.x*16.,uv.y*16.-t*.4);
         vec2 cell=floor(bp); float h=hash(cell);
-        vec2 f=fract(bp)-.5+vec2(sin(t*2.+h*40.)*.14,0.);
-        float bub=smoothstep(.20,.16,length(f))*step(.86,h)*(1.-depth*.5);
-        col+=vec3(1.)*bub*.55;
+        vec2 f=fract(bp)-.5+vec2(sin(t*2.+h*40.)*.12,0.);
+        float bub=smoothstep(.30,.14,length(f))*step(.86,h)*(1.-depth*.5);
+        col+=vec3(1.)*bub*.5;
         /* 水面高光线 */
-        float line=smoothstep(.012,.0,abs(uv.y-surf));
+        float line=smoothstep(.007,.0,abs(uv.y-surf));
         col+=vec3(1.)*line*.9;
         float alpha=mix(.58,.88,smoothstep(0.,1.,depth));
         alpha=max(alpha,line*.95);
-        alpha*=smoothstep(surf+0.012,surf-0.01,uv.y);
-        gl_FragColor=vec4(col,alpha*uLevel);
+        alpha*=smoothstep(surf+0.008,surf-0.008,uv.y);
+        gl_FragColor=vec4(col,alpha*min(1.,uLevel*5.));
       }`;
     function sh(type,src){const o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);
       if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))return null;return o;}
@@ -808,17 +818,24 @@
   }
   function drawGL(ts){
     if(!gl) return;
-    if(ts-glLastDraw<33) return; /* 限30fps省电 */
-    glLastDraw=ts;
-    const w=Math.max(2,Math.floor(innerWidth*glScale)), h=Math.max(2,Math.floor(innerHeight*Math.min(level,1.06)*glScale));
+    const w=Math.max(2,Math.round(innerWidth*glScale)), h=Math.max(2,Math.round(innerHeight*glScale));
     if(glCanvas.width!==w||glCanvas.height!==h){glCanvas.width=w;glCanvas.height=h;gl.viewport(0,0,w,h);}
     gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform2f(glUni.res,w,h); gl.uniform1f(glUni.time,ts/1000); gl.uniform1f(glUni.level,Math.min(1,level*3));
+    gl.uniform2f(glUni.res,w,h); gl.uniform1f(glUni.time,ts/1000); gl.uniform1f(glUni.level,level);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   }
   function glLoop(ts){
+    /* 动态分辨率：帧慢降档保流畅，帧快升档到上限保清晰 */
+    if(glLastTs){const dt=ts-glLastTs; if(dt>0&&dt<250){glFrameAcc+=dt; glFrameCnt++;}}
+    glLastTs=ts;
+    if(glFrameCnt>=24){
+      const avg=glFrameAcc/glFrameCnt; glFrameAcc=0; glFrameCnt=0;
+      if(avg>21&&glScale>glMinScale) glScale=Math.max(glMinScale,glScale*0.78);
+      else if(avg<16.9&&glScale<glMaxScale) glScale=Math.min(glMaxScale,glScale*1.12);
+    }
     drawGL(ts);
-    if((level>0.001||target>0)&&!document.hidden) glRaf=requestAnimationFrame(glLoop); else glRaf=0;
+    if((level>0.001||target>0)&&!document.hidden) glRaf=requestAnimationFrame(glLoop);
+    else {glRaf=0; glLastTs=0; glFrameAcc=0; glFrameCnt=0;}
   }
   function startGL(){ if(!gl&&!initGL())return; if(!glRaf)glRaf=requestAnimationFrame(glLoop); }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&level>0.001)startGL();});
