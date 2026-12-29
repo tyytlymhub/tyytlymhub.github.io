@@ -798,14 +798,14 @@
         float surf=uLevel*1.04+wave;
         if(uv.y>surf+0.035) discard;
         float depth=clamp((surf-uv.y)/max(surf,0.02),0.,1.); /* 相对水深 */
-        vec3 shallow=vec3(.62,.96,.98), mid=vec3(.16,.80,.94), deep=vec3(.03,.52,.84);
+        vec3 shallow=vec3(.30,.90,.97), mid=vec3(.02,.66,.93), deep=vec3(.01,.34,.78); /* 水色加深饱和 2026-12-30 主人:太浅 */
         vec3 col=mix(shallow,mid,smoothstep(0.,.45,depth));
         col=mix(col,deep,smoothstep(.4,1.,depth));
         /* 折射扰动坐标（宽高比校正，防拉伸块感） */
         vec2 auv=vec2(uv.x*aspect,uv.y);
         vec2 ruv=auv+vec2(noise(auv*6.+t*.22)-.5,noise(auv*6.-t*.18)-.5)*.035*(0.3+depth);
         float ca=caustic(ruv*1.35,t*.5);
-        col+=vec3(.82,.99,1.)*ca*(1.-depth*.75)*.55;
+        col+=vec3(.65,.95,1.)*ca*(1.-depth*.75)*.42;
         /* 斜射光束 */
         float rays=pow(max(0.,sin((ruv.x*5.+depth*2.2)+t*.35)),4.)*(1.-depth)*.18;
         col+=vec3(.8,.97,1.)*rays;
@@ -817,7 +817,7 @@
         /* 水面柔光：宽而淡的辉光代替硬亮线 */
         float line=smoothstep(.045,.0,abs(uv.y-surf));
         col+=vec3(.92,1.,1.)*line*line*.28;
-        float alpha=mix(.28,.52,smoothstep(0.,1.,depth)); /* 清透，让浸水玻璃卡片透出来 */
+        float alpha=mix(.44,.70,smoothstep(0.,1.,depth)); /* 加深水色:提高不透明度,玻璃仍透出 */
         alpha*=smoothstep(surf+0.035,surf-0.030,uv.y); /* 水线渐变羽化，不硬切 */
         gl_FragColor=vec4(col,alpha*min(1.,uLevel*5.));
       }`;

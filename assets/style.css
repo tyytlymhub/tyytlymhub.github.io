@@ -1082,3 +1082,17 @@ body.flood-on .is-submerged::after{
 .flood-wave.w1{filter:none}
 .flood-wave.w1 path{fill:rgba(125,235,252,.42)}
 .flood-wave.w2 path{fill:rgba(236,254,255,.38)}
+
+/* 水色加深饱和 2026-12-30 主人反馈太浅(不是玻璃问题):CSS回退+浸水染色+杯中水同步加深 */
+.flood-body{background:linear-gradient(180deg,rgba(103,232,249,.48) 0%,rgba(34,211,238,.58) 26%,rgba(2,166,230,.68) 58%,rgba(3,105,195,.78) 100%)}
+.flood-wave.w1 path{fill:rgba(56,210,248,.62)}
+.flood-wave.w2 path{fill:rgba(165,243,252,.55)}
+.cup-water{background:linear-gradient(180deg,rgba(103,232,249,.95),rgba(6,182,212,.94) 30%,rgba(3,105,195,.96))}
+body.flood-on .cat-card::after,body.flood-on .tool-row::after,body.flood-on .tool-card::after,
+body.flood-on .feature::after,body.flood-on .share-card::after,body.flood-on .metric::after,body.flood-on .step::after{
+  background:
+    radial-gradient(ellipse 58px 15px at 50% 50%,rgba(224,254,255,.38),rgba(125,235,252,.16) 55%,transparent 72%),
+    radial-gradient(ellipse 90px 20px at 22% 30%,rgba(224,254,255,.26),transparent 70%),
+    radial-gradient(ellipse 120px 24px at 72% 58%,rgba(186,245,255,.22),transparent 70%),
+    radial-gradient(ellipse 70px 16px at 46% 84%,rgba(224,254,255,.18),transparent 70%),
+    linear-gradient(180deg,rgba(125,235,252,.30),rgba(34,200,245,.40) 38%,rgba(2,150,225,.48) 72%,rgba(3,105,195,.50))}
