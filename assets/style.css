@@ -798,3 +798,21 @@ nav{background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.18
   .modal-card .modal-close{color:#d6d6de}
   .modal-card .github-btn{background:linear-gradient(180deg,#f2f2f5,#dcdce2);color:#111116}
 }
+
+/* 所有弹窗对比度：同意/分享/声明等 */
+.share-modal{background:rgba(15,18,28,.38)}
+.share-modal-card{background:linear-gradient(160deg,rgba(255,255,255,.98),rgba(248,250,255,.96));color:#111116;border:1px solid rgba(255,255,255,.95)}
+.share-modal-card h2,.share-modal-card h3,.share-modal-card label{color:#111116}
+.share-modal-card p,.share-modal-card .muted{color:#3d3d47}
+.share-modal-close{color:#111116}
+.declare-check{color:#111116}
+.modal-card input,.modal-card textarea,.share-modal-card input,.share-modal-card textarea,.share-modal-card select{background:#fff;color:#111116;border:1px solid rgba(17,17,22,.18)}
+@media(prefers-color-scheme:dark){
+  .share-modal{background:rgba(0,0,0,.55)}
+  .share-modal-card{background:linear-gradient(160deg,rgba(42,42,52,.99),rgba(28,28,36,.98));color:#f7f7f9;border-color:rgba(255,255,255,.28)}
+  .share-modal-card h2,.share-modal-card h3,.share-modal-card label{color:#f7f7f9}
+  .share-modal-card p,.share-modal-card .muted{color:#d6d6de}
+  .share-modal-close{color:#f7f7f9}
+  .declare-check{color:#f7f7f9}
+  .modal-card input,.modal-card textarea,.share-modal-card input,.share-modal-card textarea,.share-modal-card select{background:#1c1c24;color:#f7f7f9;border-color:rgba(255,255,255,.25)}
+}
