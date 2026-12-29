@@ -727,15 +727,17 @@
   water.className = 'flood-water'; water.setAttribute('aria-hidden', 'true');
   water.innerHTML = `<div class="flood-wave w2">${waveSvg('rgba(125,211,252,.55)')}</div>` +
     `<div class="flood-wave w1">${waveSvg('rgba(56,189,248,.6)')}</div><div class="flood-body"></div>`;
-  const pour = document.createElement('div');
-  pour.className = 'flood-pour'; pour.setAttribute('aria-hidden', 'true');
   const btn = document.createElement('button');
   btn.className = 'flood-btn'; btn.type = 'button';
   btn.setAttribute('aria-label', '灌水淹没网站，再点排水');
-  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.6 6 10.6A6 6 0 1 1 6 13.6C6 10.6 8.5 7.2 12 3z"/></svg>' +
+  /* 水杯按钮：玻璃杯造型，杯中水随页面水位反向增减 */
+  btn.innerHTML = '<span class="flood-cup" aria-hidden="true">' +
+    '<span class="cup-water"><span class="cup-wave"></span></span>' +
+    '<span class="cup-glass"></span><span class="cup-shine"></span></span>' +
     '<span class="flood-label">灌水</span><span class="flood-pct"></span>';
-  document.body.append(water, pour, btn);
+  document.body.append(water, btn);
   const label = btn.querySelector('.flood-label'), pct = btn.querySelector('.flood-pct');
+  const cupWater = btn.querySelector('.cup-water');
   let level = 0, target = 0, raf = 0, last = 0, bubblesMade = false;
   function makeBubbles() {
     if (bubblesMade) return; bubblesMade = true;
@@ -751,8 +753,9 @@
   }
   function render() {
     water.style.height = (level * 106) + 'vh';
-    pour.style.height = target > level ? `calc(${Math.max(0, 100 - level * 106)}vh)` : '0';
     pct.textContent = level > 0.005 ? Math.round(Math.min(level, 1) * 100) + '%' : '';
+    cupWater.style.height = ((1 - Math.min(level, 1)) * 78 + 6) + '%'; /* 杯中水倒出，页面水涨起 */
+    btn.classList.toggle('pouring', target > level);
     document.body.classList.toggle('flooded', level > 0.55);
   }
   function tick(ts) {
@@ -762,7 +765,7 @@
     render();
     if (level !== target) raf = requestAnimationFrame(tick);
     else {
-      raf = 0; pour.classList.remove('on');
+      raf = 0;
       label.textContent = target ? '排水' : '灌水';
       if (!target) pct.textContent = '';
     }
@@ -770,8 +773,7 @@
   btn.addEventListener('click', () => {
     target = target ? 0 : 1;
     label.textContent = target ? '排水' : '灌水';
-    if (target) { makeBubbles(); pour.classList.add('on'); }
-    else pour.classList.remove('on');
+    if (target) makeBubbles();
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
   });
   render();
