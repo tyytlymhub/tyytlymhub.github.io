@@ -702,3 +702,17 @@
     '</filter></defs>';
   document.body.appendChild(svg);
 })();
+
+/* 点击残留清理：触摸点完失焦，避免 focus/hover 状态粘住图标变浅；返回页面清 leaving */
+(() => {
+  document.addEventListener('pointerup', e => {
+    if (e.pointerType === 'mouse') return;
+    const el = e.target.closest && e.target.closest('.cat-card,.tool-row,.tool-card,.share-card,.btn,.cat-chip,.cats button,nav a,nav button');
+    if (el) setTimeout(() => { if (document.activeElement === el) el.blur(); }, 0);
+  }, { passive: true });
+  addEventListener('pageshow', () => {
+    document.querySelectorAll('.card-leaving').forEach(c => c.classList.remove('card-leaving'));
+    document.body.classList.remove('fx-leaving');
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  });
+})();

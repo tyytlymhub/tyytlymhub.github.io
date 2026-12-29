@@ -828,3 +828,33 @@ nav{background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.18
 .line-icon{color:#111116;stroke-width:2.4}
 .search svg{color:var(--text);opacity:.78;stroke-width:2.3}
 @media(prefers-color-scheme:dark){.line-icon{color:#f7f7f9}}
+
+/* 图标点击变浅不恢复修复 2026-12-29：手机触摸 sticky hover 残留
+   点完卡片仍停在 :hover，白色高光层(::before opacity:1)盖住图标变浅。
+   触屏设备直接禁用 hover 变浅效果，只保留 :active 按压，松手即恢复原色。 */
+@media (hover:none),(pointer:coarse){
+  .cat-card:hover,.tool-row:hover,.tool-card:hover,.share-card:hover{
+    background:linear-gradient(155deg,rgba(255,255,255,.44),rgba(255,255,255,.16) 44%,rgba(255,255,255,.32));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 0 -22px 36px -18px rgba(255,255,255,.75),inset 1px 0 0 rgba(255,255,255,.6),inset -1px 0 0 rgba(150,190,255,.45),0 22px 48px rgba(20,30,60,.13);
+    transform:none;border-color:rgba(255,255,255,.85)}
+  .cat-card:hover::before,.tool-row:hover::before,.tool-card:hover::before,.feature:hover::before,.metric:hover::before,.step:hover::before,.share-card:hover::before,.btn:hover::before{opacity:.35}
+  .cat-card.fx-on:hover,.tool-row.fx-on:hover,.tool-card.fx-on:hover{transform:none}
+  .cat-card:hover .row-icon,.tool-row:hover .row-icon,.tool-card:hover .icon{transform:none}
+  .btn:hover,.share-fab:hover,.logo:hover,.fav:hover,.cat-chip:hover,.cats button:hover{transform:none;box-shadow:none}
+  .btn.primary:hover,.search button:hover{background:linear-gradient(180deg,#33333d,#111116 58%,#1d1d26);color:#fff}
+  .btn:hover::after{transform:translateX(-220%) rotate(18deg)}
+  .share-card:hover .share-cover{transform:none}
+  nav a:hover,nav button:hover{background:transparent;color:var(--muted)}
+  nav a.active:hover{color:var(--accent)}
+}
+@media (hover:none) and (prefers-color-scheme:dark),(pointer:coarse) and (prefers-color-scheme:dark){
+  .cat-card:hover,.tool-row:hover,.tool-card:hover,.share-card:hover{
+    background:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.06) 46%,rgba(255,255,255,.12));
+    border-color:rgba(255,255,255,.30);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -20px 34px -18px rgba(255,255,255,.22),inset 1px 0 0 rgba(255,255,255,.18),inset -1px 0 0 rgba(150,190,255,.28),0 22px 48px rgba(0,0,0,.42)}
+}
+/* focus/active 残留清理：点击后不留变浅/模糊，键盘 focus-visible 仍保留可见焦点 */
+.cat-card:focus,.tool-row:focus,.tool-card:focus,.share-card:focus,.btn:focus,.cat-chip:focus,.cats button:focus{outline:none}
+.cat-card:focus-visible,.tool-row:focus-visible,.tool-card:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.cat-card:active,.tool-row:active,.tool-card:active{opacity:1;filter:none}
+.cat-card:active .row-icon,.tool-row:active .row-icon,.tool-card:active .icon{opacity:1;filter:saturate(1.35) contrast(1.12) brightness(.96)}
