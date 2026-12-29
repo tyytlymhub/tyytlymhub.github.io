@@ -766,6 +766,29 @@
           i=p+vec2(cos(tt-i.x)+sin(tt+i.y),sin(tt-i.y)+cos(tt+i.x));
           c+=1./length(vec2(p.x/(sin(i.x+tt)/inten),p.y/(cos(i.y+tt)/inten)));}
         c/=4.; c=1.17-pow(c,1.4); return pow(abs(c),5.);} /* 降幂柔化焦散边缘，减锯齿 */
+      /* 自然气泡：稀疏随机小泡，透明内腔+细亮边+左上小高光，不再是整齐大白圆片 */
+      float bubbleLayer(vec2 p,float scale,float speed,float seed,float t,float grow){
+        vec2 bp=vec2(p.x*scale,p.y*scale-t*speed)+seed;
+        vec2 cell=floor(bp);
+        float h=hash(cell+seed);
+        if(h<0.93) return 0.; /* 稀疏：只有约7%的格子有泡 */
+        float h2=hash(cell+seed+17.17);
+        float h3=hash(cell+seed+43.71);
+        float r=mix(.065,.19,h2*h2)*grow; /* 大多很小，少数稍大 */
+        vec2 center=vec2((h2-.5)*.42,(h3-.5)*.42);
+        center.x+=sin(t*(1.1+h3*1.5)+h*39.)*.032; /* 上升时轻微左右摆 */
+        vec2 d=(fract(bp)-.5)-center;
+        d.y*=1.07; /* 略扁，接近真实气泡形状 */
+        float dist=length(d);
+        float rim=smoothstep(r*.60,r*.94,dist)-smoothstep(r*.94,r*1.03,dist);
+        vec2 nd=d/max(dist,.0001);
+        float arc=.38+.62*max(0.,dot(nd,vec2(-.52,.86))); /* 左上受光边更亮 */
+        float body=(1.-smoothstep(r*.72,r,dist))*.07; /* 内腔近乎透明，只微亮 */
+        float spec=smoothstep(r*.36,r*.05,length(d-vec2(-r*.38,r*.42))); /* 左上小高光点 */
+        float bounce=smoothstep(r*.48,r*.08,length(d-vec2(r*.24,-r*.56))); /* 底部淡淡反光 */
+        float fade=mix(.30,1.,h3); /* 每颗明暗随机 */
+        return (body+rim*arc*.50+spec*.70+bounce*.16)*fade;
+      }
       void main(){
         vec2 uv=gl_FragCoord.xy/uRes; /* 全屏坐标 y:0底 1顶 */
         float aspect=uRes.x/uRes.y;
@@ -786,16 +809,15 @@
         /* 斜射光束 */
         float rays=pow(max(0.,sin((ruv.x*5.+depth*2.2)+t*.35)),4.)*(1.-depth)*.18;
         col+=vec3(.8,.97,1.)*rays;
-        /* 程序气泡（放大+宽柔边，减硬边锯齿） */
-        vec2 bp=vec2(auv.x*16.,uv.y*16.-t*.4);
-        vec2 cell=floor(bp); float h=hash(cell);
-        vec2 f=fract(bp)-.5+vec2(sin(t*2.+h*40.)*.12,0.);
-        float bub=smoothstep(.30,.14,length(f))*step(.86,h)*(1.-depth*.5);
-        col+=vec3(1.)*bub*.5;
+        /* 自然气泡双层：细小层+稍大层，上升速度/大小/明暗都随机，越接近水面略变大 */
+        float grow=mix(1.16,.84,depth);
+        float bub=bubbleLayer(auv,34.,2.6,3.7,t,grow)
+                 +bubbleLayer(auv,20.,2.0,11.3,t,grow)*.9;
+        col+=vec3(.92,.99,1.)*bub*(1.-depth*.45)*.62;
         /* 水面高光线 */
         float line=smoothstep(.007,.0,abs(uv.y-surf));
         col+=vec3(1.)*line*.9;
-        float alpha=mix(.58,.88,smoothstep(0.,1.,depth));
+        float alpha=mix(.45,.74,smoothstep(0.,1.,depth)); /* 略透，让浸水玻璃卡片透出来 */
         alpha=max(alpha,line*.95);
         alpha*=smoothstep(surf+0.008,surf-0.008,uv.y);
         gl_FragColor=vec4(col,alpha*min(1.,uLevel*5.));
@@ -844,22 +866,53 @@
   let level = 0, target = 0, raf = 0, last = 0, bubblesMade = false;
   function makeBubbles() {
     if (bubblesMade) return; bubblesMade = true;
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 34; i++) {
       const b = document.createElement('span');
       b.className = 'flood-bubble';
-      const s = 4 + Math.random() * 11;
-      b.style.cssText = `left:${(Math.random() * 98).toFixed(1)}%;width:${s}px;height:${s}px;` +
-        `animation-duration:${(4 + Math.random() * 6).toFixed(1)}s;animation-delay:${(-Math.random() * 8).toFixed(1)}s;` +
-        `--rise:${(40 + Math.random() * 55).toFixed(0)}vh`;
+      const s = 2 + Math.pow(Math.random(), 2) * 7; /* 大多2-5px小泡，少数到9px */
+      b.style.cssText = `left:${(Math.random() * 98).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;` +
+        `animation-duration:${(5 + Math.random() * 6).toFixed(1)}s;animation-delay:${(-Math.random() * 9).toFixed(1)}s;` +
+        `--rise:${(40 + Math.random() * 55).toFixed(0)}vh;--bo:${(0.25 + Math.random() * 0.45).toFixed(2)};` +
+        `--sway:${(Math.random() * 36 - 18).toFixed(0)}px`;
       water.appendChild(b);
     }
   }
+  /* 玻璃浸水：算每张卡片被水线切到的位置，淹没段由CSS叠染色/波光/折射模糊 */
+  const CARD_SEL = '.cat-card,.tool-row,.tool-card,.feature,.share-card,.metric,.step';
+  let subLast = 0, subRaf = 0;
+  function updateSubmerged(force) {
+    const now = performance.now();
+    if (!force && now - subLast < 33) return; /* 30fps足够，水线移动慢 */
+    subLast = now;
+    const waterY = innerHeight * (1 - 1.05 * level); /* 水面在视口中的Y */
+    document.querySelectorAll(CARD_SEL).forEach(card => {
+      const r = card.getBoundingClientRect();
+      if (!r.height || r.bottom < -80 || r.top > innerHeight + 80) {
+        if (card.classList.contains('is-submerged')) card.classList.remove('is-submerged');
+        return;
+      }
+      let sub = r.bottom <= waterY ? 100 : r.top >= waterY ? 0 : (waterY - r.top) / r.height * 100;
+      sub = Math.round(sub * 2) / 2;
+      if (card._sub !== sub) { card._sub = sub; card.style.setProperty('--sub', sub + '%'); }
+      card.classList.toggle('is-submerged', sub < 100);
+    });
+  }
+  function clearSubmerged() {
+    document.querySelectorAll('.is-submerged').forEach(c => { c.classList.remove('is-submerged'); c._sub = 100; c.style.setProperty('--sub', '100%'); });
+  }
+  addEventListener('scroll', () => {
+    if (level > 0.005 && !subRaf) subRaf = requestAnimationFrame(() => { subRaf = 0; updateSubmerged(true); });
+  }, { passive: true });
+  addEventListener('resize', () => { if (level > 0.005) updateSubmerged(true); });
   function render() {
     water.style.height = (level * 106) + 'vh';
     pct.textContent = level > 0.005 ? Math.round(Math.min(level, 1) * 100) + '%' : '';
     cupWater.style.height = ((1 - Math.min(level, 1)) * 78 + 6) + '%'; /* 杯中水倒出，页面水涨起 */
     btn.classList.toggle('pouring', target > level);
     document.body.classList.toggle('flooded', level > 0.55);
+    document.body.classList.toggle('flood-on', level > 0.01);
+    if (level > 0.01) updateSubmerged(level === target);
+    else if (level === 0) clearSubmerged();
   }
   function tick(ts) {
     const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;

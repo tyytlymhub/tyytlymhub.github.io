@@ -1023,3 +1023,33 @@ body.flood-gl-on .flood-gl{display:block}
 body.flood-gl-on .flood-wave,body.flood-gl-on .flood-body,body.flood-gl-on .flood-bubble{display:none}
 /* WebGL水去马赛克：全屏固定画布按设备像素比渲染，平滑缩放 */
 .flood-gl{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:350;image-rendering:auto}
+
+/* 气泡自然化 2026-12-29：小、透明、细边+小高光（CSS回退层，GL层在app.js着色器） */
+.flood-bubble{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85) 0 12%,rgba(224,254,255,.16) 34%,rgba(165,243,252,.05) 68%,rgba(255,255,255,.02));
+  border:1px solid rgba(224,254,255,.38);box-shadow:inset -1px -2px 3px rgba(125,225,255,.28)}
+@keyframes floodBubbleRise{0%{transform:translateY(0) translateX(0);opacity:0}
+  10%{opacity:var(--bo,.5)}55%{transform:translateY(calc(-.55 * var(--rise,60vh))) translateX(var(--sway,8px));opacity:var(--bo,.5)}
+  88%{opacity:calc(var(--bo,.5) * .75)}100%{transform:translateY(calc(-1 * var(--rise,60vh))) translateX(calc(var(--sway,8px) * -.6));opacity:0}}
+
+/* 玻璃浸水 2026-12-29：卡片淹没段青色染色+波光焦散+水面亮边+轻微折射模糊
+   --sub 由JS按水线切卡片的位置实时写入（0%=全淹，100%=全干） */
+body.flood-on .cat-card::after,body.flood-on .tool-row::after,body.flood-on .tool-card::after,
+body.flood-on .feature::after,body.flood-on .share-card::after,body.flood-on .metric::after,body.flood-on .step::after{
+  z-index:3;clip-path:inset(var(--sub,100%) 0 0 0 round var(--radius,18px));
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.9) 0 2px,rgba(165,243,252,.45) 2px 6px,rgba(165,243,252,.12) 12px,transparent 20px),
+    radial-gradient(ellipse 90px 20px at 22% 30%,rgba(224,254,255,.55),transparent 70%),
+    radial-gradient(ellipse 120px 24px at 72% 58%,rgba(186,245,255,.45),transparent 70%),
+    radial-gradient(ellipse 70px 16px at 46% 84%,rgba(224,254,255,.38),transparent 70%),
+    linear-gradient(180deg,rgba(103,232,249,.26),rgba(14,165,233,.32) 52%,rgba(3,80,170,.42));
+  background-size:100% 100%,240px 170px,300px 210px,200px 150px,100% 100%;
+  box-shadow:inset 0 0 0 1px rgba(190,245,255,.5),inset 0 -20px 30px -12px rgba(2,105,190,.4),inset 14px 0 24px -16px rgba(224,254,255,.5)}
+body.flood-on .is-submerged{border-color:rgba(125,225,255,.85)}
+body.flood-on .is-submerged::after{
+  backdrop-filter:blur(.9px) saturate(1.35) brightness(1.04);
+  -webkit-backdrop-filter:blur(.9px) saturate(1.35) brightness(1.04);
+  animation:floodCardCaustics 6s ease-in-out infinite alternate}
+@keyframes floodCardCaustics{
+  from{background-position:0 0,0 0,40px 20px,10px 30px,0 0}
+  to{background-position:0 0,70px 34px,-36px 62px,54px -18px,0 0}}
+@media (prefers-reduced-motion:reduce){body.flood-on .is-submerged::after{animation:none}}
