@@ -794,18 +794,18 @@
         float aspect=uRes.x/uRes.y;
         float t=uTime;
         /* 物理波面：多频正弦叠加（降高频分量减闪烁锯齿） */
-        float wave=sin(uv.x*18.+t*2.2)*.005+sin(uv.x*34.-t*3.1)*.0025+sin(uv.x*8.+t*1.3)*.007;
+        float wave=sin(uv.x*18.+t*2.2)*.006+sin(uv.x*34.-t*3.1)*.0025+sin(uv.x*8.+t*1.3)*.008+(noise(vec2(uv.x*7.,t*.32))-.5)*.013;
         float surf=uLevel*1.04+wave;
-        if(uv.y>surf+0.008) discard;
+        if(uv.y>surf+0.035) discard;
         float depth=clamp((surf-uv.y)/max(surf,0.02),0.,1.); /* 相对水深 */
-        vec3 shallow=vec3(.35,.90,.95), mid=vec3(.02,.62,.85), deep=vec3(.0,.25,.60);
+        vec3 shallow=vec3(.62,.96,.98), mid=vec3(.16,.80,.94), deep=vec3(.03,.52,.84);
         vec3 col=mix(shallow,mid,smoothstep(0.,.45,depth));
         col=mix(col,deep,smoothstep(.4,1.,depth));
         /* 折射扰动坐标（宽高比校正，防拉伸块感） */
         vec2 auv=vec2(uv.x*aspect,uv.y);
         vec2 ruv=auv+vec2(noise(auv*6.+t*.22)-.5,noise(auv*6.-t*.18)-.5)*.035*(0.3+depth);
         float ca=caustic(ruv*1.35,t*.5);
-        col+=vec3(.75,.98,1.)*ca*(1.-depth*.75)*.8;
+        col+=vec3(.82,.99,1.)*ca*(1.-depth*.75)*.55;
         /* 斜射光束 */
         float rays=pow(max(0.,sin((ruv.x*5.+depth*2.2)+t*.35)),4.)*(1.-depth)*.18;
         col+=vec3(.8,.97,1.)*rays;
@@ -814,12 +814,11 @@
         float bub=bubbleLayer(auv,34.,2.6,3.7,t,grow)
                  +bubbleLayer(auv,20.,2.0,11.3,t,grow)*.9;
         col+=vec3(.92,.99,1.)*bub*(1.-depth*.45)*.62;
-        /* 水面高光线 */
-        float line=smoothstep(.007,.0,abs(uv.y-surf));
-        col+=vec3(1.)*line*.9;
-        float alpha=mix(.45,.74,smoothstep(0.,1.,depth)); /* 略透，让浸水玻璃卡片透出来 */
-        alpha=max(alpha,line*.95);
-        alpha*=smoothstep(surf+0.008,surf-0.008,uv.y);
+        /* 水面柔光：宽而淡的辉光代替硬亮线 */
+        float line=smoothstep(.045,.0,abs(uv.y-surf));
+        col+=vec3(.92,1.,1.)*line*line*.28;
+        float alpha=mix(.28,.52,smoothstep(0.,1.,depth)); /* 清透，让浸水玻璃卡片透出来 */
+        alpha*=smoothstep(surf+0.035,surf-0.030,uv.y); /* 水线渐变羽化，不硬切 */
         gl_FragColor=vec4(col,alpha*min(1.,uLevel*5.));
       }`;
     function sh(type,src){const o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);
@@ -891,14 +890,14 @@
         if (card.classList.contains('is-submerged')) card.classList.remove('is-submerged');
         return;
       }
-      let sub = r.bottom <= waterY ? 100 : r.top >= waterY ? 0 : (waterY - r.top) / r.height * 100;
+      let sub = r.bottom <= waterY ? 125 : r.top >= waterY ? -25 : (waterY - r.top) / r.height * 100;
       sub = Math.round(sub * 2) / 2;
       if (card._sub !== sub) { card._sub = sub; card.style.setProperty('--sub', sub + '%'); }
       card.classList.toggle('is-submerged', sub < 100);
     });
   }
   function clearSubmerged() {
-    document.querySelectorAll('.is-submerged').forEach(c => { c.classList.remove('is-submerged'); c._sub = 100; c.style.setProperty('--sub', '100%'); });
+    document.querySelectorAll('.is-submerged').forEach(c => { c.classList.remove('is-submerged'); c._sub = 125; c.style.setProperty('--sub', '125%'); });
   }
   addEventListener('scroll', () => {
     if (level > 0.005 && !subRaf) subRaf = requestAnimationFrame(() => { subRaf = 0; updateSubmerged(true); });
