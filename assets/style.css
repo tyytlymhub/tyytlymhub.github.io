@@ -1193,3 +1193,122 @@ nav{background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.10
     background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 42%,rgba(255,255,255,.09) 78%,rgba(255,255,255,.05));
     border-color:rgba(255,255,255,.42)}
 }
+
+/* ===== 水透玻璃 2026-12-30 主人反馈:不像玻璃,要水透的感觉 =====
+   根因:blur(10px)是磨砂奶玻璃,越糊越实心;水透=清水/水滴感:
+   极低模糊+高透明+背景轮廓清晰透进来+边缘折射扭曲+水润高光。
+   背景加有明确轮廓的彩色圆/环/细点阵,清透与折射才看得见。 */
+/* 背景轮廓层:饱和但清透的实心圆、环、细点,固定铺底 */
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(circle 150px at 12% 22%,rgba(45,212,191,.50) 0 148px,transparent 150px),
+    radial-gradient(circle 190px at 88% 16%,rgba(129,140,248,.48) 0 188px,transparent 190px),
+    radial-gradient(circle 130px at 78% 72%,rgba(244,114,182,.44) 0 128px,transparent 130px),
+    radial-gradient(circle 170px at 18% 84%,rgba(251,191,36,.42) 0 168px,transparent 170px),
+    radial-gradient(circle 110px at 52% 48%,rgba(56,189,248,.38) 0 108px,transparent 110px),
+    radial-gradient(circle 240px at 62% 8%,transparent 0 196px,rgba(45,212,191,.34) 198px 214px,transparent 216px),
+    radial-gradient(circle 280px at 30% 96%,transparent 0 232px,rgba(167,139,250,.30) 234px 250px,transparent 252px),
+    radial-gradient(rgba(30,50,90,.055) 1.2px,transparent 1.3px);
+  background-size:auto,auto,auto,auto,auto,auto,auto,26px 26px}
+body::before{opacity:.62}
+.glow i{opacity:.16}
+/* 卡片水透面:白度再降一半,模糊从10px降到2.5px,背景轮廓清晰透入 */
+.cat-card,.tool-row,.tool-card,.feature,.metric,.step,.share-card,.share-item,.workbench,.faq details{
+  background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.02) 40%,rgba(255,255,255,.08) 76%,rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,1),
+    inset 0 -1.5px 0 rgba(190,242,255,.85),
+    inset 2px 0 3px -1px rgba(125,235,252,.55),
+    inset -2px 0 3px -1px rgba(255,190,225,.45),
+    inset 0 16px 24px -16px rgba(255,255,255,.95),
+    inset 0 -20px 28px -16px rgba(103,232,249,.55),
+    0 16px 38px rgba(31,60,110,.16);
+  backdrop-filter:blur(2.5px) saturate(2.05) brightness(1.08) contrast(1.04);
+  -webkit-backdrop-filter:blur(2.5px) saturate(2.05) brightness(1.08) contrast(1.04)}
+/* 水润高光:左上水滴亮斑+窄斜光+底部焦散波光,静止看得见,不洗字(内容z2在上) */
+.cat-card::after,.tool-row::after,.tool-card::after,.feature::after,.metric::after,.step::after,.share-card::after{
+  background:
+    radial-gradient(ellipse 46% 30% at 18% 6%,rgba(255,255,255,.75),rgba(255,255,255,.14) 58%,transparent 74%),
+    linear-gradient(112deg,transparent 34%,rgba(255,255,255,.42) 46%,rgba(255,255,255,.05) 55%,transparent 66%),
+    radial-gradient(ellipse 70% 26% at 50% 104%,rgba(165,243,252,.55),transparent 70%),
+    radial-gradient(ellipse 34% 14% at 78% 96%,rgba(224,254,255,.5),transparent 72%),
+    linear-gradient(180deg,transparent 78%,rgba(125,235,252,.16))}
+.cat-card::before,.tool-row::before,.tool-card::before,.feature::before,.metric::before,.step::before,.share-card::before,.btn::before{opacity:.22}
+@media (hover:hover) and (pointer:fine){
+  .cat-card:hover,.tool-row:hover,.tool-card:hover,.share-card:hover{
+    background:linear-gradient(155deg,rgba(255,255,255,.20),rgba(255,255,255,.05) 40%,rgba(255,255,255,.13) 76%,rgba(255,255,255,.06));
+    box-shadow:inset 0 1.5px 0 #fff,inset 0 -1.5px 0 rgba(190,242,255,.95),inset 2px 0 3px -1px rgba(125,235,252,.65),inset -2px 0 3px -1px rgba(255,190,225,.55),inset 0 16px 24px -16px #fff,inset 0 -20px 28px -16px rgba(103,232,249,.7),0 24px 50px rgba(31,60,110,.20)}
+  .cat-card:hover::before,.tool-row:hover::before,.tool-card:hover::before,.feature:hover::before,.metric:hover::before,.step:hover::before,.share-card:hover::before,.btn:hover::before{opacity:.5}
+}
+@media (hover:none),(pointer:coarse){
+  .cat-card:hover,.tool-row:hover,.tool-card:hover,.share-card:hover{
+    background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.02) 40%,rgba(255,255,255,.08) 76%,rgba(255,255,255,.03));
+    border-color:rgba(255,255,255,.95)}
+  .cat-card:hover::before,.tool-row:hover::before,.tool-card:hover::before,.feature:hover::before,.metric:hover::before,.step:hover::before,.share-card:hover::before,.btn:hover::before{opacity:.22}
+}
+/* 导航/搜索/胶囊同步水透 */
+header{background:rgba(255,255,255,.08);backdrop-filter:blur(4px) saturate(2) brightness(1.06);-webkit-backdrop-filter:blur(4px) saturate(2) brightness(1.06)}
+nav{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.05));border-color:rgba(255,255,255,.95);
+  backdrop-filter:blur(3px) saturate(2.05) brightness(1.07);-webkit-backdrop-filter:blur(3px) saturate(2.05) brightness(1.07)}
+.search,.stats span,.cats button,.btn:not(.primary):not(.white),.share-tab,.share-toolbar input,.share-cat,.kin-btn{
+  background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 46%,rgba(255,255,255,.12));
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 1.5px 0 #fff,inset 0 -1px 0 rgba(190,242,255,.8),inset 0 -12px 20px -12px rgba(103,232,249,.5),0 12px 30px rgba(31,60,110,.14);
+  backdrop-filter:blur(3px) saturate(2.05) brightness(1.07);-webkit-backdrop-filter:blur(3px) saturate(2.05) brightness(1.07)}
+/* 真折射扭曲:Chromium SVG位移扭曲玻璃后背景(低模糊下才看得出水透折射);
+   位移强度已在app.js调柔,避免旧版大模糊+强位移的卡顿 */
+@supports (backdrop-filter:url(#yt-liquid)){
+  .cat-card,.tool-row,.tool-card,.feature,.metric,.step,.share-card{
+    backdrop-filter:url(#yt-liquid-soft) blur(1.2px) saturate(2.1) brightness(1.08) contrast(1.04)}
+  nav,.search,.stats span,.cats button,.btn:not(.primary):not(.white){
+    backdrop-filter:url(#yt-liquid) blur(1px) saturate(2.1) brightness(1.07)}
+}
+/* 文字压深:玻璃越透字越要稳 */
+.hero p,.section-head p,.tool-card p,.feature p,.cat-card small,.cat-meta,.tool-card .meta,.crumb,footer{color:#32323c}
+.cat-card b,.tool-row .row-main b,.tool-card h3,.feature h3{color:#0a0a0e}
+@media (max-width:720px),(pointer:coarse){
+  .cat-card,.tool-row,.tool-card,.feature,.metric,.step,.share-card,.share-item,.workbench,.faq details{
+    backdrop-filter:blur(2px) saturate(2) brightness(1.08) contrast(1.04);
+    -webkit-backdrop-filter:blur(2px) saturate(2) brightness(1.08) contrast(1.04)}
+  header,nav,.search{backdrop-filter:blur(3px) saturate(2);-webkit-backdrop-filter:blur(3px) saturate(2)}
+  .stats span,.cats button,.btn:not(.primary):not(.white),.share-tab,.share-cat,.kin-btn{
+    backdrop-filter:blur(2px) saturate(2);-webkit-backdrop-filter:blur(2px) saturate(2)}
+  @supports (backdrop-filter:url(#yt-liquid)){
+    .cat-card,.tool-row,.tool-card,.feature,.metric,.step,.share-card{
+      backdrop-filter:url(#yt-liquid-soft) blur(1px) saturate(2.05) brightness(1.08) contrast(1.04)}
+    nav,.search{backdrop-filter:url(#yt-liquid) blur(1px) saturate(2.05) brightness(1.07)}
+  }
+}
+/* 深色:同样水透,轮廓圆压暗不刺眼 */
+@media(prefers-color-scheme:dark){
+  body::after{background:
+    radial-gradient(circle 150px at 12% 22%,rgba(20,184,166,.34) 0 148px,transparent 150px),
+    radial-gradient(circle 190px at 88% 16%,rgba(99,102,241,.36) 0 188px,transparent 190px),
+    radial-gradient(circle 130px at 78% 72%,rgba(219,39,119,.30) 0 128px,transparent 130px),
+    radial-gradient(circle 170px at 18% 84%,rgba(217,119,6,.30) 0 168px,transparent 170px),
+    radial-gradient(circle 110px at 52% 48%,rgba(2,132,199,.32) 0 108px,transparent 110px),
+    radial-gradient(rgba(255,255,255,.05) 1.2px,transparent 1.3px);
+    background-size:auto,auto,auto,auto,auto,26px 26px}
+  body::before{opacity:.55}
+  .cat-card,.tool-row,.tool-card,.feature,.metric,.step,.share-card,.share-item,.workbench,.faq details{
+    background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 40%,rgba(255,255,255,.06) 76%,rgba(255,255,255,.02));
+    border-color:rgba(255,255,255,.48);
+    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.65),inset 0 -1.5px 0 rgba(125,225,255,.5),inset 2px 0 3px -1px rgba(56,205,248,.4),inset -2px 0 3px -1px rgba(244,114,182,.32),inset 0 16px 24px -16px rgba(255,255,255,.4),inset 0 -20px 28px -16px rgba(56,205,248,.35),0 16px 38px rgba(0,0,0,.5)}
+  .cat-card::after,.tool-row::after,.tool-card::after,.feature::after,.metric::after,.step::after,.share-card::after{
+    background:radial-gradient(ellipse 46% 30% at 18% 6%,rgba(255,255,255,.38),rgba(255,255,255,.07) 58%,transparent 74%),
+      linear-gradient(112deg,transparent 34%,rgba(255,255,255,.22) 46%,rgba(255,255,255,.03) 55%,transparent 66%),
+      radial-gradient(ellipse 70% 26% at 50% 104%,rgba(56,205,248,.34),transparent 70%),
+      linear-gradient(180deg,transparent 78%,rgba(56,205,248,.12))}
+  header{background:rgba(16,16,24,.10)}
+  nav{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border-color:rgba(255,255,255,.45)}
+  .search,.stats span,.cats button,.btn:not(.primary):not(.white),.share-tab,.share-toolbar input,.share-cat,.kin-btn{
+    background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 46%,rgba(255,255,255,.07));border-color:rgba(255,255,255,.45)}
+  .hero p,.section-head p,.tool-card p,.feature p,.cat-card small,.cat-meta,.tool-card .meta,.crumb,footer{color:#e2e2ea}
+  .cat-card b,.tool-row .row-main b,.tool-card h3,.feature h3{color:#fff}
+}
+@media (hover:none) and (prefers-color-scheme:dark),(pointer:coarse) and (prefers-color-scheme:dark){
+  .cat-card:hover,.tool-row:hover,.tool-card:hover,.share-card:hover{
+    background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 40%,rgba(255,255,255,.06) 76%,rgba(255,255,255,.02));
+    border-color:rgba(255,255,255,.48)}
+}

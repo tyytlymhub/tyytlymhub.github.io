@@ -693,12 +693,12 @@
     '<filter id="yt-liquid" x="-20%" y="-20%" width="140%" height="140%">' +
     '<feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="n"/>' +
     '<feGaussianBlur in="n" stdDeviation="2" result="nb"/>' +
-    '<feDisplacementMap in="SourceGraphic" in2="nb" scale="26" xChannelSelector="R" yChannelSelector="G"/>' +
+    '<feDisplacementMap in="SourceGraphic" in2="nb" scale="14" xChannelSelector="R" yChannelSelector="G"/>' +
     '</filter>' +
     '<filter id="yt-liquid-soft" x="-20%" y="-20%" width="140%" height="140%">' +
     '<feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="2" seed="11" result="n"/>' +
     '<feGaussianBlur in="n" stdDeviation="3" result="nb"/>' +
-    '<feDisplacementMap in="SourceGraphic" in2="nb" scale="16" xChannelSelector="R" yChannelSelector="G"/>' +
+    '<feDisplacementMap in="SourceGraphic" in2="nb" scale="10" xChannelSelector="R" yChannelSelector="G"/>' +
     '</filter></defs>';
   document.body.appendChild(svg);
 })();
