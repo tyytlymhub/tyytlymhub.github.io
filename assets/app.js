@@ -592,7 +592,7 @@
     arm();
     /* YT共享/收藏等动态渲染的卡片也入场 */
     new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
-      if (n.nodeType === 1) arm(n.parentNode || document);
+      if (n.nodeType === 1) { if (n.matches && n.matches(SEL) && !n.dataset.fx) { n.dataset.fx='1'; n.classList.add('fx-in'); io.observe(n); } arm(n); }
     }))).observe(document.body, { childList: true, subtree: true });
     /* 兜底：1.6s 后仍未触发的直接显示，绝不留白 */
     setTimeout(() => $$('.fx-in:not(.fx-on)').forEach(el => {

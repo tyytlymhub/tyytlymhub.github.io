@@ -885,3 +885,35 @@ body::before{opacity:.45}
     background:linear-gradient(158deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 34%,transparent 52%),
                radial-gradient(130% 62% at 50% -14%,rgba(255,255,255,.16),transparent 62%)}
 }
+
+/* 流畅度优化 2026-12-29：降 backdrop 模糊半径、去 SVG 位移折射(最吃帧)、
+   入场去 filter blur、光晕降模糊停漂移、GPU 合成层只给动画元素 */
+.cat-card,.tool-row,.tool-card,.feature,.metric,.step,.share-card,.share-item,.workbench,.faq details{
+  backdrop-filter:blur(10px) saturate(1.45);-webkit-backdrop-filter:blur(10px) saturate(1.45);
+  contain:layout paint}
+header{backdrop-filter:blur(12px) saturate(1.5);-webkit-backdrop-filter:blur(12px) saturate(1.5)}
+nav,.search,.stats span,.cats button,.btn:not(.primary):not(.white),.share-tab,.share-toolbar input,.share-cat,.kin-btn{
+  backdrop-filter:blur(10px) saturate(1.5);-webkit-backdrop-filter:blur(10px) saturate(1.5)}
+.modal,.share-modal{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.toast,.fav,.like-btn{backdrop-filter:blur(6px) saturate(1.4);-webkit-backdrop-filter:blur(6px) saturate(1.4)}
+.glow i{filter:blur(42px);animation:none}
+body::before{transform:translateZ(0)}
+.fx-in{filter:none;transform:translateY(16px)}
+.fx-in.fx-on{filter:none;transition:opacity .5s var(--ease) var(--fx-d,0ms),transform .5s var(--ease) var(--fx-d,0ms),box-shadow .3s,border-color .25s,background .25s}
+main{animation:pageInLite .38s cubic-bezier(.22,1,.36,1) both}
+@keyframes pageInLite{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+body.fx-leaving main{filter:none;transition:opacity .14s ease,transform .14s ease}
+.hero{animation:riseLite .55s var(--ease) both}
+@keyframes riseLite{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.cat-card,.tool-row,.tool-card,.share-card{transition:transform .28s var(--ease),box-shadow .28s var(--ease),border-color .25s,background .25s}
+@media (hover:hover) and (pointer:fine){
+  .cat-card:hover,.tool-row:hover,.tool-card:hover,.share-card:hover{will-change:transform}
+}
+@media (max-width:720px),(pointer:coarse){
+  .cat-card,.tool-row,.tool-card,.feature,.metric,.step,.share-card,.share-item,.workbench,.faq details{
+    backdrop-filter:blur(7px) saturate(1.35);-webkit-backdrop-filter:blur(7px) saturate(1.35)}
+  header,nav,.search{backdrop-filter:blur(9px) saturate(1.4);-webkit-backdrop-filter:blur(9px) saturate(1.4)}
+  .stats span,.cats button,.btn:not(.primary):not(.white),.share-tab,.share-cat,.kin-btn{
+    backdrop-filter:blur(6px) saturate(1.35);-webkit-backdrop-filter:blur(6px) saturate(1.35)}
+  .glow{display:none}
+}
