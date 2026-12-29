@@ -1,6 +1,6 @@
 # YunTai
 
-34 个免费在线工具，打开就能用，全部在浏览器本地运行，不上传数据。
+35 个免费在线工具，打开就能用，全部在浏览器本地运行，不上传数据。
 
 👉 在线使用：https://yuntai.dpdns.org/
 
@@ -35,6 +35,7 @@
 - [日期计算器](https://yuntai.dpdns.org/tools/date-calc.html): 计算两个日期相差天数，或推算多少天前后的日期。
 - [BMI 计算器](https://yuntai.dpdns.org/tools/bmi.html): 根据身高体重计算 BMI 和健康体重范围，仅作粗略参考。
 - [贷款计算器](https://yuntai.dpdns.org/tools/loan.html): 等额本息与等额本金月供、总利息快速测算，适合房贷车贷。
+- [亲戚称呼计算器](https://yuntai.dpdns.org/tools/kinship.html): 过年走亲戚、婚礼认人不知道怎么叫？从我出发点选关系链，立刻算出称呼。本地运行，不上传。
 - [二维码生成与识别](https://yuntai.dpdns.org/tools/qr-code.html): 输入链接或文字生成二维码并下载；上传图片识别二维码内容，本地完成。
 - [图片格式转换](https://yuntai.dpdns.org/tools/image-convert.html): PNG、JPG、WebP、BMP 图片格式互转，本地转换不上传，适合发图前改格式。
 - [PDF 合并拆分](https://yuntai.dpdns.org/tools/pdf-tools.html): 多个 PDF 合并成一个、按页拆分、图片转 PDF，全部本地处理不上传。

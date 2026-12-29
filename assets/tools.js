@@ -819,6 +819,65 @@
       });
     }
 
+,
+    'kinship'() {
+      const NAMES={F:"爸爸",M:"妈妈",OB:"哥哥",YB:"弟弟",OS:"姐姐",YS:"妹妹",S:"儿子",D:"女儿",H:"丈夫",W:"妻子"};
+      const MAP={
+"F":"爸爸","M":"妈妈","OB":"哥哥","YB":"弟弟","OS":"姐姐","YS":"妹妹","S":"儿子","D":"女儿","H":"丈夫","W":"妻子",
+"F,F":"爷爷","F,M":"奶奶","M,F":"外公","M,M":"外婆",
+"F,OB":"伯父（大伯）","F,YB":"叔叔","F,OS":"姑妈","F,YS":"姑姑",
+"M,OB":"大舅","M,YB":"小舅","M,OS":"大姨","M,YS":"小姨",
+"OB,W":"嫂子","YB,W":"弟媳","OS,H":"姐夫","YS,H":"妹夫",
+"S,W":"儿媳","D,H":"女婿","H,F":"公公","H,M":"婆婆","W,F":"岳父","W,M":"岳母",
+"H,OB":"大伯哥","H,YB":"小叔子","H,OS":"大姑姐","H,YS":"小姑子",
+"W,OB":"大舅哥","W,YB":"小舅子","W,OS":"大姨姐","W,YS":"小姨子",
+"S,S":"孙子","S,D":"孙女","D,S":"外孙","D,D":"外孙女",
+"OB,S":"侄子","OB,D":"侄女","YB,S":"侄子","YB,D":"侄女",
+"OS,S":"外甥","OS,D":"外甥女","YS,S":"外甥","YS,D":"外甥女",
+"F,OB,W":"伯母","F,YB,W":"婶婶","F,OS,H":"姑父","F,YS,H":"姑父",
+"M,OB,W":"舅妈","M,YB,W":"舅妈","M,OS,H":"姨父","M,YS,H":"姨父",
+"F,F,F":"曾祖父","F,F,M":"曾祖母","F,M,F":"曾外祖父","F,M,M":"曾外祖母",
+"M,F,F":"曾外祖父","M,F,M":"曾外祖母","M,M,F":"曾外祖父","M,M,M":"曾外祖母",
+"F,F,OB":"伯公","F,F,YB":"叔公","F,F,OS":"姑婆","F,F,YS":"姑婆",
+"F,M,OB":"舅公","F,M,YB":"舅公","F,M,OS":"姨婆","F,M,YS":"姨婆",
+"M,F,OB":"舅公","M,F,YB":"舅公","M,F,OS":"姨婆","M,F,YS":"姨婆",
+"M,M,OB":"舅公","M,M,YB":"舅公","M,M,OS":"姨婆","M,M,YS":"姨婆",
+"F,OB,S":"堂兄／堂弟","F,OB,D":"堂姐／堂妹","F,YB,S":"堂兄／堂弟","F,YB,D":"堂姐／堂妹",
+"F,OS,S":"表兄／表弟","F,OS,D":"表姐／表妹","F,YS,S":"表兄／表弟","F,YS,D":"表姐／表妹",
+"M,OB,S":"表兄／表弟","M,OB,D":"表姐／表妹","M,YB,S":"表兄／表弟","M,YB,D":"表姐／表妹",
+"M,OS,S":"表兄／表弟","M,OS,D":"表姐／表妹","M,YS,S":"表兄／表弟","M,YS,D":"表姐／表妹",
+"S,S,S":"曾孙","S,S,D":"曾孙女","D,D,S":"曾外孙","D,D,D":"曾外孙女",
+"H,F,F":"爷爷（公公的父亲）","W,F,F":"爷爷（岳父的父亲）",
+"OB,OB":"哥哥","YB,YB":"弟弟","OS,OS":"姐姐","YS,YS":"妹妹",
+"F,S":"哥哥／弟弟（同父）","F,D":"姐姐／妹妹（同父）","M,S":"哥哥／弟弟（同母）","M,D":"姐姐／妹妹（同母）",
+"S,F":"我自己（或丈夫）","D,F":"我自己（或丈夫）","S,M":"我自己（或妻子）","D,M":"我自己（或妻子）",
+"H,W":"我自己","W,H":"我自己"
+};
+      let chain=[];
+      const grid=$('kinGrid');
+      const render=()=>{
+        $('kinChain').textContent='我'+chain.map(k=>' 的 '+NAMES[k]).join('');
+        const r=$('kinResult'), n=$('kinNote');
+        if(!chain.length){r.textContent='我自己';n.textContent='点下面的关系开始，比如：爸爸 → 哥哥';return;}
+        const hit=MAP[chain.join(',')];
+        if(hit){r.textContent=hit;n.textContent='各地叫法略有差异，以家里习惯为准。';}
+        else{r.textContent='关系有点绕';n.textContent='这个组合没有固定口语称呼，见面时按辈分叫长辈／同辈即可，或退一步换个走法。';}
+      };
+      Object.keys(NAMES).forEach(k=>{
+        const b=document.createElement('button');b.type='button';b.className='kin-btn';b.textContent=NAMES[k];
+        b.addEventListener('click',()=>{if(chain.length>=5){msg('最多点 5 步关系');return;}chain.push(k);render();});
+        grid.appendChild(b);
+      });
+      click('kinBack',()=>{chain.pop();render();});
+      click('kinClear',()=>{chain=[];render();});
+      click('kinCopy',async()=>{
+        await navigator.clipboard.writeText($('kinChain').textContent+' = '+$('kinResult').textContent);
+        msg('称呼已复制');
+      });
+      document.querySelectorAll('[data-kin-ex]').forEach(a=>a.addEventListener('click',()=>{chain=a.dataset.kinEx.split(',');render();}));
+      render();
+    }
+
   };
 
   if (handlers[tool]) {

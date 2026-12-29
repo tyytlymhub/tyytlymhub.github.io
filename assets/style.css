@@ -602,3 +602,14 @@ main{animation:pageIn .38s cubic-bezier(.22,.8,.32,1) both}
 .share-cover{position:relative}
 .like-btn{position:absolute;top:10px;right:10px;padding:5px 12px;border-radius:999px;border:none;background:rgba(255,255,255,.88);color:#e5484d;font-size:13px;font-weight:700;cursor:pointer;backdrop-filter:blur(8px)}
 .like-btn.liked{background:#e5484d;color:#fff}
+
+/* 亲戚称呼计算器 */
+.kin-chain{font-size:19px;line-height:1.7;min-height:34px;word-break:break-all}
+.kin-result{font-size:36px;font-weight:800;color:var(--accent,#087a57);margin:6px 0 2px;min-height:46px}
+.kin-note{color:var(--muted);font-size:14px;margin:0 0 6px;min-height:20px}
+.kin-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px}
+.kin-btn{border:1px solid var(--border);border-radius:14px;padding:15px 6px;font-size:17px;background:rgba(255,255,255,.72);backdrop-filter:blur(14px);box-shadow:0 4px 14px rgba(30,60,50,.08);cursor:pointer;color:var(--text)}
+.kin-btn:active{transform:scale(.97)}
+.kin-examples{margin-top:18px;color:var(--muted);font-size:14px;line-height:1.9}
+.kin-examples a{color:var(--accent,#087a57);cursor:pointer;text-decoration:underline}
+@media(max-width:720px){.kin-grid{grid-template-columns:repeat(3,1fr)}.kin-result{font-size:30px}}
