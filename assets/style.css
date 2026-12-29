@@ -379,8 +379,8 @@ input[type=file]{width:100%;border:1px dashed var(--border);border-radius:15px;p
 }
 .cat-card:active,.tool-row:active,.tool-card:active{transform:scale(.972);transition-duration:.12s}
 .cat-card .row-icon,.tool-row .row-icon,.tool-card .icon{
-  background:color-mix(in srgb,var(--accent) 11%,transparent) !important;
-  color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 11%,transparent);
+  color:#fff;
   border:1px solid color-mix(in srgb,var(--accent) 16%,transparent);
   border-radius:13px;
   box-shadow:none;
@@ -816,3 +816,15 @@ nav{background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.18
   .declare-check{color:#f7f7f9}
   .modal-card input,.modal-card textarea,.share-modal-card input,.share-modal-card textarea,.share-modal-card select{background:#1c1c24;color:#f7f7f9;border-color:rgba(255,255,255,.25)}
 }
+
+/* 图标颜色加深 2026-12-29：恢复饱和渐变底 + 白字高对比 */
+.cat-card .row-icon,.tool-row .row-icon,.tool-card .icon{
+  color:#fff !important;font-weight:900;
+  border:1px solid rgba(255,255,255,.45);
+  text-shadow:0 1px 3px rgba(0,0,0,.35);
+  filter:saturate(1.35) contrast(1.12) brightness(.96);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,0,0,.18),0 10px 22px rgba(20,30,60,.22)}
+.cat-card .row-icon svg,.tool-row .row-icon svg,.tool-card .icon svg{stroke-width:2.4;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.line-icon{color:#111116;stroke-width:2.4}
+.search svg{color:var(--text);opacity:.78;stroke-width:2.3}
+@media(prefers-color-scheme:dark){.line-icon{color:#f7f7f9}}
