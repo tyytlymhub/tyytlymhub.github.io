@@ -687,3 +687,98 @@ nav.has-pill a.active{background:transparent}
   .btn,.share-fab{translate:none}
   ::view-transition-old(root),::view-transition-new(root){animation:none!important}
 }
+
+/* ===== 液态玻璃重做 2026-12-29 v2：饱和光晕背景 + 真折射玻璃 ===== */
+/* 背景必须有颜色可折射：四团饱和光晕固定铺底，玻璃才看得见 */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(560px 420px at 8% -4%,rgba(46,230,168,.50),transparent 68%),
+    radial-gradient(620px 460px at 96% 2%,rgba(123,140,255,.48),transparent 68%),
+    radial-gradient(520px 420px at 88% 88%,rgba(255,158,196,.48),transparent 68%),
+    radial-gradient(480px 400px at 4% 92%,rgba(255,209,102,.42),transparent 68%),
+    radial-gradient(700px 520px at 50% 46%,rgba(120,220,255,.30),transparent 70%)}
+.glow i{filter:blur(70px);opacity:.55}
+.glow i:nth-child(1){background:radial-gradient(circle,#12d99a,transparent 65%);opacity:.36}
+.glow i:nth-child(2){background:radial-gradient(circle,#6674ff,transparent 65%);opacity:.42}
+.glow i:nth-child(3){background:radial-gradient(circle,#ff7eb0,transparent 65%);opacity:.5}
+
+/* 玻璃材质：半透明 + blur/saturate/brightness + 高光边缘 + 内阴影 */
+header{background:rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.55);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.65),0 12px 34px rgba(20,30,60,.07);
+  backdrop-filter:blur(24px) saturate(2) brightness(1.05);-webkit-backdrop-filter:blur(24px) saturate(2) brightness(1.05)}
+nav{background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.18));
+  border:1px solid rgba(255,255,255,.78);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.98),inset 0 -10px 20px rgba(255,255,255,.28),inset 1px 0 0 rgba(255,255,255,.6),inset -1px 0 0 rgba(150,190,255,.45),0 14px 34px rgba(20,30,60,.13);
+  backdrop-filter:blur(20px) saturate(2.1) brightness(1.06);-webkit-backdrop-filter:blur(20px) saturate(2.1) brightness(1.06)}
+.nav-pill{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.52) 52%,rgba(196,232,255,.62));
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -8px 16px rgba(110,195,255,.38),inset 1px 0 0 rgba(255,255,255,.9),0 8px 22px rgba(20,30,60,.16);
+  backdrop-filter:blur(8px) saturate(2);-webkit-backdrop-filter:blur(8px) saturate(2)}
+.search,.stats span,.cats button,.btn:not(.primary):not(.white),.share-tab,.share-toolbar input,.share-cat,.kin-btn{
+  background:linear-gradient(150deg,rgba(255,255,255,.58),rgba(255,255,255,.22) 46%,rgba(255,255,255,.40));
+  border:1px solid rgba(255,255,255,.82);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.98),inset 0 -12px 22px rgba(255,255,255,.30),inset 1px 0 0 rgba(255,255,255,.55),inset -1px 0 0 rgba(150,190,255,.40),0 16px 38px rgba(20,30,60,.13);
+  backdrop-filter:blur(20px) saturate(2) brightness(1.05);-webkit-backdrop-filter:blur(20px) saturate(2) brightness(1.05)}
+.cats button.on{background:linear-gradient(180deg,#2b2b33,#111116);color:#fff;border-color:rgba(255,255,255,.35);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 16px rgba(255,255,255,.10),0 12px 28px rgba(20,20,40,.25)}
+.btn.primary,.search button{background:linear-gradient(180deg,#33333d,#111116 58%,#1d1d26);color:#fff;border:1px solid rgba(255,255,255,.30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px rgba(255,255,255,.10),0 14px 30px rgba(20,20,40,.26)}
+.btn.primary:hover,.search button:hover{background:linear-gradient(180deg,#14c48d,#0a8a66 58%,#0da678);color:#fff}
+.btn.white{background:linear-gradient(180deg,#fff,rgba(255,255,255,.78));border:1px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -10px 18px rgba(120,210,255,.30),0 14px 30px rgba(0,40,30,.22)}
+.cat-card,.tool-row,.tool-card,.feature,.metric,.step,.share-card,.share-item,.workbench,.faq details,.modal-card,.share-modal-card{
+  background:linear-gradient(155deg,rgba(255,255,255,.44),rgba(255,255,255,.16) 44%,rgba(255,255,255,.32));
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 0 -22px 36px -18px rgba(255,255,255,.75),inset 1px 0 0 rgba(255,255,255,.6),inset -1px 0 0 rgba(150,190,255,.45),0 22px 48px rgba(20,30,60,.13);
+  backdrop-filter:blur(18px) saturate(2) brightness(1.05);-webkit-backdrop-filter:blur(18px) saturate(2) brightness(1.05)}
+.cat-card:hover,.tool-row:hover,.tool-card:hover,.share-card:hover{
+  background:linear-gradient(155deg,rgba(255,255,255,.58),rgba(255,255,255,.26) 44%,rgba(255,255,255,.44));
+  box-shadow:inset 0 1px 0 #fff,inset 0 -22px 36px -18px rgba(255,255,255,.9),inset 1px 0 0 rgba(255,255,255,.7),inset -1px 0 0 rgba(150,190,255,.55),0 30px 60px rgba(20,30,60,.18)}
+/* 镜面反光层：左上斜光 + 顶部弧光，静止也看得见 */
+.cat-card::after,.tool-row::after,.tool-card::after,.feature::after,.metric::after,.step::after,.share-card::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+  background:linear-gradient(158deg,rgba(255,255,255,.45),rgba(255,255,255,.06) 34%,transparent 52%),
+             radial-gradient(130% 62% at 50% -14%,rgba(255,255,255,.55),transparent 62%)}
+/* 指针高光加强：默认微亮，悬停全亮 */
+.cat-card::before,.tool-row::before,.tool-card::before,.feature::before,.metric::before,.step::before,.share-card::before,.btn::before{
+  opacity:.35;z-index:1;
+  background:radial-gradient(340px circle at var(--mx,18%) var(--my,0%),rgba(255,255,255,.85),rgba(255,255,255,.22) 42%,transparent 68%)}
+.cat-card:hover::before,.tool-row:hover::before,.tool-card:hover::before,.feature:hover::before,.metric:hover::before,.step:hover::before,.share-card:hover::before,.btn:hover::before{opacity:1}
+.row-icon,.tool-card .icon{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -10px 18px rgba(255,255,255,.28),0 12px 26px color-mix(in srgb,var(--accent) 38%,transparent)}
+.fav,.like-btn{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.62));border:1px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 1px 0 #fff,0 8px 20px rgba(20,30,60,.14);backdrop-filter:blur(12px) saturate(1.9);-webkit-backdrop-filter:blur(12px) saturate(1.9)}
+.toast{background:linear-gradient(180deg,rgba(40,40,50,.72),rgba(17,17,22,.66));border:1px solid rgba(255,255,255,.35);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 18px 42px rgba(0,0,0,.3)}
+
+/* 真折射：Chromium 用 SVG 位移滤镜扭曲玻璃后面的背景（液态感），其它浏览器保留上面的 blur 玻璃 */
+@supports (backdrop-filter:url(#yt-liquid)){
+  nav,.search,.stats span,.cats button,.btn:not(.primary):not(.white){
+    backdrop-filter:url(#yt-liquid) blur(7px) saturate(2.1) brightness(1.06)}
+  .cat-card,.tool-row,.tool-card,.share-card{
+    backdrop-filter:url(#yt-liquid-soft) blur(13px) saturate(2) brightness(1.05)}
+}
+@media(prefers-color-scheme:dark){
+  body::before{background:
+    radial-gradient(560px 420px at 8% -4%,rgba(18,217,154,.42),transparent 68%),
+    radial-gradient(620px 460px at 96% 2%,rgba(102,116,255,.46),transparent 68%),
+    radial-gradient(520px 420px at 88% 88%,rgba(255,126,176,.34),transparent 68%),
+    radial-gradient(480px 400px at 4% 92%,rgba(255,190,80,.28),transparent 68%),
+    radial-gradient(700px 520px at 50% 46%,rgba(80,180,255,.22),transparent 70%)}
+  header{background:rgba(20,20,26,.22);border-bottom-color:rgba(255,255,255,.16);
+    box-shadow:inset 0 -1px 0 rgba(255,255,255,.14),0 12px 34px rgba(0,0,0,.35)}
+  nav,.search,.stats span,.cats button,.btn:not(.primary):not(.white),.share-tab,.share-toolbar input,.share-cat,.kin-btn,
+  .cat-card,.tool-row,.tool-card,.feature,.metric,.step,.share-card,.share-item,.workbench,.faq details,.modal-card,.share-modal-card{
+    background:linear-gradient(155deg,rgba(255,255,255,.17),rgba(255,255,255,.06) 46%,rgba(255,255,255,.12));
+    border-color:rgba(255,255,255,.30);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -20px 34px -18px rgba(255,255,255,.22),inset 1px 0 0 rgba(255,255,255,.18),inset -1px 0 0 rgba(150,190,255,.28),0 22px 48px rgba(0,0,0,.42)}
+  .cat-card:hover,.tool-row:hover,.tool-card:hover,.share-card:hover{
+    background:linear-gradient(155deg,rgba(255,255,255,.24),rgba(255,255,255,.10) 46%,rgba(255,255,255,.18))}
+  .cat-card::after,.tool-row::after,.tool-card::after,.feature::after,.metric::after,.step::after,.share-card::after{
+    background:linear-gradient(158deg,rgba(255,255,255,.26),rgba(255,255,255,.04) 34%,transparent 52%),
+               radial-gradient(130% 62% at 50% -14%,rgba(255,255,255,.34),transparent 62%)}
+  .cat-card::before,.tool-row::before,.tool-card::before,.feature::before,.metric::before,.step::before,.share-card::before,.btn::before{
+    background:radial-gradient(340px circle at var(--mx,18%) var(--my,0%),rgba(255,255,255,.34),rgba(255,255,255,.08) 42%,transparent 68%)}
+  .nav-pill{background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,.16) 52%,rgba(140,200,255,.24));
+    border-color:rgba(255,255,255,.45);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 16px rgba(110,195,255,.28),0 8px 22px rgba(0,0,0,.4)}
+}

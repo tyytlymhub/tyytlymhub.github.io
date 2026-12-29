@@ -680,3 +680,25 @@
     addEventListener('pageshow', () => document.body.classList.remove('fx-leaving'));
   }
 })();
+
+/* 液态玻璃折射滤镜：注入 SVG 位移滤镜，Chromium 的 backdrop-filter:url() 扭曲玻璃后背景 */
+(() => {
+  if (document.getElementById('yt-liquid')) return;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  svg.innerHTML =
+    '<defs>' +
+    '<filter id="yt-liquid" x="-20%" y="-20%" width="140%" height="140%">' +
+    '<feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="n"/>' +
+    '<feGaussianBlur in="n" stdDeviation="2" result="nb"/>' +
+    '<feDisplacementMap in="SourceGraphic" in2="nb" scale="26" xChannelSelector="R" yChannelSelector="G"/>' +
+    '</filter>' +
+    '<filter id="yt-liquid-soft" x="-20%" y="-20%" width="140%" height="140%">' +
+    '<feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="2" seed="11" result="n"/>' +
+    '<feGaussianBlur in="n" stdDeviation="3" result="nb"/>' +
+    '<feDisplacementMap in="SourceGraphic" in2="nb" scale="16" xChannelSelector="R" yChannelSelector="G"/>' +
+    '</filter></defs>';
+  document.body.appendChild(svg);
+})();
