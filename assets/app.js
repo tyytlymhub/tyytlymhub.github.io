@@ -736,6 +736,92 @@
     '<span class="cup-glass"></span><span class="cup-shine"></span></span>' +
     '<span class="flood-label">灌水</span><span class="flood-pct"></span>';
   document.body.append(water, btn);
+
+  /* WebGL 真水：波面/焦散/光线/气泡，性能降级回退CSS */
+  const glCanvas = document.createElement('canvas');
+  glCanvas.className = 'flood-gl'; glCanvas.setAttribute('aria-hidden','true');
+  water.appendChild(glCanvas);
+  let gl = null, glProg = null, glUni = {}, glRaf = 0, glLastDraw = 0, glScale = innerWidth < 720 ? 0.5 : 0.72;
+  function initGL() {
+    if (reduced) return false;
+    try { gl = glCanvas.getContext('webgl', {alpha:true, antialias:false, depth:false, stencil:false, powerPreference:'low-power'}); } catch(e) {}
+    if (!gl) return false;
+    const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+    const fs = `precision mediump float;
+      uniform vec2 uRes; uniform float uTime; uniform float uLevel;
+      float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+        return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+      float caustic(vec2 uv,float t){
+        vec2 p=mod(uv*6.28318,6.28318)-250.; vec2 i=p; float c=1.; float inten=.005;
+        for(int n=0;n<4;n++){float tt=t*(1.-(3.5/float(n+1)));
+          i=p+vec2(cos(tt-i.x)+sin(tt+i.y),sin(tt-i.y)+cos(tt+i.x));
+          c+=1./length(vec2(p.x/(sin(i.x+tt)/inten),p.y/(cos(i.y+tt)/inten)));}
+        c/=4.; c=1.17-pow(c,1.4); return pow(abs(c),7.);}
+      void main(){
+        vec2 uv=gl_FragCoord.xy/uRes; /* y:0底 1水面 */
+        float t=uTime;
+        /* 物理波面：多频正弦叠加，水面在顶部起伏 */
+        float wave=sin(uv.x*22.+t*2.2)*.006+sin(uv.x*47.-t*3.4)*.0035+sin(uv.x*9.+t*1.3)*.008;
+        float surf=1.-.018+wave;
+        if(uv.y>surf+0.012) discard;
+        float depth=1.-uv.y;
+        vec3 shallow=vec3(.35,.90,.95), mid=vec3(.02,.62,.85), deep=vec3(.0,.25,.60);
+        vec3 col=mix(shallow,mid,smoothstep(0.,.45,depth));
+        col=mix(col,deep,smoothstep(.4,1.,depth));
+        /* 折射扰动坐标 */
+        vec2 ruv=uv+vec2(noise(uv*9.+t*.25)-.5,noise(uv*9.-t*.2)-.5)*.045*(0.3+depth);
+        float ca=caustic(ruv*vec2(1.,1.6),t*.55);
+        col+=vec3(.75,.98,1.)*ca*(1.-depth*.75)*.85;
+        /* 斜射光束 */
+        float rays=pow(max(0.,sin((ruv.x*7.+depth*2.2)+t*.35)),6.)*(1.-depth)*.20;
+        col+=vec3(.8,.97,1.)*rays;
+        /* 程序气泡 */
+        vec2 bp=vec2(uv.x*36.,uv.y*22.-t*.55);
+        vec2 cell=floor(bp); float h=hash(cell);
+        vec2 f=fract(bp)-.5+vec2(sin(t*2.+h*40.)*.14,0.);
+        float bub=smoothstep(.20,.16,length(f))*step(.86,h)*(1.-depth*.5);
+        col+=vec3(1.)*bub*.55;
+        /* 水面高光线 */
+        float line=smoothstep(.012,.0,abs(uv.y-surf));
+        col+=vec3(1.)*line*.9;
+        float alpha=mix(.58,.88,smoothstep(0.,1.,depth));
+        alpha=max(alpha,line*.95);
+        alpha*=smoothstep(surf+0.012,surf-0.01,uv.y);
+        gl_FragColor=vec4(col,alpha*uLevel);
+      }`;
+    function sh(type,src){const o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);
+      if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))return null;return o;}
+    const v=sh(gl.VERTEX_SHADER,vs), f=sh(gl.FRAGMENT_SHADER,fs);
+    if(!v||!f) return false;
+    glProg=gl.createProgram(); gl.attachShader(glProg,v); gl.attachShader(glProg,f); gl.linkProgram(glProg);
+    if(!gl.getProgramParameter(glProg,gl.LINK_STATUS)) return false;
+    gl.useProgram(glProg);
+    const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(glProg,'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    glUni={res:gl.getUniformLocation(glProg,'uRes'),time:gl.getUniformLocation(glProg,'uTime'),level:gl.getUniformLocation(glProg,'uLevel')};
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    glCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();document.body.classList.remove('flood-gl-on');gl=null;});
+    document.body.classList.add('flood-gl-on');
+    return true;
+  }
+  function drawGL(ts){
+    if(!gl) return;
+    if(ts-glLastDraw<33) return; /* 限30fps省电 */
+    glLastDraw=ts;
+    const w=Math.max(2,Math.floor(innerWidth*glScale)), h=Math.max(2,Math.floor(innerHeight*Math.min(level,1.06)*glScale));
+    if(glCanvas.width!==w||glCanvas.height!==h){glCanvas.width=w;glCanvas.height=h;gl.viewport(0,0,w,h);}
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(glUni.res,w,h); gl.uniform1f(glUni.time,ts/1000); gl.uniform1f(glUni.level,Math.min(1,level*3));
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  }
+  function glLoop(ts){
+    drawGL(ts);
+    if((level>0.001||target>0)&&!document.hidden) glRaf=requestAnimationFrame(glLoop); else glRaf=0;
+  }
+  function startGL(){ if(!gl&&!initGL())return; if(!glRaf)glRaf=requestAnimationFrame(glLoop); }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&level>0.001)startGL();});
   const label = btn.querySelector('.flood-label'), pct = btn.querySelector('.flood-pct');
   const cupWater = btn.querySelector('.cup-water');
   let level = 0, target = 0, raf = 0, last = 0, bubblesMade = false;
@@ -773,7 +859,7 @@
   btn.addEventListener('click', () => {
     target = target ? 0 : 1;
     label.textContent = target ? '排水' : '灌水';
-    if (target) makeBubbles();
+    if (target) { makeBubbles(); startGL(); }
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
   });
   render();

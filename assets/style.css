@@ -1016,3 +1016,8 @@ body.flooded .cat-card:nth-child(2n),body.flooded .tool-card:nth-child(2n){anima
 @media (prefers-reduced-motion:reduce){.cup-wave{animation:none}.flood-cup{transition:none}}
 /* 去掉上方水柱：水直接从底部涨 */
 .flood-pour{display:none!important}
+
+/* WebGL真水层：GL开启时隐藏CSS波浪/水体，GL失败自动回退CSS */
+.flood-gl{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
+body.flood-gl-on .flood-gl{display:block}
+body.flood-gl-on .flood-wave,body.flood-gl-on .flood-body,body.flood-gl-on .flood-bubble{display:none}
