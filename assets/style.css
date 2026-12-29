@@ -858,3 +858,30 @@ nav{background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.18
 .cat-card:focus-visible,.tool-row:focus-visible,.tool-card:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .cat-card:active,.tool-row:active,.tool-card:active{opacity:1;filter:none}
 .cat-card:active .row-icon,.tool-row:active .row-icon,.tool-card:active .icon{opacity:1;filter:saturate(1.35) contrast(1.12) brightness(.96)}
+
+/* 光晕洗淡字体修复 2026-12-29：减弱背景光晕 + 文字压过玻璃反光层 + 提高对比度 */
+body::before{opacity:.45}
+.glow i{opacity:.22}
+.cat-card::after,.tool-row::after,.tool-card::after,.feature::after,.metric::after,.step::after,.share-card::after{
+  background:linear-gradient(158deg,rgba(255,255,255,.22),rgba(255,255,255,.03) 34%,transparent 52%),
+             radial-gradient(130% 62% at 50% -14%,rgba(255,255,255,.28),transparent 62%)}
+.cat-card::before,.tool-row::before,.tool-card::before,.feature::before,.metric::before,.step::before,.share-card::before,.btn::before{opacity:.18}
+.cat-card:hover::before,.tool-row:hover::before,.tool-card:hover::before,.feature:hover::before,.metric:hover::before,.step:hover::before,.share-card:hover::before,.btn:hover::before{opacity:.55}
+@media (hover:none),(pointer:coarse){
+  .cat-card:hover::before,.tool-row:hover::before,.tool-card:hover::before,.feature:hover::before,.metric:hover::before,.step:hover::before,.share-card:hover::before,.btn:hover::before{opacity:.18}
+}
+/* 内容层压过反光层，字体/图标不再被白光洗淡 */
+.cat-card>*,.tool-row>*,.tool-card>*,.feature>*,.metric>*,.step>*,.share-card>*{position:relative;z-index:2}
+.cat-card>.ripple,.tool-row>.ripple,.tool-card>.ripple{z-index:0;position:absolute}
+:root{--muted:#4a4a55}
+.hero p,.section-head p,.tool-card p,.feature p,.cat-card small,.cat-meta,.tool-card .meta,.crumb,footer{color:#454550}
+.cat-card b,.tool-row .row-main b,.tool-card h3,.feature h3{color:#0c0c10}
+@media(prefers-color-scheme:dark){
+  body::before{opacity:.5}
+  :root{--muted:#c9c9d4}
+  .hero p,.section-head p,.tool-card p,.feature p,.cat-card small,.cat-meta,.tool-card .meta,.crumb,footer{color:#d4d4de}
+  .cat-card b,.tool-row .row-main b,.tool-card h3,.feature h3{color:#ffffff}
+  .cat-card::after,.tool-row::after,.tool-card::after,.feature::after,.metric::after,.step::after,.share-card::after{
+    background:linear-gradient(158deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 34%,transparent 52%),
+               radial-gradient(130% 62% at 50% -14%,rgba(255,255,255,.16),transparent 62%)}
+}
