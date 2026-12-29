@@ -545,3 +545,138 @@
     setTimeout(() => toast('登录成功'), 350);
   }
 })();
+
+/* ===== 动效升级 2026-12-29：导航滑块 / 交错入场 / 光泽倾斜磁吸 / 数字滚动 / 页面淡出 ===== */
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+
+  /* 导航滑动胶囊：跟随当前页，悬停时滑过去 */
+  const nav = document.querySelector('nav');
+  if (nav && !reduced) {
+    const pill = document.createElement('span');
+    pill.className = 'nav-pill';
+    nav.prepend(pill);
+    nav.classList.add('has-pill');
+    const items = $$('a,button', nav);
+    const move = el => {
+      if (!el || el.offsetParent === null) { pill.style.opacity = '0'; return; }
+      pill.style.width = el.offsetWidth + 'px';
+      pill.style.transform = 'translateX(' + el.offsetLeft + 'px)';
+      pill.style.opacity = '1';
+    };
+    const home = () => move(nav.querySelector('a.active') || items[0]);
+    requestAnimationFrame(home);
+    addEventListener('resize', home);
+    addEventListener('load', home);
+    if (fine) {
+      items.forEach(el => el.addEventListener('pointerenter', () => move(el)));
+      nav.addEventListener('pointerleave', home);
+    }
+  }
+
+  /* 交错入场 */
+  const SEL = '.cat-card,.tool-row,.tool-card,.share-card,.feature,.metric,.step,.section-head';
+  if (!reduced && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('fx-on'); io.unobserve(e.target); }
+    }), { threshold: .08, rootMargin: '0px 0px -4% 0px' });
+    const arm = (root=document) => $$(SEL, root).forEach((el, i) => {
+      if (el.dataset.fx) return;
+      el.dataset.fx = '1';
+      el.style.setProperty('--fx-d', (i % 12) * 45 + 'ms');
+      el.classList.add('fx-in');
+      io.observe(el);
+    });
+    arm();
+    /* YT共享/收藏等动态渲染的卡片也入场 */
+    new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
+      if (n.nodeType === 1) arm(n.parentNode || document);
+    }))).observe(document.body, { childList: true, subtree: true });
+    /* 兜底：1.6s 后仍未触发的直接显示，绝不留白 */
+    setTimeout(() => $$('.fx-in:not(.fx-on)').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.top < innerHeight) el.classList.add('fx-on');
+    }), 1600);
+  }
+
+  /* 光泽跟随 + 卡片微倾斜 + 按钮磁吸（仅精细指针） */
+  if (fine && !reduced) {
+    let raf = 0;
+    document.addEventListener('pointermove', e => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const card = e.target.closest('.cat-card,.tool-row,.tool-card,.feature,.metric,.step,.share-card,.btn');
+        if (card) {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+          card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+          if (card.matches('.cat-card,.tool-card,.share-card') && card.classList.contains('fx-on')) {
+            const rx = ((e.clientY - r.top) / r.height - .5) * -5;
+            const ry = ((e.clientX - r.left) / r.width - .5) * 5;
+            card.style.transform = 'translateY(-4px) perspective(800px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+          }
+        }
+        const mag = e.target.closest('.btn,.share-fab');
+        if (mag) {
+          const r = mag.getBoundingClientRect();
+          mag.style.setProperty('--mag-x', ((e.clientX - r.left - r.width / 2) * .14).toFixed(1) + 'px');
+          mag.style.setProperty('--mag-y', ((e.clientY - r.top - r.height / 2) * .22).toFixed(1) + 'px');
+        }
+      });
+    }, { passive: true });
+    document.addEventListener('pointerout', e => {
+      const card = e.target.closest && e.target.closest('.cat-card,.tool-card,.share-card');
+      if (card && !card.contains(e.relatedTarget)) card.style.transform = '';
+      const mag = e.target.closest && e.target.closest('.btn,.share-fab');
+      if (mag && !mag.contains(e.relatedTarget)) {
+        mag.style.setProperty('--mag-x', '0px');
+        mag.style.setProperty('--mag-y', '0px');
+      }
+    }, { passive: true });
+  }
+
+  /* 数字滚动：36 个工具 / 100% / 0.2493 / 6.84ms */
+  const nums = $$('.stats b,.metric b');
+  if (nums.length && !reduced && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      const el = e.target, raw = el.textContent.trim();
+      const m = raw.match(/^([\d.]+)(.*)$/);
+      if (!m) return;
+      const end = parseFloat(m[1]), suffix = m[2] || '';
+      const dec = (m[1].split('.')[1] || '').length;
+      if (!isFinite(end) || end === 0) return;
+      const t0 = performance.now(), dur = 950;
+      const tick = t => {
+        const p = Math.min(1, (t - t0) / dur), ease = 1 - Math.pow(1 - p, 4);
+        el.textContent = (end * ease).toFixed(dec) + suffix;
+        if (p < 1) requestAnimationFrame(tick);
+        else el.textContent = raw;
+      };
+      requestAnimationFrame(tick);
+    }), { threshold: .4 });
+    nums.forEach(el => io.observe(el));
+  }
+
+  /* 页面切换淡出（卡片已有自己的按压跳转，不重复） */
+  if (!reduced) {
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      if (a.target === '_blank' || a.hasAttribute('download')) return;
+      if (a.closest('.cat-card,.tool-row,.tool-card')) return;
+      let url;
+      try { url = new URL(a.href, location.href); } catch { return; }
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname && url.hash) return;
+      e.preventDefault();
+      document.body.classList.add('fx-leaving');
+      setTimeout(() => { location.href = a.href; }, 165);
+    });
+    addEventListener('pageshow', () => document.body.classList.remove('fx-leaving'));
+  }
+})();

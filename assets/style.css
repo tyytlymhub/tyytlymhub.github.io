@@ -613,3 +613,77 @@ main{animation:pageIn .38s cubic-bezier(.22,.8,.32,1) both}
 .kin-examples{margin-top:18px;color:var(--muted);font-size:14px;line-height:1.9}
 .kin-examples a{color:var(--accent,#087a57);cursor:pointer;text-decoration:underline}
 @media(max-width:720px){.kin-grid{grid-template-columns:repeat(3,1fr)}.kin-result{font-size:30px}}
+
+/* ===== 动效升级 2026-12-29：液态玻璃 / 交错入场 / 磁吸光泽 / 导航滑块 / 数字滚动 ===== */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:fxVtOut .22s ease both}
+::view-transition-new(root){animation:fxVtIn .34s cubic-bezier(.22,1,.36,1) both}
+@keyframes fxVtOut{to{opacity:0;transform:translateY(-8px) scale(.995)}}
+@keyframes fxVtIn{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+main{animation:pageIn .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(16px);filter:blur(7px)}to{opacity:1;transform:none;filter:none}}
+body.fx-leaving main{opacity:0;transform:translateY(-10px) scale(.995);filter:blur(5px);transition:opacity .16s ease,transform .16s ease,filter .16s ease}
+
+/* 液态玻璃：高光跟随指针 + 边缘折射感 */
+nav{position:relative;isolation:isolate;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(255,255,255,.25),0 10px 30px rgba(20,24,40,.08)}
+.nav-pill{position:absolute;top:4px;left:0;height:calc(100% - 8px);border-radius:999px;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.32));
+  border:1px solid rgba(255,255,255,.75);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -6px 14px rgba(255,255,255,.35),0 6px 18px rgba(20,24,40,.10);
+  backdrop-filter:blur(6px) saturate(1.7);-webkit-backdrop-filter:blur(6px) saturate(1.7);
+  transition:transform .45s cubic-bezier(.34,1.35,.64,1),width .45s cubic-bezier(.34,1.35,.64,1),opacity .25s;opacity:0}
+nav.has-pill a,nav.has-pill button{position:relative;z-index:1}
+nav.has-pill a:hover,nav.has-pill button:hover{background:transparent}
+nav.has-pill a.active{background:transparent}
+@media(prefers-color-scheme:dark){
+  .nav-pill{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.07));border-color:rgba(255,255,255,.22);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.35)}
+  nav{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 30px rgba(0,0,0,.30)}
+}
+.cat-card,.tool-row,.tool-card,.feature,.metric,.step,.share-card,.btn,.share-cat,.cats button,.cat-chip{position:relative}
+.cat-card::before,.tool-row::before,.tool-card::before,.feature::before,.metric::before,.step::before,.share-card::before,.btn::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;opacity:0;transition:opacity .35s ease;
+  background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.55),rgba(255,255,255,.12) 42%,transparent 68%)}
+.cat-card:hover::before,.tool-row:hover::before,.tool-card:hover::before,.feature:hover::before,.metric:hover::before,.step:hover::before,.share-card:hover::before,.btn:hover::before{opacity:1}
+@media(prefers-color-scheme:dark){
+  .cat-card::before,.tool-row::before,.tool-card::before,.feature::before,.metric::before,.step::before,.share-card::before,.btn::before{
+    background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.16),rgba(255,255,255,.04) 42%,transparent 68%)}
+}
+.btn{overflow:hidden;isolation:isolate;translate:var(--mag-x,0px) var(--mag-y,0px);transition:transform .35s var(--spring),box-shadow .3s,background .3s,translate .3s var(--spring)}
+.btn::after{content:"";position:absolute;top:-60%;bottom:-60%;left:-30%;width:45%;z-index:0;pointer-events:none;transform:translateX(-220%) rotate(18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.btn:hover::after{transform:translateX(420%) rotate(18deg)}
+.share-fab{translate:var(--mag-x,0px) var(--mag-y,0px);transition:transform .25s var(--spring),translate .3s var(--spring),box-shadow .3s}
+.share-fab:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 18px 42px rgba(0,0,0,.38)}
+.share-card{transition:transform .35s var(--ease),box-shadow .35s}
+.share-card:hover{box-shadow:0 18px 42px rgba(20,24,40,.14)}
+.share-cover{transition:transform .5s var(--ease)}
+.share-card:hover .share-cover{transform:scale(1.03)}
+
+/* 交错入场（JS 加 .fx-in，IntersectionObserver 触发 .fx-on） */
+.fx-in{opacity:0;transform:translateY(22px) scale(.985);filter:blur(6px)}
+.fx-in.fx-on{opacity:1;transform:none;filter:none;
+  transition:opacity .65s var(--ease) var(--fx-d,0ms),transform .65s var(--ease) var(--fx-d,0ms),filter .65s var(--ease) var(--fx-d,0ms),box-shadow .35s,border-color .3s,background .32s}
+.cat-card.fx-on:hover,.tool-row.fx-on:hover,.tool-card.fx-on:hover{transform:translateY(-4px)}
+.cat-card.fx-on:active,.tool-row.fx-on:active,.tool-card.fx-on:active{transform:scale(.972);transition-duration:.12s}
+
+/* 数字滚动 + 标题渐变流动 + 搜索聚焦光晕 */
+.stats b,.metric b{font-variant-numeric:tabular-nums}
+.hero h1 .grad{background-size:220% 100%;animation:logoPush 7s linear infinite}
+.search{transition:box-shadow .35s var(--ease),transform .35s var(--ease),border-color .3s}
+.search:focus-within{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 45%,transparent);
+  box-shadow:0 18px 44px color-mix(in srgb,var(--accent) 18%,transparent),inset 0 1px 0 rgba(255,255,255,.7)}
+.logo{transition:transform .35s var(--spring);display:inline-block}
+.logo:hover{transform:scale(1.045) rotate(-1deg)}
+.row-icon,.tool-card .icon{transition:transform .4s var(--spring)}
+.cat-card:hover .row-icon,.tool-row:hover .row-icon,.tool-card:hover .icon{transform:scale(1.12) rotate(-4deg)}
+.modal-card{animation:pop .5s cubic-bezier(.34,1.4,.64,1) both}
+.toast{backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6)}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .fx-in{opacity:1;transform:none;filter:none}
+  .btn,.share-fab{translate:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+}
