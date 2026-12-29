@@ -716,3 +716,65 @@
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   });
 })();
+
+/* 灌水：按钮触发水位慢慢上涨淹没全站，再点排水恢复 */
+(() => {
+  if (document.querySelector('.flood-btn')) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wavePath = 'M0,16 C60,4 120,28 180,16 C240,4 300,28 360,16 C420,4 480,28 540,16 C600,4 660,28 720,16 L720,30 L0,30 Z';
+  const waveSvg = fill => `<svg viewBox="0 0 720 30" preserveAspectRatio="none" aria-hidden="true"><path d="${wavePath}" fill="${fill}"/></svg>`;
+  const water = document.createElement('div');
+  water.className = 'flood-water'; water.setAttribute('aria-hidden', 'true');
+  water.innerHTML = `<div class="flood-wave w2">${waveSvg('rgba(125,211,252,.55)')}</div>` +
+    `<div class="flood-wave w1">${waveSvg('rgba(56,189,248,.6)')}</div><div class="flood-body"></div>`;
+  const pour = document.createElement('div');
+  pour.className = 'flood-pour'; pour.setAttribute('aria-hidden', 'true');
+  const btn = document.createElement('button');
+  btn.className = 'flood-btn'; btn.type = 'button';
+  btn.setAttribute('aria-label', '灌水淹没网站，再点排水');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.6 6 10.6A6 6 0 1 1 6 13.6C6 10.6 8.5 7.2 12 3z"/></svg>' +
+    '<span class="flood-label">灌水</span><span class="flood-pct"></span>';
+  document.body.append(water, pour, btn);
+  const label = btn.querySelector('.flood-label'), pct = btn.querySelector('.flood-pct');
+  let level = 0, target = 0, raf = 0, last = 0, bubblesMade = false;
+  function makeBubbles() {
+    if (bubblesMade) return; bubblesMade = true;
+    for (let i = 0; i < 26; i++) {
+      const b = document.createElement('span');
+      b.className = 'flood-bubble';
+      const s = 4 + Math.random() * 11;
+      b.style.cssText = `left:${(Math.random() * 98).toFixed(1)}%;width:${s}px;height:${s}px;` +
+        `animation-duration:${(4 + Math.random() * 6).toFixed(1)}s;animation-delay:${(-Math.random() * 8).toFixed(1)}s;` +
+        `--rise:${(40 + Math.random() * 55).toFixed(0)}vh`;
+      water.appendChild(b);
+    }
+  }
+  function render() {
+    water.style.height = (level * 106) + 'vh';
+    pour.style.height = target > level ? `calc(${Math.max(0, 100 - level * 106)}vh)` : '0';
+    pct.textContent = level > 0.005 ? Math.round(Math.min(level, 1) * 100) + '%' : '';
+    document.body.classList.toggle('flooded', level > 0.55);
+  }
+  function tick(ts) {
+    const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
+    const speed = reduced ? 1.2 : (target > level ? 1 / 14 : 1 / 4.5); /* 灌满约14秒，排空约4.5秒 */
+    level += Math.sign(target - level) * Math.min(Math.abs(target - level), speed * dt);
+    render();
+    if (level !== target) raf = requestAnimationFrame(tick);
+    else {
+      raf = 0; pour.classList.remove('on');
+      label.textContent = target ? '排水' : '灌水';
+      if (!target) pct.textContent = '';
+    }
+  }
+  btn.addEventListener('click', () => {
+    target = target ? 0 : 1;
+    label.textContent = target ? '排水' : '灌水';
+    if (target) { makeBubbles(); pour.classList.add('on'); }
+    else pour.classList.remove('on');
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  });
+  render();
+})();
+/* 分享链接带 #flood 打开即灌水 */
+if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-btn')?.click(), 600);

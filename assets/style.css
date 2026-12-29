@@ -917,3 +917,72 @@ body.fx-leaving main{filter:none;transition:opacity .14s ease,transform .14s eas
     backdrop-filter:blur(6px) saturate(1.35);-webkit-backdrop-filter:blur(6px) saturate(1.35)}
   .glow{display:none}
 }
+
+/* 灌水趣味功能：水位上涨淹没全站 */
+.flood-btn{position:fixed;left:18px;bottom:22px;z-index:400;display:flex;align-items:center;gap:7px;
+  padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.55);cursor:pointer;
+  background:linear-gradient(180deg,rgba(56,189,248,.85),rgba(2,132,199,.9));color:#fff;
+  font-size:14px;font-weight:700;letter-spacing:.04em;box-shadow:0 10px 28px rgba(2,132,199,.45),inset 0 1px 0 rgba(255,255,255,.6);
+  transition:transform .2s var(--ease),box-shadow .2s}
+.flood-btn:hover{transform:translateY(-2px) scale(1.03)}
+.flood-btn:active{transform:scale(.96)}
+.flood-btn svg{width:16px;height:16px;flex:none}
+.flood-btn .flood-pct{font-variant-numeric:tabular-nums;opacity:.92;font-weight:600}
+.flood-water{position:fixed;left:0;right:0;bottom:0;height:0;z-index:350;pointer-events:none;overflow:visible}
+.flood-body{position:absolute;inset:0;top:26px;
+  background:linear-gradient(180deg,rgba(56,189,248,.42) 0%,rgba(14,116,233,.52) 35%,rgba(3,70,161,.68) 100%)}
+.flood-wave{position:absolute;left:0;top:0;width:200%;height:30px;will-change:transform}
+.flood-wave svg{display:block;width:100%;height:100%}
+.flood-wave.w1{animation:floodWaveMove 3.2s linear infinite;opacity:.85}
+.flood-wave.w2{top:7px;animation:floodWaveMove 5.5s linear infinite reverse;opacity:.5}
+@keyframes floodWaveMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.flood-bubble{position:absolute;bottom:-12px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,.18) 60%,rgba(255,255,255,.05));
+  border:1px solid rgba(255,255,255,.5);animation:floodBubbleRise linear infinite}
+@keyframes floodBubbleRise{0%{transform:translateY(0) translateX(0);opacity:0}12%{opacity:.9}
+  85%{opacity:.7}100%{transform:translateY(calc(-1 * var(--rise,60vh))) translateX(14px);opacity:0}}
+.flood-pour{position:fixed;top:0;right:34px;width:16px;height:0;z-index:349;pointer-events:none;border-radius:0 0 8px 8px;
+  background:repeating-linear-gradient(180deg,rgba(125,211,252,.85) 0 14px,rgba(224,242,254,.55) 14px 24px);
+  box-shadow:0 0 14px rgba(56,189,248,.55);opacity:0;transition:opacity .3s}
+.flood-pour.on{opacity:1;animation:floodPourFlow .45s linear infinite}
+@keyframes floodPourFlow{from{background-position:0 0}to{background-position:0 24px}}
+body.flooded .cat-card,body.flooded .tool-card,body.flooded .tool-row,body.flooded .share-card{
+  animation:floodBob 3.6s ease-in-out infinite}
+body.flooded .cat-card:nth-child(2n),body.flooded .tool-card:nth-child(2n){animation-delay:-1.8s}
+@keyframes floodBob{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-5px) rotate(.35deg)}}
+@media (max-width:720px){.flood-btn{left:14px;bottom:16px;padding:9px 14px;font-size:13px}.flood-pour{right:24px}}
+@media (prefers-reduced-motion:reduce){.flood-wave,.flood-bubble,.flood-pour.on,body.flooded .cat-card,
+  body.flooded .tool-card,body.flooded .tool-row,body.flooded .share-card{animation:none}}
+
+/* 灌水美化：超清海水质感（风格化，非真实）青蓝渐变+波光+光线折射 */
+.flood-body{background:
+  linear-gradient(180deg,rgba(165,243,252,.34) 0%,rgba(34,211,238,.40) 22%,rgba(14,165,233,.50) 52%,rgba(2,105,190,.62) 82%,rgba(3,64,140,.72) 100%)}
+.flood-body::before{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.55;
+  background:
+    radial-gradient(ellipse 130px 26px at 18% 12%,rgba(255,255,255,.55),transparent 70%),
+    radial-gradient(ellipse 180px 30px at 68% 26%,rgba(186,245,255,.5),transparent 70%),
+    radial-gradient(ellipse 110px 22px at 42% 44%,rgba(255,255,255,.42),transparent 70%),
+    radial-gradient(ellipse 200px 34px at 84% 58%,rgba(125,235,255,.4),transparent 70%),
+    radial-gradient(ellipse 140px 26px at 24% 72%,rgba(255,255,255,.34),transparent 70%),
+    radial-gradient(ellipse 170px 30px at 60% 88%,rgba(160,240,255,.32),transparent 70%);
+  background-size:340px 260px,420px 320px,300px 280px,460px 340px,360px 300px,400px 320px;
+  animation:floodCaustics 7s ease-in-out infinite alternate}
+@keyframes floodCaustics{from{background-position:0 0,60px 30px,20px 80px,90px 10px,40px 60px,10px 40px}
+  to{background-position:70px 26px,-30px 70px,90px 30px,10px 80px,110px 20px,80px 90px}}
+.flood-body::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.5;
+  background:repeating-linear-gradient(104deg,transparent 0 46px,rgba(255,255,255,.20) 58px 74px,transparent 88px 150px);
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 72%);mask-image:linear-gradient(180deg,#000 0%,transparent 72%);
+  animation:floodRays 9s ease-in-out infinite alternate}
+@keyframes floodRays{from{transform:translateX(-26px);opacity:.34}to{transform:translateX(26px);opacity:.58}}
+.flood-wave.w1 path{fill:rgba(103,232,249,.55)}
+.flood-wave.w2 path{fill:rgba(207,250,254,.5)}
+.flood-wave.w1{filter:drop-shadow(0 -2px 6px rgba(165,243,252,.9))}
+.flood-bubble{background:radial-gradient(circle at 30% 28%,rgba(255,255,255,1),rgba(207,250,254,.35) 42%,rgba(103,232,249,.10) 72%,rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.75);box-shadow:inset -2px -3px 6px rgba(34,211,238,.35),0 0 8px rgba(165,243,252,.45)}
+.flood-pour{width:20px;background:
+  linear-gradient(90deg,transparent,rgba(165,243,252,.75) 30%,rgba(255,255,255,.95) 50%,rgba(103,232,249,.75) 70%,transparent),
+  repeating-linear-gradient(180deg,rgba(224,254,255,.5) 0 10px,transparent 10px 22px);
+  box-shadow:0 0 18px rgba(34,211,238,.6)}
+.flood-btn{background:linear-gradient(180deg,rgba(45,212,191,.88),rgba(2,132,199,.92));
+  box-shadow:0 10px 28px rgba(8,145,178,.5),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -8px 16px rgba(3,64,140,.35)}
+@media (prefers-reduced-motion:reduce){.flood-body::before,.flood-body::after{animation:none}}
