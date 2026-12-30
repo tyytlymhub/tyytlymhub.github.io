@@ -958,12 +958,13 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const catOf = i => BOARDS[i.category] ? i.category : 'other';
   let items = [], backend = false, board = null;
-  const hash = new URLSearchParams(location.hash.slice(1));
-  if (hash.get('xsession')) { localStorage.setItem('yt-xsession', hash.get('xsession')); localStorage.setItem('yt-xuser', hash.get('xuser')||''); history.replaceState(null,'',location.pathname); }
-  const xsession = localStorage.getItem('yt-xsession'), xuser = localStorage.getItem('yt-xuser');
-  const authH = xsession ? { Authorization: 'Bearer ' + xsession } : {};
-  const loginBtn = document.getElementById('inviteXLogin'), userEl = document.getElementById('inviteXUser');
-  if (xsession && loginBtn) { loginBtn.textContent = '已用 X 登录'; loginBtn.removeAttribute('href'); if (userEl) userEl.textContent = '@' + xuser; }
+  const ghToken = localStorage.getItem('yt_token'), ghEmail = localStorage.getItem('yt_email');
+  const authH = ghToken ? { Authorization: 'Bearer ' + ghToken } : {};
+  document.querySelectorAll('.invite-gh-login').forEach(b => {
+    b.addEventListener('click', () => sessionStorage.setItem('yt_login_return', location.pathname + location.hash));
+    if (ghToken) { b.textContent = '已用 GitHub 登录'; b.removeAttribute('href'); }
+  });
+  if (ghToken) document.querySelectorAll('.invite-gh-user').forEach(e => e.textContent = ghEmail || '已登录');
   function stats(){
     const set = (id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
     set('inviteAvail', items.filter(i=>!i.used).length);
@@ -1024,7 +1025,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     const id = claim?.dataset.claim || used?.dataset.used;
     if (!id) return;
     const it = items.find(i=>String(i.id)===String(id));
-    if ((claim || used) && !xsession){ noteEl.textContent = '请先用 X 登录再领取。'; return; }
+    if ((claim || used) && !ghToken){ noteEl.textContent = '请先用 GitHub 登录再领取。'; return; }
     if (claim && it){
       try{ await navigator.clipboard.writeText(it.code); noteEl.textContent = '邀请码已复制：' + it.code + '，用完记得回来标记。'; }
       catch(_){ noteEl.textContent = '邀请码：' + it.code; }
@@ -1052,8 +1053,8 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
         if (!r.ok) throw 0;
         const d = await r.json().catch(()=>({}));
         if (d.item) items.unshift(d.item);
-        formNote.textContent = '分享成功，谢谢你把邀请码传递下去。';
-      }catch(_){ formNote.textContent = '提交失败，请稍后再试（分享前请先用 X 登录）。'; return; }
+        formNote.textContent = '回传成功，谢谢你一棒接一棒把邀请码传递下去。';
+      }catch(_){ formNote.textContent = '提交失败，请稍后再试（分享前请先用 GitHub 登录）。'; return; }
     } else {
       items.unshift({id: Date.now(), ...payload, used:false});
       localStorage.setItem('yt-invites', JSON.stringify(items));
