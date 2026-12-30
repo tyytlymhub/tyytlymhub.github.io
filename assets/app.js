@@ -1027,7 +1027,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     const it = items.find(i=>String(i.id)===String(id));
     if ((claim || used) && !ghToken){ noteEl.textContent = '请先用 GitHub 登录再领取。'; return; }
     if (claim && it){
-      try{ await navigator.clipboard.writeText(it.code); noteEl.textContent = '邀请码已复制：' + it.code + '，用完记得回来标记。'; }
+      try{ await navigator.clipboard.writeText(it.code); noteEl.innerHTML = '邀请码已复制：' + esc(it.code) + '，用完记得回来标记、回传新码。还没关注站长？<a href="https://x.com/tyyteny" target="_blank" rel="noopener noreferrer">关注 @tyyteny</a>，新码活动第一时间知道。'; }
       catch(_){ noteEl.textContent = '邀请码：' + it.code; }
     }
     if (used && it){
