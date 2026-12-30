@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 邀请码社区共享互助 | YunTai</title>
+<meta name="description" content="YunTai 社区活动：AI 邀请码共享互助，多余的邀请码分享出来，需要的人领取，用完标记，传递下去。">
+<meta name="keywords" content="AI邀请码,邀请码共享,社区互助,YunTai">
+<link rel="canonical" href="https://yuntai.dpdns.org/invite.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI 邀请码社区共享互助 | YunTai">
+<meta property="og:description" content="YunTai 社区活动：AI 邀请码共享互助，多余的邀请码分享出来，需要的人领取，用完标记，传递下去。">
+<meta property="og:url" content="https://yuntai.dpdns.org/invite.html">
+<meta name="google-site-verification" content="VsU3UkGUXD-ZLn-TNX8G0UHnfayK7YqgLWMy4jQ2Usc">
+<meta name="theme-color" content="#0da678">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.workers.dev; frame-src https://*.workers.dev; form-action 'self' mailto:; base-uri 'self'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230da678'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EY%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css?v=d14badb6">
+</head>
+<body data-tool="share">
+<div class="glow"><i></i><i></i><i></i></div>
+<header><div class="bar">
+<a class="logo" href="index.html">Yun<em>Tai</em></a>
+<nav>
+<a class="home-link" href="index.html">首页</a>
+<a class="trial" href="prob.html">自研模型</a>
+<a class="share-link" href="share.html">YT共享</a>
+<button id="loginBtn" type="button"><span class="avatar">Y</span><span data-login-label>登录</span></button>
+</nav>
+</div></header>
+
+<main>
+<div class="crumb"><a href="index.html">YunTai</a> / <a href="share.html">YT共享</a> / AI 邀请码社区共享互助</div>
+<section class="content invite-zone" id="inviteZone" aria-labelledby="inviteTitle">
+  <div class="invite-head">
+    <span class="invite-kicker">社区活动</span>
+    <h2 id="inviteTitle">AI 邀请码社区共享互助</h2>
+    <p>拿到邀请码的人，把多余的码分享出来；需要的人在这里领取，用完回来标记。一次传递，帮下一个人省一次等待，让邀请码在社区里流动下去。</p>
+  </div>
+  <p class="invite-login"><a class="btn primary" id="inviteXLogin" href="https://yuntai-share.439853439xi.workers.dev/auth/x">用 X 登录后分享 / 领取</a> <span id="inviteXUser"></span></p>
+  <div class="invite-stats" aria-label="活动统计">
+    <span><b id="inviteAvail">–</b>可领取</span>
+    <span><b id="inviteShared">–</b>已分享</span>
+    <span><b id="inviteClaimed">–</b>已传递</span>
+  </div>
+  <div class="invite-grid">
+    <div class="invite-panel">
+      <h3>领取邀请码</h3>
+      <div class="invite-list" id="inviteList"><p class="share-empty">正在加载邀请码…</p></div>
+      <p class="share-note" id="inviteNote"></p>
+    </div>
+    <form class="invite-panel invite-form" id="inviteForm">
+      <h3>分享我的邀请码</h3>
+      <label class="field" for="inviteService">平台 / 服务</label>
+      <input type="text" id="inviteService" maxlength="40" placeholder="例如：某 AI 产品" required>
+      <label class="field" for="inviteCode">邀请码</label>
+      <input type="text" id="inviteCode" maxlength="80" placeholder="粘贴多余的邀请码" autocomplete="off" required>
+      <label class="field" for="inviteDesc">说明（可选）</label>
+      <input type="text" id="inviteDesc" maxlength="80" placeholder="有效期、可用次数等">
+      <label class="declare-check"><input type="checkbox" id="inviteAgree"> 这是我有权分享的邀请码，不倒卖、不收费</label>
+      <button class="btn primary" id="inviteSubmit" type="submit" disabled>分享出去</button>
+      <p class="share-note" id="inviteFormNote"></p>
+    </form>
+  </div>
+  <div class="invite-rules">
+    <h3>互助规则</h3>
+    <ul>
+      <li>先到先得：领取后请尽快使用，不要囤积。</li>
+      <li>用完标记：使用后回来点「已用完」，避免下一个人扑空。</li>
+      <li>禁止倒卖：邀请码免费共享，禁止收费、引流或交换利益。</li>
+      <li>只分享你有权分享的码；失效、违规的码会被移除。</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+<div><a href="index.html">YunTai</a> · 免费工具，本地处理，不上传你的数据</div>
+<div>联系：<a href="mailto:tyyteny@yuntai.dpdns.org">tyyteny@yuntai.dpdns.org</a> · <a href="https://github.com/tyytlymhub" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+<div>© 2026 YunTai · 个人开发者 tyyteny</div>
+</footer>
+<div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-label="登录 YunTai">
+  <div class="modal-card">
+    <h2>登录 YunTai</h2>
+    <p>登录后可申请交易小模型内测试用。工具本身全部免费，无需登录。</p>
+    <a class="github-btn" href="https://yuntai-auth.439853439xi.workers.dev/auth/github">
+      <svg width="21" height="21" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      使用 GitHub 登录
+    </a>
+    <button class="modal-close" data-close-login type="button">暂不登录</button>
+  </div>
+</div>
+<div class="modal" id="declareModal" role="dialog" aria-modal="true" aria-label="声明">
+  <div class="modal-card">
+    <h2>声明</h2>
+    <p>YunTai Prob 1.0 为技术交流用途的趣味自研项目，非产品，不对外提供服务。本页内容仅用于技术探讨与学习交流。</p>
+    <label class="declare-check"><input type="checkbox" id="declareCheck"> 我已清楚了解</label>
+    <button class="github-btn" id="declareConfirm" type="button" disabled>发送申请邮件</button>
+    <button class="modal-close" data-close-declare type="button">取消</button>
+  </div>
+</div>
+<div class="modal" id="gateModal" role="dialog" aria-modal="true" aria-label="需要登录">
+  <div class="modal-card">
+    <h2>需要登录后查看</h2>
+    <p>模型试用页需要登录后才能查看。不登录无法查看模型说明与回测数据，免费工具不受影响，照常使用。</p>
+    <a class="github-btn" href="https://yuntai-auth.439853439xi.workers.dev/auth/github">使用 GitHub 登录</a>
+    <button class="modal-close" id="gateConfirm" type="button">确定，回到首页</button>
+  </div>
+</div>
+<div class="modal" id="logoutModal" role="dialog" aria-modal="true" aria-label="退出登录">
+  <div class="modal-card">
+    <h2>退出登录？</h2>
+    <p>退出后，申请模型试用时需要重新用 GitHub 登录。免费工具不受影响，照常使用。</p>
+    <button class="github-btn" id="confirmLogout" type="button">退出登录</button>
+    <button class="modal-close" data-close-logout type="button">取消</button>
+  </div>
+</div>
+<script src="assets/app.js?v=d14badb6" defer></script>
+<script src="assets/tools.js?v=d14badb6" defer></script>
+
+</body>
+</html>

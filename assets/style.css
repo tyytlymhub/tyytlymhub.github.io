@@ -1312,3 +1312,49 @@ nav{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.05
     background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 40%,rgba(255,255,255,.06) 76%,rgba(255,255,255,.02));
     border-color:rgba(255,255,255,.48)}
 }
+
+/* AI邀请码互助活动区 2026-12-31:醒目彩色光晕+水透玻璃,文字压深 */
+.invite-zone{position:relative;overflow:hidden;border-radius:28px;padding:34px 28px;margin:8px auto 28px;max-width:1120px;
+ background:linear-gradient(155deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 42%,rgba(255,255,255,.10) 76%,rgba(255,255,255,.04));
+ border:1px solid rgba(255,255,255,.9);
+ box-shadow:inset 0 1.5px 0 #fff,inset 0 -22px 36px -18px rgba(255,255,255,.75),0 24px 60px rgba(31,60,110,.16);
+ backdrop-filter:blur(2.5px) saturate(2.05) brightness(1.08) contrast(1.04);-webkit-backdrop-filter:blur(2.5px) saturate(2.05) brightness(1.08) contrast(1.04)}
+.invite-zone::before{content:"";position:absolute;inset:-40%;pointer-events:none;z-index:0;
+ background:radial-gradient(circle at 18% 22%,rgba(18,217,154,.55),transparent 34%),radial-gradient(circle at 84% 14%,rgba(102,116,255,.52),transparent 36%),radial-gradient(circle at 72% 88%,rgba(255,126,176,.44),transparent 34%),radial-gradient(circle at 24% 92%,rgba(255,190,80,.40),transparent 32%)}
+.invite-zone::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+ background:radial-gradient(ellipse 46% 30% at 18% 6%,rgba(255,255,255,.42),transparent 70%),linear-gradient(112deg,transparent 34%,rgba(255,255,255,.20) 46%,transparent 60%)}
+.invite-zone>*{position:relative;z-index:2}
+.invite-kicker{display:inline-block;padding:5px 14px;border-radius:999px;background:#111116;color:#fff;font-size:12.5px;font-weight:750;letter-spacing:.12em}
+.invite-head h2{font-size:clamp(27px,4.5vw,38px);margin:14px 0 10px;color:#0a0a0e}
+.invite-head p{max-width:760px;color:#26262f;font-size:16px;line-height:1.75;margin:0}
+.invite-stats{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}
+.invite-stats span{padding:10px 18px;border-radius:999px;background:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.9);color:#26262f;font-size:14px}
+.invite-stats b{font-size:20px;margin-right:6px;font-variant-numeric:tabular-nums;color:#0a0a0e}
+.invite-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+.invite-panel{border-radius:20px;padding:22px;background:linear-gradient(155deg,rgba(255,255,255,.30),rgba(255,255,255,.08) 55%,rgba(255,255,255,.18));border:1px solid rgba(255,255,255,.92);box-shadow:inset 0 1px 0 #fff,0 14px 34px rgba(31,60,110,.12)}
+.invite-panel h3,.invite-rules h3{margin:0 0 14px;color:#0a0a0e}
+.invite-form{display:flex;flex-direction:column;gap:10px}
+.invite-form input[type=text]{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-size:16px}
+.invite-item{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.9);margin-bottom:10px}
+.invite-item .invite-meta{flex:1;min-width:0;color:#26262f}
+.invite-item .invite-meta b{display:block;color:#0a0a0e}
+.invite-item code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all}
+.invite-item.used{opacity:.55}
+.invite-rules{margin-top:18px;color:#26262f}
+.invite-rules ul{margin:0;padding-left:20px;line-height:1.85}
+@media(max-width:720px){.invite-zone{padding:24px 18px;border-radius:22px}.invite-grid{grid-template-columns:1fr}.invite-head p{font-size:15px}.invite-item{flex-wrap:wrap}}
+@media(hover:none),(pointer:coarse){.invite-zone{backdrop-filter:blur(2px) saturate(2) brightness(1.08);-webkit-backdrop-filter:blur(2px) saturate(2) brightness(1.08)}}
+@media(prefers-color-scheme:dark){
+ .invite-zone{background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 42%,rgba(255,255,255,.07) 76%,rgba(255,255,255,.03));border-color:rgba(255,255,255,.5)}
+ .invite-zone::before{background:radial-gradient(circle at 18% 22%,rgba(20,184,166,.42),transparent 34%),radial-gradient(circle at 84% 14%,rgba(99,102,241,.44),transparent 36%),radial-gradient(circle at 72% 88%,rgba(219,39,119,.34),transparent 34%),radial-gradient(circle at 24% 92%,rgba(217,119,6,.30),transparent 32%)}
+ .invite-head h2,.invite-panel h3,.invite-rules h3,.invite-stats b,.invite-item .invite-meta b{color:#fff}
+ .invite-head p,.invite-stats span,.invite-item .invite-meta,.invite-rules{color:#e8e8f0}
+ .invite-kicker{background:#f4f4f5;color:#111116}
+ .invite-panel,.invite-item,.invite-stats span{background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 55%,rgba(255,255,255,.08));border-color:rgba(255,255,255,.45)}
+}
+
+/* 活动横幅卡 2026-12-31:仿 Prob trial-band,整卡可点进详情页 */
+.invite-banner{margin-bottom:28px;cursor:pointer}
+.invite-banner h2{font-size:clamp(26px,4.5vw,40px)}
+@media(max-width:720px){.invite-banner{margin-bottom:20px}}
+@media(max-width:720px){main:has(>.invite-banner){display:block}.invite-banner{margin-top:8px!important}}
