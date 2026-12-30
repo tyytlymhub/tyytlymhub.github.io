@@ -980,23 +980,24 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   document.querySelectorAll('.invite-follow-x').forEach(b => b.addEventListener('click', e => {
     if (!ghToken){ e.preventDefault(); document.querySelector('.invite-gh-login')?.scrollIntoView({behavior:'smooth',block:'center'}); return; }
     followClicked = true; localStorage.setItem('yt_follow_clicked','1'); paintSteps();
+    fetch(API + '/invites/follow-click', {method:'POST',headers:{...authH}}).catch(()=>{});
   }));
   paintSteps();
   function stats(){
     const set = (id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
-    set('inviteAvail', items.filter(i=>!i.used).length);
+    set('inviteAvail', items.filter(i=>!i.used&&!i.claimed).length);
     set('inviteShared', items.length);
-    set('inviteClaimed', items.filter(i=>i.used).length);
+    set('inviteClaimed', items.filter(i=>i.used||i.claimed).length);
     for (const slug of Object.keys(BOARDS)){
       const sub = items.filter(i=>catOf(i)===slug);
-      document.querySelectorAll('[data-board-avail="'+slug+'"]').forEach(e=>e.textContent=sub.filter(i=>!i.used).length);
+      document.querySelectorAll('[data-board-avail="'+slug+'"]').forEach(e=>e.textContent=sub.filter(i=>!i.used&&!i.claimed).length);
       document.querySelectorAll('[data-board-shared="'+slug+'"]').forEach(e=>e.textContent=sub.length);
     }
     if (board){
       const sub = items.filter(i=>catOf(i)===board);
-      set('inviteBoardAvail', sub.filter(i=>!i.used).length);
+      set('inviteBoardAvail', sub.filter(i=>!i.used&&!i.claimed).length);
       set('inviteBoardShared', sub.length);
-      set('inviteBoardClaimed', sub.filter(i=>i.used).length);
+      set('inviteBoardClaimed', sub.filter(i=>i.used||i.claimed).length);
     }
   }
   function render(){
@@ -1004,13 +1005,13 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     if (!board) return;
     const sub = items.filter(i=>catOf(i)===board);
     if (!sub.length){ listEl.innerHTML = '<p class="share-empty">这个板块暂时没有可领取的邀请码。有多余的码？在右边分享出来，传递下去。</p>'; return; }
-    listEl.innerHTML = sub.map(i =>
-      '<div class="invite-item' + (i.used?' used':'') + '"><div class="invite-meta"><b>' + esc(i.service || BOARDS[board].name) + '</b>' +
-      (i.desc ? '<small>' + esc(i.desc) + '</small>' : '') + '</div>' +
-      (i.used ? '<span>已用完</span>' :
-        '<button class="btn primary" data-claim="' + esc(i.id) + '" type="button">领取</button>' +
-        '<button class="btn" data-used="' + esc(i.id) + '" type="button">已用完</button>') +
-      '</div>').join('');
+    const avail = sub.filter(i=>!i.used && !i.claimed);
+    listEl.innerHTML = (avail.length ? '<p class="share-note">本板块还有 ' + avail.length + ' 个可领取。按流程：GitHub 登录 → 点关注 @tyyteny → 领取（一个账号只能领一次，服务器下发）。</p>' +
+      '<button class="btn primary" data-claim-pool="1" type="button">领取一个邀请码</button>' :
+      '<p class="share-empty">这个板块暂时没有可领取的邀请码。有多余的码？在右边回传分享，传递下去。</p>') +
+      sub.filter(i=>i.used||i.claimed).slice(0,20).map(i =>
+      '<div class="invite-item used"><div class="invite-meta"><b>' + esc(i.service || BOARDS[board].name) + '</b>' +
+      (i.desc ? '<small>' + esc(i.desc) + '</small>' : '') + '</div><span>已传递</span></div>').join('');
   }
   function route(){
     const slug = location.hash.replace('#','');
@@ -1038,15 +1039,22 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     route();
   }
   listEl.addEventListener('click', async e => {
-    const claim = e.target.closest('[data-claim]'), used = e.target.closest('[data-used]');
-    const id = claim?.dataset.claim || used?.dataset.used;
-    if (!id) return;
+    const claim = e.target.closest('[data-claim-pool]'), used = e.target.closest('[data-used]');
+    const id = used?.dataset.used;
+    if (!claim && !id) return;
     const it = items.find(i=>String(i.id)===String(id));
-    if ((claim || used) && !ghToken){ noteEl.textContent = '第 1 步：请先用 GitHub 登录。'; return; }
+    if (!ghToken){ noteEl.textContent = '第 1 步：请先用 GitHub 登录。'; return; }
     if (claim && !followClicked){ noteEl.textContent = '第 2 步：请先点「关注 @tyyteny」按钮去站长 X 主页，点过才解锁领取。'; return; }
-    if (claim && it){
-      try{ await navigator.clipboard.writeText(it.code); noteEl.innerHTML = '邀请码已复制：' + esc(it.code) + '，用完记得回来标记、回传新码。还没关注站长？<a href="https://x.com/tyyteny" target="_blank" rel="noopener noreferrer">关注 @tyyteny</a>，新码活动第一时间知道。'; }
-      catch(_){ noteEl.textContent = '邀请码：' + it.code; }
+    if (claim){
+      try{
+        const r = await fetch(API + '/invites/claim', {method:'POST',headers:{'Content-Type':'application/json',...authH},body:JSON.stringify({category:board})});
+        const d = await r.json().catch(()=>({}));
+        if (!r.ok){ noteEl.textContent = d.error || '领取失败，请稍后再试。'; return; }
+        try{ await navigator.clipboard.writeText(d.code); }catch(_){}
+        noteEl.innerHTML = '领取成功，邀请码已复制：<b>' + esc(d.code) + '</b>。用完记得回来回传新码，一棒接一棒。还没关注站长？<a href="https://x.com/tyyteny" target="_blank" rel="noopener noreferrer">关注 @tyyteny</a>';
+        load();
+      }catch(_){ noteEl.textContent = '领取失败，请稍后再试。'; }
+      return;
     }
     if (used && it){
       it.used = true;
