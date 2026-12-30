@@ -965,6 +965,23 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     if (ghToken) { b.textContent = '已用 GitHub 登录'; b.removeAttribute('href'); }
   });
   if (ghToken) document.querySelectorAll('.invite-gh-user').forEach(e => e.textContent = ghEmail || '已登录');
+  let followClicked = localStorage.getItem('yt_follow_clicked') === '1';
+  function paintSteps(){
+    document.querySelectorAll('[data-step]').forEach(li => {
+      const k = li.dataset.step;
+      li.classList.toggle('done', k==='login' ? !!ghToken : k==='follow' ? followClicked : false);
+      li.classList.toggle('locked', k==='follow' ? !ghToken : k==='claim' ? !(ghToken && followClicked) : false);
+    });
+    document.querySelectorAll('.invite-follow-x').forEach(b => {
+      b.textContent = followClicked ? '已点关注 @tyyteny ✓' : '关注 @tyyteny（点过解锁领取）';
+      b.classList.toggle('locked-btn', !ghToken);
+    });
+  }
+  document.querySelectorAll('.invite-follow-x').forEach(b => b.addEventListener('click', e => {
+    if (!ghToken){ e.preventDefault(); document.querySelector('.invite-gh-login')?.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    followClicked = true; localStorage.setItem('yt_follow_clicked','1'); paintSteps();
+  }));
+  paintSteps();
   function stats(){
     const set = (id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
     set('inviteAvail', items.filter(i=>!i.used).length);
@@ -1025,7 +1042,8 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     const id = claim?.dataset.claim || used?.dataset.used;
     if (!id) return;
     const it = items.find(i=>String(i.id)===String(id));
-    if ((claim || used) && !ghToken){ noteEl.textContent = '请先用 GitHub 登录再领取。'; return; }
+    if ((claim || used) && !ghToken){ noteEl.textContent = '第 1 步：请先用 GitHub 登录。'; return; }
+    if (claim && !followClicked){ noteEl.textContent = '第 2 步：请先点「关注 @tyyteny」按钮去站长 X 主页，点过才解锁领取。'; return; }
     if (claim && it){
       try{ await navigator.clipboard.writeText(it.code); noteEl.innerHTML = '邀请码已复制：' + esc(it.code) + '，用完记得回来标记、回传新码。还没关注站长？<a href="https://x.com/tyyteny" target="_blank" rel="noopener noreferrer">关注 @tyyteny</a>，新码活动第一时间知道。'; }
       catch(_){ noteEl.textContent = '邀请码：' + it.code; }
