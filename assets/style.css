@@ -1358,3 +1358,39 @@ nav{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.05
 .invite-banner h2{font-size:clamp(26px,4.5vw,40px)}
 @media(max-width:720px){.invite-banner{margin-bottom:20px}}
 @media(max-width:720px){main:has(>.invite-banner){display:block}.invite-banner{margin-top:8px!important}}
+
+/* AI邀请码板块卡片 2026-12-31:按 AI 分板块,点进单个 AI 互助区 */
+.invite-boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}
+.invite-board{display:flex;align-items:center;gap:14px;padding:20px;border-radius:20px;text-decoration:none;
+ background:linear-gradient(155deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 55%,rgba(255,255,255,.20));
+ border:1px solid rgba(255,255,255,.92);
+ box-shadow:inset 0 1px 0 #fff,inset 0 -18px 30px -18px rgba(255,255,255,.7),0 14px 34px rgba(31,60,110,.12);
+ backdrop-filter:blur(2.5px) saturate(2.05) brightness(1.08);-webkit-backdrop-filter:blur(2.5px) saturate(2.05) brightness(1.08);
+ transition:transform .25s var(--ease,cubic-bezier(.22,1,.36,1)),box-shadow .25s}
+.invite-board:hover{transform:translateY(-3px)}
+.invite-board:active{transform:scale(.98)}
+.invite-board:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.invite-board-icon{flex:none;width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+ color:#fff;font-size:22px;font-weight:850;text-shadow:0 1px 3px rgba(0,0,0,.25);filter:saturate(1.35) contrast(1.12)}
+.invite-board-icon.g1{background:linear-gradient(140deg,#12d99a,#0da678)}
+.invite-board-icon.g2{background:linear-gradient(140deg,#ff7eb0,#e5488d)}
+.invite-board-icon.g3{background:linear-gradient(140deg,#6674ff,#8f5bff)}
+.invite-board-icon.g4{background:linear-gradient(140deg,#ffb050,#f0762b)}
+.invite-board-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;color:#26262f}
+.invite-board-main>b{font-size:19px;color:#0a0a0e}
+.invite-board-main small{font-size:13.5px;line-height:1.55;color:#33333e}
+.invite-board-stats{font-size:13px;color:#26262f;font-variant-numeric:tabular-nums}
+.invite-board-stats b{font-size:16px;color:#0a0a0e}
+.invite-board-enter{flex:none;font-weight:750;font-size:14px;color:#0a0a0e;background:rgba(255,255,255,.55);
+ border:1px solid rgba(255,255,255,.95);border-radius:999px;padding:9px 15px}
+#inviteDetail .invite-head h2{font-size:clamp(24px,4vw,34px)}
+@media(max-width:720px){.invite-boards{grid-template-columns:1fr}.invite-board{padding:16px}.invite-board-icon{width:44px;height:44px;font-size:19px;border-radius:13px}.invite-board-enter{display:none}}
+@media(hover:none),(pointer:coarse){.invite-board:hover{transform:none}.invite-board{backdrop-filter:blur(2px) saturate(2) brightness(1.08);-webkit-backdrop-filter:blur(2px) saturate(2) brightness(1.08)}}
+@media(prefers-color-scheme:dark){
+ .invite-board{background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 55%,rgba(255,255,255,.08));border-color:rgba(255,255,255,.45)}
+ .invite-board-main,.invite-board-stats{color:#e8e8f0}
+ .invite-board-main>b,.invite-board-stats b{color:#fff}
+ .invite-board-main small{color:#d4d4de}
+ .invite-board-enter{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.5)}
+}
+@media(prefers-reduced-motion:reduce){.invite-board{transition:none}.invite-board:hover{transform:none}}

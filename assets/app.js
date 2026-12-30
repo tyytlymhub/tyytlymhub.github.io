@@ -210,7 +210,7 @@
     $('#adminPlayerClose').addEventListener('click', () => { $('#adminPlayer').style.display = 'none'; $('#adminFrame').src = 'about:blank'; });
   }
 
-  if (document.body.dataset.tool === 'share') {
+  if (document.body.dataset.tool === 'share' && $('#shareList')) {
     const API = 'https://yuntai-share.439853439xi.workers.dev';
     const listEl = $('#shareList');
     const noteEl = $('#shareNote');
@@ -936,19 +936,28 @@
 /* 分享链接带 #flood 打开即灌水 */
 if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-btn')?.click(), 600);
 
-/* AI邀请码互助活动:前端先行,后端接口 /invites 未上线时本地占位演示 */
+/* AI邀请码互助活动:按 AI 分板块卡片 -> 单个 AI 互助区(hash 路由),后端 /invites?category= */
 (() => {
   const zone = document.getElementById('inviteZone');
   if (!zone) return;
   const API = 'https://yuntai-share.439853439xi.workers.dev';
+  const BOARDS = {
+    xiaoyuan: { name: '小元', desc: '小元邀请码互助区：多余的码分享出来，需要的人领取，用完回来标记。' },
+    xiaodou: { name: '小豆', desc: '小豆邀请码互助区：多余的码分享出来，需要的人领取，用完回来标记。' },
+    muse: { name: 'Muse', desc: 'Muse 邀请码互助区：多余的码分享出来，需要的人领取，用完回来标记。' },
+    other: { name: '其他 AI', desc: '其他 AI 产品邀请码互助区：分享时请写清平台名称，领取后用完回来标记。' },
+  };
   const listEl = document.getElementById('inviteList');
   const noteEl = document.getElementById('inviteNote');
   const form = document.getElementById('inviteForm');
   const agree = document.getElementById('inviteAgree');
   const submit = document.getElementById('inviteSubmit');
   const formNote = document.getElementById('inviteFormNote');
+  const boardsEl = document.getElementById('inviteBoards');
+  const detailEl = document.getElementById('inviteDetail');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let items = [], backend = false;
+  const catOf = i => BOARDS[i.category] ? i.category : 'other';
+  let items = [], backend = false, board = null;
   const hash = new URLSearchParams(location.hash.slice(1));
   if (hash.get('xsession')) { localStorage.setItem('yt-xsession', hash.get('xsession')); localStorage.setItem('yt-xuser', hash.get('xuser')||''); history.replaceState(null,'',location.pathname); }
   const xsession = localStorage.getItem('yt-xsession'), xuser = localStorage.getItem('yt-xuser');
@@ -956,21 +965,47 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   const loginBtn = document.getElementById('inviteXLogin'), userEl = document.getElementById('inviteXUser');
   if (xsession && loginBtn) { loginBtn.textContent = '已用 X 登录'; loginBtn.removeAttribute('href'); if (userEl) userEl.textContent = '@' + xuser; }
   function stats(){
-    const avail = items.filter(i=>!i.used).length;
-    document.getElementById('inviteAvail').textContent = avail;
-    document.getElementById('inviteShared').textContent = items.length;
-    document.getElementById('inviteClaimed').textContent = items.filter(i=>i.used).length;
+    const set = (id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
+    set('inviteAvail', items.filter(i=>!i.used).length);
+    set('inviteShared', items.length);
+    set('inviteClaimed', items.filter(i=>i.used).length);
+    for (const slug of Object.keys(BOARDS)){
+      const sub = items.filter(i=>catOf(i)===slug);
+      document.querySelectorAll('[data-board-avail="'+slug+'"]').forEach(e=>e.textContent=sub.filter(i=>!i.used).length);
+      document.querySelectorAll('[data-board-shared="'+slug+'"]').forEach(e=>e.textContent=sub.length);
+    }
+    if (board){
+      const sub = items.filter(i=>catOf(i)===board);
+      set('inviteBoardAvail', sub.filter(i=>!i.used).length);
+      set('inviteBoardShared', sub.length);
+      set('inviteBoardClaimed', sub.filter(i=>i.used).length);
+    }
   }
   function render(){
     stats();
-    if (!items.length){ listEl.innerHTML = '<p class="share-empty">暂时没有可领取的邀请码。有多余的码？在右边分享出来，传递下去。</p>'; return; }
-    listEl.innerHTML = items.map(i =>
-      '<div class="invite-item' + (i.used?' used':'') + '"><div class="invite-meta"><b>' + esc(i.service) + '</b>' +
+    if (!board) return;
+    const sub = items.filter(i=>catOf(i)===board);
+    if (!sub.length){ listEl.innerHTML = '<p class="share-empty">这个板块暂时没有可领取的邀请码。有多余的码？在右边分享出来，传递下去。</p>'; return; }
+    listEl.innerHTML = sub.map(i =>
+      '<div class="invite-item' + (i.used?' used':'') + '"><div class="invite-meta"><b>' + esc(i.service || BOARDS[board].name) + '</b>' +
       (i.desc ? '<small>' + esc(i.desc) + '</small>' : '') + '</div>' +
       (i.used ? '<span>已用完</span>' :
         '<button class="btn primary" data-claim="' + esc(i.id) + '" type="button">领取</button>' +
         '<button class="btn" data-used="' + esc(i.id) + '" type="button">已用完</button>') +
       '</div>').join('');
+  }
+  function route(){
+    const slug = location.hash.replace('#','');
+    board = BOARDS[slug] ? slug : null;
+    boardsEl.hidden = !!board;
+    detailEl.hidden = !board;
+    if (board){
+      document.getElementById('inviteBoardTitle').textContent = BOARDS[board].name + ' 邀请码互助区';
+      document.getElementById('inviteBoardDesc').textContent = BOARDS[board].desc;
+      document.getElementById('inviteServiceWrap').hidden = board !== 'other';
+      noteEl.textContent = ''; formNote.textContent = '';
+    }
+    render();
   }
   async function load(){
     try{
@@ -982,7 +1017,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
       items = JSON.parse(localStorage.getItem('yt-invites') || '[]');
       noteEl.textContent = '暂时连不上活动后端，请稍后再试。';
     }
-    render();
+    route();
   }
   listEl.addEventListener('click', async e => {
     const claim = e.target.closest('[data-claim]'), used = e.target.closest('[data-used]');
@@ -1004,16 +1039,21 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   agree.addEventListener('change', () => submit.disabled = !agree.checked);
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    const payload = { service: document.getElementById('inviteService').value.trim(),
+    if (!board) return;
+    const svc = document.getElementById('inviteService').value.trim();
+    const payload = { category: board,
+      service: board === 'other' ? svc : BOARDS[board].name,
       code: document.getElementById('inviteCode').value.trim(),
       desc: document.getElementById('inviteDesc').value.trim() };
-    if (!payload.service || !payload.code) return;
+    if (!payload.service || !payload.code){ formNote.textContent = '请填好平台和邀请码。'; return; }
     if (backend){
       try{
         const r = await fetch(API + '/invites', {method:'POST',headers:{'Content-Type':'application/json',...authH},body:JSON.stringify(payload)});
         if (!r.ok) throw 0;
+        const d = await r.json().catch(()=>({}));
+        if (d.item) items.unshift(d.item);
         formNote.textContent = '分享成功，谢谢你把邀请码传递下去。';
-      }catch(_){ formNote.textContent = '提交失败，请稍后再试。'; return; }
+      }catch(_){ formNote.textContent = '提交失败，请稍后再试（分享前请先用 X 登录）。'; return; }
     } else {
       items.unshift({id: Date.now(), ...payload, used:false});
       localStorage.setItem('yt-invites', JSON.stringify(items));
@@ -1021,5 +1061,6 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     }
     form.reset(); submit.disabled = true; render();
   });
-  load();
+  window.addEventListener('hashchange', route);
+  route(); load();
 })();
