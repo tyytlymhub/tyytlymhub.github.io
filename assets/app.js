@@ -983,6 +983,21 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     fetch(API + '/invites/follow-click', {method:'POST',headers:{...authH}}).catch(()=>{});
   }));
   paintSteps();
+  async function refreshMe(){
+    if (!ghToken) return;
+    try{
+      const r = await fetch(API + '/invites/me', {headers:{...authH}});
+      const d = await r.json();
+      if (d.follow_clicked && !followClicked){ followClicked = true; localStorage.setItem('yt_follow_clicked','1'); paintSteps(); }
+      document.querySelectorAll('[data-step="pass"]').forEach(li => li.classList.toggle('done', d.status==='returned'));
+      let banner = document.getElementById('invitePending');
+      if (d.status === 'pending_return'){
+        if (!banner){ banner = document.createElement('p'); banner.id='invitePending'; banner.className='invite-flow-text'; zone.querySelector('.invite-flow')?.appendChild(banner); }
+        banner.textContent = '你已领取邀请码，状态：待回传。请把多余的邀请码分享回池子，完成这一棒；未回传不能再领新码。';
+      } else if (banner) banner.remove();
+    }catch(_){}
+  }
+  refreshMe();
   function stats(){
     const set = (id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
     set('inviteAvail', items.filter(i=>!i.used&&!i.claimed).length);
@@ -1079,7 +1094,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
         if (!r.ok) throw 0;
         const d = await r.json().catch(()=>({}));
         if (d.item) items.unshift(d.item);
-        formNote.textContent = '回传成功，谢谢你一棒接一棒把邀请码传递下去。';
+        formNote.textContent = d.message || '回传成功，谢谢你一棒接一棒把邀请码传递下去。'; refreshMe();
       }catch(_){ formNote.textContent = '提交失败，请稍后再试（分享前请先用 GitHub 登录）。'; return; }
     } else {
       items.unshift({id: Date.now(), ...payload, used:false});
