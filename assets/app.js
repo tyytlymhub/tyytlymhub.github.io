@@ -950,7 +950,6 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   const listEl = document.getElementById('inviteList');
   const noteEl = document.getElementById('inviteNote');
   const form = document.getElementById('inviteForm');
-  const agree = document.getElementById('inviteAgree');
   const submit = document.getElementById('inviteSubmit');
   const formNote = document.getElementById('inviteFormNote');
   const boardsEl = document.getElementById('inviteBoards');
@@ -1092,7 +1091,6 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
       render();
     }
   });
-  agree.addEventListener('change', () => submit.disabled = !agree.checked);
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (!board) return;
