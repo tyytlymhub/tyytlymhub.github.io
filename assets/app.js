@@ -1100,7 +1100,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     const payload = { category: board,
       service: board === 'other' ? svc : BOARDS[board].name,
       code: document.getElementById('inviteCode').value.trim(),
-      desc: document.getElementById('inviteDesc').value.trim() };
+      desc: '' };
     if (!payload.service || !payload.code){ formNote.textContent = '请填好平台和邀请码。'; return; }
     if (backend){
       try{

@@ -1580,3 +1580,23 @@ nav{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.05
  .invite-banner-sub{gap:6px;margin:10px 0 14px!important}
  .invite-banner-sub em{flex-basis:100%;margin-left:0}
 }
+
+/* invite 内层教程紧凑 2026-12-31: 主人反馈留白太多,收紧内边距/步间距/标题区,保持教程风 */
+.invite-in-detail{padding:12px 16px 10px}
+.invite-in-detail .invite-detail-head{gap:4px 10px;margin-top:0}
+.invite-in-detail .invite-tutorial{margin:10px 0 2px;gap:8px}
+.invite-in-detail .invite-tut-step{gap:10px;padding:12px 14px;border-radius:16px}
+.invite-in-detail .invite-tut-num{width:30px;height:30px;font-size:15px}
+.invite-in-detail .invite-tut-body h3{margin:2px 0 3px;font-size:16.5px}
+.invite-in-detail .invite-tut-body p{margin:0 0 8px;font-size:14px;line-height:1.55}
+.invite-in-detail .invite-tut-action .btn,.invite-in-detail .invite-tut-step [data-claim-pool]{min-height:44px;padding:9px 22px;font-size:15px}
+.invite-in-detail .invite-tut-step .share-note{margin:6px 0 0}
+.invite-in-detail .invite-tut-step .invite-form{gap:8px}
+.invite-in-detail .invite-tut-step .invite-form input[type=text]{padding:10px 12px}
+@media(max-width:720px){
+ .invite-in-detail{padding:10px 12px 8px}
+ .invite-in-detail .invite-tutorial{margin:8px 0 0;gap:8px}
+ .invite-in-detail .invite-tut-step{padding:11px 12px;gap:9px}
+ .invite-in-detail .invite-tut-num{width:28px;height:28px;font-size:14px}
+ .invite-in-detail .invite-tut-body h3{font-size:16px}
+}
