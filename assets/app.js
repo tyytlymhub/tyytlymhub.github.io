@@ -1110,7 +1110,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
           mm.dataset.shown = '1';
           if (d.recover_at){
             const t = new Date(d.recover_at).toLocaleString('zh-CN', { timeZone:'Asia/Shanghai', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:false });
-            document.getElementById('inviteMaintenanceText').textContent = '邀请码池子正在维护，暂时不能领取和回传。统计和浏览不受影响，可以先看看各板块还剩多少码。预计 ' + t + '（北京时间）恢复，恢复后本提示自动消失。经查小元贡献邀请码池有很多无效邀请码，现已优化清空乱填的码，目前暂缺小元邀请码。';
+            document.getElementById('inviteMaintenanceText').textContent = '邀请码池子正在维护，暂时不能领取和回传。统计和浏览不受影响，可以先看看各板块还剩多少码。预计 ' + t + '（北京时间）恢复，恢复后本提示自动消失。经查小元贡献邀请码池有很多无效邀请码，现已优化清空乱填的码，目前暂缺小元邀请码。小豆邀请码已全部被领取，目前暂缺小豆邀请码，有多余的欢迎回传到小豆板块。';
           }
           mm.hidden = false;
         }
