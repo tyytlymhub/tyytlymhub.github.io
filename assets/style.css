@@ -1567,3 +1567,16 @@ nav{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.05
 @media(max-width:720px) and (prefers-color-scheme:dark){
  .invite-steps li+li{border-top-color:rgba(255,255,255,.16)}
 }
+
+/* invite YT共享横幅小字 2026-12-31: AI名单胶囊+领取说明,收紧间距保持横幅比例 */
+.invite-banner h2{margin:14px 0 8px}
+.invite-banner p{margin:0;line-height:1.65}
+.invite-banner-sub{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0 16px!important;position:relative;z-index:1}
+.invite-banner-sub span{padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);font-size:12.5px;font-weight:750;color:#fff}
+.invite-banner-sub em{font-style:normal;font-size:12.5px;color:rgba(255,255,255,.88);margin-left:2px}
+@media(max-width:720px){
+ .invite-banner{padding:20px 20px 18px}
+ .invite-banner h2{margin:10px 0 6px}
+ .invite-banner-sub{gap:6px;margin:10px 0 14px!important}
+ .invite-banner-sub em{flex-basis:100%;margin-left:0}
+}
