@@ -957,17 +957,20 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const catOf = i => BOARDS[i.category] ? i.category : 'other';
   let items = [], backend = false, board = null;
-  let deviceId = localStorage.getItem('yt_device_id');
-  if (!deviceId){ deviceId = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem('yt_device_id', deviceId); }
-  const authH = { 'X-Device-Id': deviceId };
+  const ghToken = localStorage.getItem('yt_token');
+  const authH = ghToken ? { Authorization: 'Bearer ' + ghToken } : {};
+  document.querySelectorAll('.invite-gh-login').forEach(b => {
+    b.addEventListener('click', () => sessionStorage.setItem('yt_login_return', location.pathname + location.hash));
+    if (ghToken) { b.textContent = '已登录'; b.removeAttribute('href'); }
+  });
   let verified = localStorage.getItem('yt_verified') === '1';
   let followClicked = localStorage.getItem('yt_follow_clicked') === '1';
   let claimStatus = null; /* null | pending_return | returned */
   function paintSteps(){
     document.querySelectorAll('[data-step]').forEach(li => {
       const k = li.dataset.step;
-      li.classList.toggle('done', k==='verify' ? verified : k==='follow' ? followClicked : k==='claim' ? !!claimStatus : k==='pass' ? claimStatus==='returned' : false);
-      li.classList.toggle('locked', k==='follow' ? !verified : k==='claim' ? !(verified && followClicked) : false);
+      li.classList.toggle('done', k==='login' ? !!ghToken : k==='verify' ? verified : k==='follow' ? followClicked : k==='claim' ? !!claimStatus : k==='pass' ? claimStatus==='returned' : false);
+      li.classList.toggle('locked', k==='verify' ? !ghToken : k==='follow' ? !(ghToken && verified) : k==='claim' ? !(ghToken && verified && followClicked) : false);
       li.classList.toggle('current', k==='pass' ? claimStatus==='pending_return' : false);
       const num = li.querySelector('.invite-tut-num');
       if (num && !num.dataset.n) num.dataset.n = num.textContent;
@@ -975,17 +978,17 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     });
     document.querySelectorAll('.invite-follow-x').forEach(b => {
       b.textContent = followClicked ? '已关注 @tyyteny ✓' : '关注 @tyyteny';
-      b.classList.toggle('locked-btn', !verified);
+      b.classList.toggle('locked-btn', !(ghToken && verified));
     });
     const claimBtn = listEl.querySelector('[data-claim-pool]');
     if (claimBtn){
-      const ready = verified && followClicked && !claimStatus;
+      const ready = ghToken && verified && followClicked && !claimStatus;
       claimBtn.disabled = !ready;
-      claimBtn.textContent = claimStatus ? '已领取过邀请码' : !verified ? '先完成第 1 步验证' : !followClicked ? '先完成第 2 步关注' : '领取一个邀请码';
+      claimBtn.textContent = claimStatus ? '已领取过邀请码' : !ghToken ? '先完成第 1 步登录' : !verified ? '先完成第 2 步验证' : !followClicked ? '先完成第 3 步关注' : '领取一个邀请码';
     }
   }
   document.querySelectorAll('.invite-follow-x').forEach(b => b.addEventListener('click', e => {
-    if (!verified){ e.preventDefault(); document.getElementById('inviteVerifyLink')?.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    if (!(ghToken && verified)){ e.preventDefault(); document.getElementById('inviteVerifyLink')?.scrollIntoView({behavior:'smooth',block:'center'}); return; }
     followClicked = true; localStorage.setItem('yt_follow_clicked','1'); paintSteps();
     fetch(API + '/invites/follow-click', {method:'POST',headers:{...authH}}).catch(()=>{});
   }));
@@ -1074,8 +1077,9 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     const id = used?.dataset.used;
     if (!claim && !id) return;
     const it = items.find(i=>String(i.id)===String(id));
-    if (claim && !verified){ noteEl.textContent = '第 1 步：请先看帖并贴链接验证。'; return; }
-    if (claim && !followClicked){ noteEl.textContent = '第 2 步：请先点「关注 @tyyteny」按钮去站长 X 主页，点过才解锁领取。'; return; }
+    if (claim && !ghToken){ noteEl.textContent = '第 1 步：请先用 GitHub 登录。'; return; }
+    if (claim && !verified){ noteEl.textContent = '第 2 步：请先看帖并贴链接验证。'; return; }
+    if (claim && !followClicked){ noteEl.textContent = '第 3 步：请先点「关注 @tyyteny」按钮，点过才解锁领取。'; return; }
     if (claim){
       const modal = document.getElementById('invitePromise');
       if (modal && !modal.dataset.confirmed){ modal.hidden = false; return; }
@@ -1088,7 +1092,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
         const reveal = document.getElementById('inviteCodeReveal');
         document.getElementById('inviteCodeValue').textContent = d.code;
         reveal.hidden = false;
-        noteEl.textContent = '领取成功！尽快使用，不要囤积。用完记得做第 4 步回传新码，一棒接一棒。';
+        noteEl.textContent = '领取成功！尽快使用，不要囤积。用完记得回传新码，一棒接一棒。';
         paintSteps(); refreshMe(); load();
       }catch(_){ noteEl.textContent = '领取失败，请稍后再试。'; }
       return;

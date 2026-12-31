@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#0da678">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.workers.dev; frame-src https://*.workers.dev; form-action 'self' mailto:; base-uri 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230da678'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EY%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=e06afb0d">
+<link rel="stylesheet" href="assets/style.css?v=aa58ca3a">
 </head>
 <body data-tool="invite">
 <div class="glow"><i></i><i></i><i></i></div>
@@ -36,14 +36,15 @@
     <span class="invite-kicker">社区活动</span>
     <h2 id="inviteTitle">AI 邀请码社区共享互助</h2>
     <p>这是小元、小豆、Muse 等 AI 的邀请码社区互传活动。拿到邀请码的人，把多余的码分享出来；需要的人按板块领取使用；用完之后，再把自己多余的新码回传回池子。一棒接一棒，邀请码就在社区里传递下去，不浪费、不倒卖。</p>
-    <p>活动按 AI 分板块：小元、小豆、Muse 各一个互助区，其他 AI 产品放在「其他 AI」板块。点进对应板块即可领取或回传，邀请码由服务器统一发放，每人只能领取一次，领取后须回传新码才能再领。</p>
+    <p>活动按 AI 分板块：小元、小豆、Muse 各一个互助区，其他 AI 产品放在「其他 AI」板块。点进对应板块即可领取或回传，邀请码由服务器统一发放，一个 GitHub 账号只能领取一次，领取后须回传新码才能再领。</p>
   </div>
   <div class="invite-flow invite-outer-only" aria-label="互传流程">
     <ol class="invite-steps">
-      <li data-step="verify"><i>1</i><b>看帖验证</b><small>去看站长的帖子，把帖子链接贴进来验证，验证通过才解锁。</small></li>
-      <li data-step="follow"><i>2</i><b>关注 @tyyteny</b><small>点按钮去站长 X 主页关注一下，点过即解锁领取，不强制。</small></li>
-      <li data-step="claim"><i>3</i><b>领取使用</b><small>选 AI 板块领取，服务器下发一个邀请码，尽快使用、不要囤积。</small></li>
-      <li data-step="pass"><i>4</i><b>回传新码</b><small>用完把多余的新码分享回池子，完成这一棒，传递给下一个人。</small></li>
+      <li data-step="login"><i>1</i><b>GitHub 登录</b><small>用 GitHub 账号登录防刷，一号只能领一次。</small></li>
+      <li data-step="verify"><i>2</i><b>看帖验证</b><small>去看站长的帖子，把帖子链接贴进来验证。</small></li>
+      <li data-step="follow"><i>3</i><b>关注 @tyyteny</b><small>点按钮去站长 X 主页关注一下，点过即解锁领取，不强制。</small></li>
+      <li data-step="claim"><i>4</i><b>领取使用</b><small>选 AI 板块领取，服务器下发一个邀请码，尽快使用、不要囤积。</small></li>
+      <li data-step="pass"><i>5</i><b>回传新码</b><small>用完把多余的新码分享回池子，完成这一棒，传递给下一个人。</small></li>
     </ol>
   </div>
   <div id="inviteBoards">
@@ -83,8 +84,15 @@
     </div>
     <p id="inviteBoardDesc" hidden></p>
     <ol class="invite-tutorial" aria-label="领取教程">
-      <li class="invite-tut-step" data-step="verify">
+      <li class="invite-tut-step" data-step="login">
         <span class="invite-tut-num">1</span>
+        <div class="invite-tut-body">
+          <p class="invite-tut-line">先用 GitHub 登录，防刷码，一号只能领一次</p>
+          <p class="invite-tut-action"><a class="btn primary invite-gh-login" href="https://yuntai-auth.439853439xi.workers.dev/auth/github">GitHub 登录</a> <span class="invite-gh-user"></span></p>
+        </div>
+      </li>
+      <li class="invite-tut-step" data-step="verify">
+        <span class="invite-tut-num">2</span>
         <div class="invite-tut-body">
           <p class="invite-tut-line">先去看帖子，再把帖子链接贴进来验证</p>
           <p class="invite-tut-action"><a class="btn primary" href="https://x.com/tyyteny/status/2138433177953734951" target="_blank" rel="noopener noreferrer">去看帖子</a></p>
@@ -94,14 +102,14 @@
         </div>
       </li>
       <li class="invite-tut-step" data-step="follow">
-        <span class="invite-tut-num">2</span>
+        <span class="invite-tut-num">3</span>
         <div class="invite-tut-body">
           <p class="invite-tut-line">关注站长 @tyyteny（点过才解锁领取）</p>
           <p class="invite-tut-action"><a class="btn invite-follow-x" href="https://x.com/intent/follow?screen_name=tyyteny" target="_blank" rel="noopener noreferrer">关注 @tyyteny</a></p>
         </div>
       </li>
       <li class="invite-tut-step" data-step="claim">
-        <span class="invite-tut-num">3</span>
+        <span class="invite-tut-num">4</span>
         <div class="invite-tut-body">
           <p class="invite-tut-line">验证通过后领取邀请码</p>
           <div class="invite-list" id="inviteList"><p class="share-empty">正在加载…</p></div>
@@ -141,7 +149,7 @@
     <h3>互助规则</h3>
     <ul>
       <li><b>按板块互传：</b>小元、小豆、Muse、其他 AI 分开分享和领取，不要串区；「其他 AI」分享时写清平台名称。</li>
-      <li><b>每人一次：</b>每人只能领取一次，邀请码由服务器下发，先到先得；领取后尽快使用，不要囤积。</li>
+      <li><b>一号一次：</b>一个 GitHub 账号只能领取一次，邀请码由服务器下发，先到先得；领取后尽快使用，不要囤积。</li>
       <li><b>必须回传：</b>领取后状态为待回传，把多余的新码分享回池子才算完成一棒；未回传不能再领取新码。</li>
       <li><b>禁止倒卖：</b>禁止收费、倒卖、引流或交换利益；只分享你有权分享的邀请码，失效或违规的码会被管理员移除。</li>
       <li><b>限频防刷：</b>每人每天最多分享 5 个，接口限频；恶意刷码会被拦截。</li>
@@ -190,8 +198,8 @@
     <button class="modal-close" data-close-logout type="button">取消</button>
   </div>
 </div>
-<script src="assets/app.js?v=e06afb0d" defer></script>
-<script src="assets/tools.js?v=e06afb0d" defer></script>
+<script src="assets/app.js?v=aa58ca3a" defer></script>
+<script src="assets/tools.js?v=aa58ca3a" defer></script>
 
 </body>
 </html>
