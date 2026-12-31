@@ -963,6 +963,8 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   const ytProvider = localStorage.getItem('yt_provider');
   const ghToken = ytProvider && ytProvider !== 'github' ? null : localStorage.getItem('yt_token');
   const authH = ghToken ? { Authorization: 'Bearer ' + ghToken } : {};
+  const proofH = () => { const pr = localStorage.getItem('yt_proof'); return pr ? { 'X-Invite-Proof': pr } : {}; };
+  const saveProof = d => { if (d && d.proof) localStorage.setItem('yt_proof', d.proof); };
   if (sessionStorage.getItem('yt_login_expired')) {
     sessionStorage.removeItem('yt_login_expired');
     const vn0 = document.getElementById('inviteVerifyNote');
@@ -999,7 +1001,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   document.querySelectorAll('.invite-follow-x').forEach(b => b.addEventListener('click', e => {
     if (!(ghToken && verified)){ e.preventDefault(); document.getElementById('inviteVerifyLink')?.scrollIntoView({behavior:'smooth',block:'center'}); return; }
     followClicked = true; localStorage.setItem('yt_follow_clicked','1'); paintSteps();
-    fetch(API + '/invites/follow-click', {method:'POST',headers:{...authH}}).catch(()=>{});
+    fetch(API + '/invites/follow-click', {method:'POST',headers:{...authH,...proofH()}}).then(r=>r.json()).then(saveProof).catch(()=>{});
   }));
   paintSteps();
   document.getElementById('inviteVerifyBtn')?.addEventListener('click', async () => {
@@ -1010,15 +1012,15 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     if (!link){ vn.textContent = '请先贴上站长帖子的链接。'; return; }
     vn.textContent = '验证中…';
     try{
-      const r = await fetch(API + '/invites/verify-link', {method:'POST',headers:{'Content-Type':'application/json; charset=utf-8',...authH},body:JSON.stringify({link})});
+      const r = await fetch(API + '/invites/verify-link', {method:'POST',headers:{'Content-Type':'application/json; charset=utf-8',...authH,...proofH()},body:JSON.stringify({link})});
       const d = await r.json().catch(()=>({}));
       if (!r.ok){ vn.textContent = r.status===401 ? '请先完成第 1 步 GitHub 登录，再验证链接。' : (d.error || '验证失败，请贴正确的帖子链接。'); return; }
-      verified = true; localStorage.setItem('yt_verified','1'); vn.textContent = '验证通过 ✓'; paintSteps();
+      saveProof(d); verified = true; localStorage.setItem('yt_verified','1'); vn.textContent = '验证通过 ✓'; paintSteps();
     }catch(_){ vn.textContent = '验证失败，请稍后再试。'; }
   });
   async function refreshMe(){
     try{
-      const r = await fetch(API + '/invites/me' + (board ? '?category=' + board : ''), {headers:{...authH}});
+      const r = await fetch(API + '/invites/me' + (board ? '?category=' + board : ''), {headers:{...authH,...proofH()}});
       const d = await r.json();
       // 本地有 token 但服务端校验不过 = token 已失效/不是 GitHub 的，清掉假登录态让用户重新登录
       if (ghToken && !d.logged_in){
@@ -1108,7 +1110,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
       const modal = document.getElementById('invitePromise');
       if (modal && !modal.dataset.confirmed){ modal.hidden = false; return; }
       try{
-        const r = await fetch(API + '/invites/claim', {method:'POST',headers:{'Content-Type':'application/json',...authH},body:JSON.stringify({category:board})});
+        const r = await fetch(API + '/invites/claim', {method:'POST',headers:{'Content-Type':'application/json',...authH,...proofH()},body:JSON.stringify({category:board})});
         const d = await r.json().catch(()=>({}));
         if (!r.ok){ noteEl.textContent = d.error || '领取失败，请稍后再试。'; return; }
         try{ await navigator.clipboard.writeText(d.code); }catch(_){}
@@ -1153,7 +1155,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     if (CODE_FORMAT[board] && !CODE_FORMAT[board].test(payload.code)){ formNote.textContent = BOARDS[board].name + '邀请码应为' + (board === 'xiaoyuan' ? 5 : 6) + '位数字或大写字母，请检查后再回传。'; return; }
     if (backend){
       try{
-        const r = await fetch(API + '/invites', {method:'POST',headers:{'Content-Type':'application/json',...authH},body:JSON.stringify(payload)});
+        const r = await fetch(API + '/invites', {method:'POST',headers:{'Content-Type':'application/json',...authH,...proofH()},body:JSON.stringify(payload)});
         const d = await r.json().catch(()=>({}));
         if (!r.ok){ formNote.textContent = d.error || '提交失败，请稍后再试。'; return; }
         if (d.item) items.unshift(d.item);
