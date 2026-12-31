@@ -1019,19 +1019,17 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     stats();
     if (!board) return;
     const sub = items.filter(i=>catOf(i)===board);
-    if (!sub.length){ listEl.innerHTML = '<p class="share-empty">这个板块暂时没有可领取的邀请码。有多余的码？在右边分享出来，传递下去。</p>'; return; }
+    if (!sub.length){ listEl.innerHTML = '<p class="share-empty">暂无可领取的码。</p>'; return; }
     const avail = sub.filter(i=>!i.used && !i.claimed);
-    listEl.innerHTML = (avail.length ? '<p class="share-note">本板块还有 ' + avail.length + ' 个可领取。按流程：GitHub 登录 → 点关注 @tyyteny → 领取（一个账号只能领一次，服务器下发）。</p>' +
+    listEl.innerHTML = avail.length ?
       '<button class="btn primary" data-claim-pool="1" type="button">领取一个邀请码</button>' :
-      '<p class="share-empty">这个板块暂时没有可领取的邀请码。有多余的码？在右边回传分享，传递下去。</p>') +
-      sub.filter(i=>i.used||i.claimed).slice(0,20).map(i =>
-      '<div class="invite-item used"><div class="invite-meta"><b>' + esc(i.service || BOARDS[board].name) + '</b>' +
-      (i.desc ? '<small>' + esc(i.desc) + '</small>' : '') + '</div><span>已传递</span></div>').join('');
+      '<p class="share-empty">暂无可领取的码。</p>';
   }
   function route(){
     const slug = location.hash.replace('#','');
     board = BOARDS[slug] ? slug : null;
     boardsEl.hidden = !!board;
+    zone.classList.toggle('invite-in-detail', !!board);
     detailEl.hidden = !board;
     if (board){
       document.getElementById('inviteBoardTitle').textContent = BOARDS[board].name + ' 邀请码互助区';
@@ -1066,7 +1064,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
         const d = await r.json().catch(()=>({}));
         if (!r.ok){ noteEl.textContent = d.error || '领取失败，请稍后再试。'; return; }
         try{ await navigator.clipboard.writeText(d.code); }catch(_){}
-        noteEl.innerHTML = '领取成功，邀请码已复制：<b>' + esc(d.code) + '</b>。用完记得回来回传新码，一棒接一棒。还没关注站长？<a href="https://x.com/tyyteny" target="_blank" rel="noopener noreferrer">关注 @tyyteny</a>';
+        noteEl.innerHTML = '领取成功，邀请码已复制：<b>' + esc(d.code) + '</b>。用完记得回来回传新码，一棒接一棒。还没关注站长？<a href="https://x.com/intent/follow?screen_name=tyyteny" target="_blank" rel="noopener noreferrer">关注 @tyyteny</a>';
         load();
       }catch(_){ noteEl.textContent = '领取失败，请稍后再试。'; }
       return;
