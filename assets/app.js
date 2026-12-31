@@ -7,6 +7,7 @@
   if (params.get('token')) {
     localStorage.setItem('yt_token', params.get('token'));
     if (params.get('email')) localStorage.setItem('yt_email', params.get('email'));
+    if (params.get('provider')) localStorage.setItem('yt_provider', params.get('provider'));
     params.delete('token'); params.delete('email'); params.delete('provider');
     const q = params.toString();
     history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
@@ -76,6 +77,7 @@
     if (confirmBtn) confirmBtn.addEventListener('click', () => {
       localStorage.removeItem('yt_token');
       localStorage.removeItem('yt_email');
+      localStorage.removeItem('yt_provider');
       location.reload();
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLogout(); });
@@ -957,8 +959,15 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const catOf = i => BOARDS[i.category] ? i.category : 'other';
   let items = [], backend = false, board = null;
-  const ghToken = localStorage.getItem('yt_token');
+  // 活动只认 GitHub 登录：Google 登录的 token 过不了 GitHub 校验，不能当已登录
+  const ytProvider = localStorage.getItem('yt_provider');
+  const ghToken = ytProvider && ytProvider !== 'github' ? null : localStorage.getItem('yt_token');
   const authH = ghToken ? { Authorization: 'Bearer ' + ghToken } : {};
+  if (sessionStorage.getItem('yt_login_expired')) {
+    sessionStorage.removeItem('yt_login_expired');
+    const vn0 = document.getElementById('inviteVerifyNote');
+    if (vn0) vn0.textContent = '登录已过期，请重新完成第 1 步 GitHub 登录，再验证链接。';
+  }
   document.querySelectorAll('.invite-gh-login').forEach(b => {
     b.addEventListener('click', () => sessionStorage.setItem('yt_login_return', location.pathname + location.hash));
     if (ghToken) { b.textContent = '已登录'; b.removeAttribute('href'); }
@@ -997,6 +1006,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     const raw = document.getElementById('inviteVerifyLink').value.trim();
     const link = (raw.match(/https?:\/\/[^\s]+|(?:www\.|mobile\.)?(?:x|twitter)\.com\/[^\s]+/i) || [raw])[0];
     const vn = document.getElementById('inviteVerifyNote');
+    if (!ghToken){ vn.textContent = '请先完成第 1 步 GitHub 登录，再验证链接。'; return; }
     if (!link){ vn.textContent = '请先贴上站长帖子的链接。'; return; }
     vn.textContent = '验证中…';
     try{
@@ -1010,6 +1020,15 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     try{
       const r = await fetch(API + '/invites/me', {headers:{...authH}});
       const d = await r.json();
+      // 本地有 token 但服务端校验不过 = token 已失效/不是 GitHub 的，清掉假登录态让用户重新登录
+      if (ghToken && !d.logged_in){
+        localStorage.removeItem('yt_token');
+        localStorage.removeItem('yt_email');
+        localStorage.removeItem('yt_provider');
+        sessionStorage.setItem('yt_login_expired', '1');
+        location.reload();
+        return;
+      }
       if (d.verified && !verified){ verified = true; localStorage.setItem('yt_verified','1'); }
       if (d.follow_clicked && !followClicked){ followClicked = true; localStorage.setItem('yt_follow_clicked','1'); paintSteps(); }
       claimStatus = d.status || null; paintSteps();
