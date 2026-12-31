@@ -1109,10 +1109,13 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     if (claim){
       const modal = document.getElementById('invitePromise');
       if (modal && !modal.dataset.confirmed){ modal.hidden = false; return; }
+      const btn = listEl.querySelector('[data-claim-pool]');
+      if (btn){ btn.disabled = true; btn.textContent = '服务器正在下发邀请码…'; }
+      noteEl.textContent = '服务器正在下发邀请码…';
       try{
         const r = await fetch(API + '/invites/claim', {method:'POST',headers:{'Content-Type':'application/json',...authH,...proofH()},body:JSON.stringify({category:board})});
         const d = await r.json().catch(()=>({}));
-        if (!r.ok){ noteEl.textContent = d.error || '领取失败，请稍后再试。'; return; }
+        if (!r.ok){ noteEl.textContent = (d.error || '领取失败，请稍后再试。') + ' 可点按钮重试。'; if (btn){ btn.disabled = false; btn.textContent = '领取一个邀请码'; } if (modal) delete modal.dataset.confirmed; return; }
         try{ await navigator.clipboard.writeText(d.code); }catch(_){}
         claimStatus = 'pending_return';
         const reveal = document.getElementById('inviteCodeReveal');
@@ -1120,7 +1123,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
         reveal.hidden = false;
         noteEl.textContent = '领取成功！尽快使用，不要囤积。用完记得回传新码，一棒接一棒。';
         paintSteps(); refreshMe(); load();
-      }catch(_){ noteEl.textContent = '领取失败，请稍后再试。'; }
+      }catch(_){ noteEl.textContent = '领取失败，网络异常，可点按钮重试。'; const b2 = listEl.querySelector('[data-claim-pool]'); if (b2){ b2.disabled = false; b2.textContent = '领取一个邀请码'; } if (modal) delete modal.dataset.confirmed; }
       return;
     }
     if (used && it){
