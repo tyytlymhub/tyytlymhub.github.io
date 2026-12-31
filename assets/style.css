@@ -1415,3 +1415,57 @@ nav{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.05
 .invite-steps li.done i{background:linear-gradient(135deg,#12b76a,#0da678)}
 .invite-steps li.done b::after{content:" ✓";color:#0da678}
 .invite-follow-x.locked-btn{opacity:.55}
+
+/* invite compact 2026-12-31: one-screen core flow + boards */
+.invite-zone{padding:18px 20px 14px;margin:4px auto 18px;border-radius:22px}
+.invite-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
+.invite-head h2{font-size:clamp(22px,3.4vw,30px);margin:0}
+.invite-head p{flex-basis:100%;font-size:14px;line-height:1.5}
+.invite-kicker{padding:3px 10px;font-size:11.5px}
+.invite-flow{margin:12px 0 10px;padding:12px 14px;border-radius:16px}
+.invite-steps{grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}
+.invite-steps li{flex-direction:row;align-items:center;gap:7px}
+.invite-steps i{width:24px;height:24px;font-size:13px;flex:none}
+.invite-steps b{font-size:14px;white-space:nowrap}
+.invite-login{gap:8px}
+.invite-gh-login,.invite-follow-x{font-size:15px;padding:10px 20px;min-height:44px}
+.invite-stats{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 10px;font-size:13.5px;color:#26262f}
+.invite-stats span{padding:0;background:none;border:none;font-size:13.5px}
+.invite-stats b{font-size:16px;margin-right:2px}
+.invite-boards{grid-template-columns:repeat(2,1fr);gap:10px}
+.invite-board{padding:12px 14px;gap:11px;border-radius:16px}
+.invite-board-icon{width:40px;height:40px;font-size:17px;border-radius:12px}
+.invite-board-main>b{font-size:16.5px}
+.invite-board-enter{padding:6px 12px;font-size:13px}
+.invite-detail-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:4px}
+.invite-detail-head h2{font-size:clamp(20px,3vw,26px);margin:0;color:#0a0a0e}
+.invite-detail-head .invite-stats{margin:0 0 0 auto}
+.invite-back{padding:8px 16px;min-height:40px}
+.invite-grid{gap:12px;margin-top:10px}
+.invite-panel{padding:14px 16px;border-radius:16px}
+.invite-panel h3{margin:0 0 10px;font-size:16px}
+.invite-form{gap:8px}
+.invite-form input[type=text]{padding:11px 13px}
+.invite-item{padding:10px 12px;margin-bottom:8px}
+.invite-rules{margin-top:12px;font-size:13.5px}
+.invite-rules summary{cursor:pointer;font-weight:700;color:#26262f;padding:4px 0}
+.invite-rules ul{margin:6px 0 0;line-height:1.65}
+@media(max-width:720px){
+ .invite-zone{padding:14px 14px 10px}
+ .invite-steps{grid-template-columns:repeat(4,1fr);gap:5px}
+ .invite-steps li{flex-direction:column;align-items:center;text-align:center;gap:4px}
+ .invite-steps b{font-size:12.5px;white-space:normal;line-height:1.3}
+ .invite-login{display:grid;grid-template-columns:1fr 1fr}
+ .invite-gh-login,.invite-follow-x{width:auto;text-align:center;justify-content:center;padding:10px 8px}
+ .invite-gh-user{grid-column:1/-1;text-align:center}
+ .invite-boards{grid-template-columns:1fr 1fr;gap:8px}
+ .invite-board{padding:11px;gap:9px}
+ .invite-board-icon{width:36px;height:36px;font-size:15px;border-radius:11px}
+ .invite-board-stats{font-size:12px}
+ .invite-grid{grid-template-columns:1fr}
+ .invite-detail-head .invite-stats{margin-left:0;flex-basis:100%}
+}
+@media(prefers-color-scheme:dark){
+ .invite-stats,.invite-stats span,.invite-rules summary{color:#e8e8f0}
+ .invite-detail-head h2{color:#fff}
+}

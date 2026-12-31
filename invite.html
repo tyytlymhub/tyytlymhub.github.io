@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#0da678">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.workers.dev; frame-src https://*.workers.dev; form-action 'self' mailto:; base-uri 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230da678'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EY%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=e3fe1b3c">
+<link rel="stylesheet" href="assets/style.css?v=1155b83b">
 </head>
 <body data-tool="invite">
 <div class="glow"><i></i><i></i><i></i></div>
@@ -30,100 +30,85 @@
 </div></header>
 
 <main>
-<div class="crumb"><a href="index.html">YunTai</a> / <a href="share.html">YT共享</a> / AI 邀请码社区共享互助</div>
+<div class="crumb"><a href="index.html">YunTai</a> / <a href="share.html">YT共享</a> / 邀请码互助</div>
 <section class="content invite-zone" id="inviteZone" aria-labelledby="inviteTitle">
   <div class="invite-head">
     <span class="invite-kicker">社区活动</span>
     <h2 id="inviteTitle">AI 邀请码社区共享互助</h2>
-    <p>这是小元、小豆、Muse 等 AI 的邀请码社区互助。先选你要的 AI 板块，点进那个 AI 的互助区领取或分享：拿到邀请码的人，把多余的码分享出来；需要的人领取，用完回来标记，让邀请码在社区里流动下去。</p>
+    <p>小元、小豆、Muse 等 AI 邀请码互传：选板块领取，用完回传新码，一棒接一棒。</p>
   </div>
   <div class="invite-flow" aria-label="互传流程">
     <ol class="invite-steps">
-      <li data-step="login"><i>1</i><b>GitHub 登录</b><small>先登录，领取和分享都要</small></li>
-      <li data-step="follow"><i>2</i><b>关注 @tyyteny</b><small>点关注按钮去站长 X 主页，点过解锁领取</small></li>
-      <li data-step="claim"><i>3</i><b>领取使用</b><small>选 AI 板块，领一个码用</small></li>
-      <li data-step="pass"><i>4</i><b>回传新码</b><small>用完把多余的码传给下一个人，一棒接一棒</small></li>
+      <li data-step="login"><i>1</i><b>GitHub 登录</b></li>
+      <li data-step="follow"><i>2</i><b>关注 @tyyteny</b></li>
+      <li data-step="claim"><i>3</i><b>领取使用</b></li>
+      <li data-step="pass"><i>4</i><b>回传新码</b></li>
     </ol>
-    <p class="invite-login"><a class="btn primary invite-gh-login" href="https://yuntai-auth.439853439xi.workers.dev/auth/github">用 GitHub 登录后分享 / 领取</a> <a class="btn invite-follow-x" href="https://x.com/tyyteny" target="_blank" rel="noopener noreferrer">关注 @tyyteny</a> <span class="invite-gh-user"></span></p>
+    <p class="invite-login"><a class="btn primary invite-gh-login" href="https://yuntai-auth.439853439xi.workers.dev/auth/github">GitHub 登录</a> <a class="btn invite-follow-x" href="https://x.com/tyyteny" target="_blank" rel="noopener noreferrer">关注 @tyyteny</a> <span class="invite-gh-user"></span></p>
   </div>
   <div id="inviteBoards">
-    <div class="invite-stats" aria-label="活动统计">
-      <span><b id="inviteAvail">–</b>可领取</span>
-      <span><b id="inviteShared">–</b>已分享</span>
-      <span><b id="inviteClaimed">–</b>已传递</span>
-    </div>
+    <p class="invite-stats" aria-label="活动统计"><span><b id="inviteAvail">–</b> 可领取</span>·<span><b id="inviteShared">–</b> 已分享</span>·<span><b id="inviteClaimed">–</b> 已传递</span></p>
     <div class="invite-boards">
     <a class="invite-board" href="#xiaoyuan" data-board-card="xiaoyuan">
       <span class="invite-board-icon g1">元</span>
-      <span class="invite-board-main"><b>小元</b><small>小元邀请码互助区：多余的码分享出来，需要的人领取传递。</small>
+      <span class="invite-board-main"><b>小元</b>
       <span class="invite-board-stats"><b data-board-avail="xiaoyuan">–</b> 可领取 · <b data-board-shared="xiaoyuan">–</b> 已分享</span></span>
-      <span class="invite-board-enter">进入互助区 →</span>
+      <span class="invite-board-enter">进入 →</span>
     </a>
     <a class="invite-board" href="#xiaodou" data-board-card="xiaodou">
       <span class="invite-board-icon g2">豆</span>
-      <span class="invite-board-main"><b>小豆</b><small>小豆邀请码互助区：多余的码分享出来，需要的人领取传递。</small>
+      <span class="invite-board-main"><b>小豆</b>
       <span class="invite-board-stats"><b data-board-avail="xiaodou">–</b> 可领取 · <b data-board-shared="xiaodou">–</b> 已分享</span></span>
-      <span class="invite-board-enter">进入互助区 →</span>
+      <span class="invite-board-enter">进入 →</span>
     </a>
     <a class="invite-board" href="#muse" data-board-card="muse">
       <span class="invite-board-icon g3">M</span>
-      <span class="invite-board-main"><b>Muse</b><small>Muse 邀请码互助区：多余的码分享出来，需要的人领取传递。</small>
+      <span class="invite-board-main"><b>Muse</b>
       <span class="invite-board-stats"><b data-board-avail="muse">–</b> 可领取 · <b data-board-shared="muse">–</b> 已分享</span></span>
-      <span class="invite-board-enter">进入互助区 →</span>
+      <span class="invite-board-enter">进入 →</span>
     </a>
     <a class="invite-board" href="#other" data-board-card="other">
       <span class="invite-board-icon g4">AI</span>
-      <span class="invite-board-main"><b>其他 AI</b><small>其他 AI 产品邀请码互助区：分享时请写清平台名称。</small>
+      <span class="invite-board-main"><b>其他 AI</b>
       <span class="invite-board-stats"><b data-board-avail="other">–</b> 可领取 · <b data-board-shared="other">–</b> 已分享</span></span>
-      <span class="invite-board-enter">进入互助区 →</span>
+      <span class="invite-board-enter">进入 →</span>
     </a>
     </div>
   </div>
   <div id="inviteDetail" hidden>
-    <p><a class="btn" href="#" id="inviteBack">← 返回 AI 板块</a></p>
-    <div class="invite-head"><h2 id="inviteBoardTitle"></h2><p id="inviteBoardDesc"></p></div>
-    <div class="invite-stats" aria-label="板块统计">
-      <span><b id="inviteBoardAvail">–</b>可领取</span>
-      <span><b id="inviteBoardShared">–</b>已分享</span>
-      <span><b id="inviteBoardClaimed">–</b>已传递</span>
+    <div class="invite-detail-head">
+      <a class="btn invite-back" href="#" id="inviteBack">← 板块</a>
+      <h2 id="inviteBoardTitle"></h2>
+      <p class="invite-stats" aria-label="板块统计"><span><b id="inviteBoardAvail">–</b> 可领取</span>·<span><b id="inviteBoardShared">–</b> 已分享</span>·<span><b id="inviteBoardClaimed">–</b> 已传递</span></p>
     </div>
-    <div class="invite-flow invite-flow-detail" aria-label="互传流程">
-      <p class="invite-flow-text">社区互传：一棒接一棒。登录领取 → 使用 → 回传分享新码，让下一个人也能用上。</p>
-      <p class="invite-login"><a class="btn primary invite-gh-login" href="https://yuntai-auth.439853439xi.workers.dev/auth/github">用 GitHub 登录后分享 / 领取</a> <a class="btn invite-follow-x" href="https://x.com/tyyteny" target="_blank" rel="noopener noreferrer">关注 @tyyteny</a> <span class="invite-gh-user"></span></p>
-    </div>
+    <p id="inviteBoardDesc" hidden></p>
     <div class="invite-grid">
       <div class="invite-panel">
         <h3>领取邀请码</h3>
-        <div class="invite-list" id="inviteList"><p class="share-empty">正在加载邀请码…</p></div>
+        <div class="invite-list" id="inviteList"><p class="share-empty">正在加载…</p></div>
         <p class="share-note" id="inviteNote"></p>
       </div>
       <form class="invite-panel invite-form" id="inviteForm">
         <h3>回传分享新码</h3>
-        <p class="share-note">领过码的你，用完把多余的新码传回来，一棒接一棒，传递下去。</p>
         <div id="inviteServiceWrap" hidden>
-          <label class="field" for="inviteService">平台 / 服务</label>
-          <input type="text" id="inviteService" maxlength="40" placeholder="例如：某 AI 产品">
+          <input type="text" id="inviteService" maxlength="40" placeholder="平台 / 服务，例如：某 AI 产品" aria-label="平台 / 服务">
         </div>
-        <label class="field" for="inviteCode">邀请码</label>
-        <input type="text" id="inviteCode" maxlength="80" placeholder="粘贴多余的邀请码" autocomplete="off" required>
-        <label class="field" for="inviteDesc">说明（可选）</label>
-        <input type="text" id="inviteDesc" maxlength="80" placeholder="有效期、可用次数等">
+        <input type="text" id="inviteCode" maxlength="80" placeholder="粘贴多余的邀请码" aria-label="邀请码" autocomplete="off" required>
+        <input type="text" id="inviteDesc" maxlength="80" placeholder="说明（可选）：有效期、可用次数等" aria-label="说明（可选）">
         <label class="declare-check"><input type="checkbox" id="inviteAgree"> 这是我有权分享的邀请码，不倒卖、不收费</label>
         <button class="btn primary" id="inviteSubmit" type="submit" disabled>回传分享，传递下去</button>
         <p class="share-note" id="inviteFormNote"></p>
       </form>
     </div>
   </div>
-  <div class="invite-rules">
-    <h3>互助规则</h3>
+  <details class="invite-rules">
+    <summary>互助规则</summary>
     <ul>
-      <li>按 AI 分板块：请把邀请码分享到对应 AI 的互助区，不要串区。</li>
-      <li>先到先得：领取后请尽快使用，不要囤积。</li>
-      <li>用完标记：使用后回来点「已用完」，避免下一个人扑空。</li>
-      <li>禁止倒卖：邀请码免费共享，禁止收费、引流或交换利益。</li>
-      <li>只分享你有权分享的码；失效、违规的码会被移除。</li>
+      <li>按 AI 分板块分享，不要串区；先到先得，领取后尽快使用，不要囤积。</li>
+      <li>用完回来点「已用完」，避免下一个人扑空。</li>
+      <li>禁止倒卖、收费、引流或交换利益；只分享你有权分享的码，失效、违规的码会被移除。</li>
     </ul>
-  </div>
+  </details>
 </section>
 </main>
 
@@ -168,8 +153,8 @@
     <button class="modal-close" data-close-logout type="button">取消</button>
   </div>
 </div>
-<script src="assets/app.js?v=e3fe1b3c" defer></script>
-<script src="assets/tools.js?v=e3fe1b3c" defer></script>
+<script src="assets/app.js?v=1155b83b" defer></script>
+<script src="assets/tools.js?v=1155b83b" defer></script>
 
 </body>
 </html>
