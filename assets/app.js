@@ -1092,6 +1092,18 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
       if (!r.ok) throw 0;
       const d = await r.json();
       items = d.items || d || []; backend = true;
+      // 维护提示：以后端 maintenance 状态为准，额度恢复后自动不再弹
+      if (d.maintenance){
+        const mm = document.getElementById('inviteMaintenance');
+        if (mm && !mm.dataset.shown){
+          mm.dataset.shown = '1';
+          if (d.recover_at){
+            const t = new Date(d.recover_at).toLocaleString('zh-CN', { timeZone:'Asia/Shanghai', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:false });
+            document.getElementById('inviteMaintenanceText').textContent = '邀请码池子正在维护，暂时不能领取和回传。统计和浏览不受影响，可以先看看各板块还剩多少码。预计 ' + t + '（北京时间）恢复，恢复后本提示自动消失。';
+          }
+          mm.hidden = false;
+        }
+      }
     }catch(e){
       items = JSON.parse(localStorage.getItem('yt-invites') || '[]');
       noteEl.textContent = '暂时连不上活动后端，请稍后再试。';
@@ -1133,6 +1145,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
       render();
     }
   });
+  document.getElementById('inviteMaintenanceOk')?.addEventListener('click', () => { document.getElementById('inviteMaintenance').hidden = true; });
   document.getElementById('inviteReturnLater')?.addEventListener('click', () => { document.getElementById('inviteReturnReminder').hidden = true; });
   document.getElementById('inviteReturnGo')?.addEventListener('click', () => {
     document.getElementById('inviteReturnReminder').hidden = true;
