@@ -1052,19 +1052,24 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   refreshMe();
   function stats(){
     const set = (id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
-    set('inviteAvail', items.filter(i=>!i.used&&!i.claimed).length);
-    set('inviteShared', items.length);
-    set('inviteClaimed', items.filter(i=>i.used||i.claimed).length);
+    // 多次数码按剩余次数计可领取、按已领次数计已传递、按总次数计已分享
+    const rem = i => i.used ? 0 : (Number.isFinite(i.remaining) ? i.remaining : (i.claimed ? 0 : 1));
+    const usedN = i => Number.isFinite(i.uses) ? i.uses : ((i.used||i.claimed) ? 1 : 0);
+    const cap = i => Math.max(1, parseInt(i.maxUses)||1);
+    const sum = (arr,f)=>arr.reduce((s,i)=>s+f(i),0);
+    set('inviteAvail', sum(items,rem));
+    set('inviteShared', sum(items,cap));
+    set('inviteClaimed', sum(items,usedN));
     for (const slug of Object.keys(BOARDS)){
       const sub = items.filter(i=>catOf(i)===slug);
-      document.querySelectorAll('[data-board-avail="'+slug+'"]').forEach(e=>e.textContent=sub.filter(i=>!i.used&&!i.claimed).length);
-      document.querySelectorAll('[data-board-shared="'+slug+'"]').forEach(e=>e.textContent=sub.length);
+      document.querySelectorAll('[data-board-avail="'+slug+'"]').forEach(e=>e.textContent=sum(sub,rem));
+      document.querySelectorAll('[data-board-shared="'+slug+'"]').forEach(e=>e.textContent=sum(sub,cap));
     }
     if (board){
       const sub = items.filter(i=>catOf(i)===board);
-      set('inviteBoardAvail', sub.filter(i=>!i.used&&!i.claimed).length);
-      set('inviteBoardShared', sub.length);
-      set('inviteBoardClaimed', sub.filter(i=>i.used||i.claimed).length);
+      set('inviteBoardAvail', sum(sub,rem));
+      set('inviteBoardShared', sum(sub,cap));
+      set('inviteBoardClaimed', sum(sub,usedN));
     }
   }
   function render(){
@@ -1072,7 +1077,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     if (!board) return;
     const sub = items.filter(i=>catOf(i)===board);
     if (!sub.length){ listEl.innerHTML = '<p class="share-empty">暂无可领取的码。</p>'; return; }
-    const avail = sub.filter(i=>!i.used && !i.claimed);
+    const avail = sub.filter(i=>!i.used && (Number.isFinite(i.remaining) ? i.remaining>0 : !i.claimed));
     listEl.innerHTML = avail.length ?
       '<button class="btn primary" data-claim-pool="1" type="button">领取一个邀请码</button>' :
       '<p class="share-empty">暂无可领取的码，等社区回传新码后再来。</p>';
