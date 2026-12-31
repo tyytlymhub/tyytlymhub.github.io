@@ -1018,7 +1018,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   });
   async function refreshMe(){
     try{
-      const r = await fetch(API + '/invites/me', {headers:{...authH}});
+      const r = await fetch(API + '/invites/me' + (board ? '?category=' + board : ''), {headers:{...authH}});
       const d = await r.json();
       // 本地有 token 但服务端校验不过 = token 已失效/不是 GitHub 的，清掉假登录态让用户重新登录
       if (ghToken && !d.logged_in){
@@ -1033,9 +1033,9 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
       if (d.follow_clicked && !followClicked){ followClicked = true; localStorage.setItem('yt_follow_clicked','1'); paintSteps(); }
       claimStatus = d.status || null; paintSteps();
       let banner = document.getElementById('invitePending');
-      if (d.status === 'pending_return'){
+      if ((d.pending_categories||[]).length){
         if (!banner){ banner = document.createElement('p'); banner.id='invitePending'; banner.className='invite-flow-text'; (zone.querySelector('.invite-tut-step[data-step="pass"] .invite-tut-body') || zone.querySelector('.invite-flow'))?.appendChild(banner); }
-        banner.textContent = '你已领取邀请码，状态：待回传。请把多余的邀请码分享回池子，完成这一棒；未回传不能再领新码。';
+        banner.textContent = '你有板块待回传（' + d.pending_categories.map(c=>BOARDS[c]?.name||c).join('、') + '）。请把多余的邀请码分享回对应池子，完成这一棒；未回传不能在该板块再领。';
         const rm = document.getElementById('inviteReturnReminder');
         if (rm && !rm.dataset.shown){ rm.dataset.shown = '1'; rm.hidden = false; }
       } else if (banner) banner.remove();
@@ -1082,7 +1082,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
       document.getElementById('inviteServiceWrap').hidden = board !== 'other';
       noteEl.textContent = ''; formNote.textContent = ''; const rv=document.getElementById('inviteCodeReveal'); if(rv) rv.hidden = claimStatus!=='pending_return' || !document.getElementById('inviteCodeValue').textContent;
     }
-    render();
+    render(); refreshMe();
   }
   async function load(){
     try{
