@@ -967,7 +967,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   let followClicked = localStorage.getItem('yt_follow_clicked') === '1';
   let claimStatus = null; /* null | pending_return | returned */
   function paintSteps(){
-    document.querySelectorAll('[data-step]').forEach(li => {
+    document.querySelectorAll('.invite-tut-step[data-step]').forEach(li => {
       const k = li.dataset.step;
       li.classList.toggle('done', k==='login' ? !!ghToken : k==='verify' ? verified : k==='follow' ? followClicked : k==='claim' ? !!claimStatus : k==='pass' ? claimStatus==='returned' : false);
       li.classList.toggle('locked', k==='verify' ? !ghToken : k==='follow' ? !(ghToken && verified) : k==='claim' ? !(ghToken && verified && followClicked) : false);

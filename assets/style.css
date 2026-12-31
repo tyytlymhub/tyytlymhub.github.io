@@ -1629,3 +1629,6 @@ nav{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.05
  .invite-promise-card{background:#202020;color:#fff;border-color:rgba(255,255,255,.22)}
  .invite-promise-card p{color:#e8e8f0}
 }
+
+/* invite 外层流程不置灰 2026-12-31: 只有内层教程未解锁步骤淡化 */
+.invite-steps li{opacity:1!important}
