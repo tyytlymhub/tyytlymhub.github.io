@@ -22,7 +22,7 @@
   (() => {
     const path = location.pathname;
     let selector = null;
-    if (path.endsWith('/share.html')) selector = 'nav a.share-link';
+    if (path.endsWith('/share.html') || path.endsWith('/invite.html')) selector = 'nav a.share-link';
     else if (path.endsWith('/prob.html') || path.endsWith('/prob-detail.html')) selector = 'nav a.trial';
     else if (path === '/' || path.endsWith('/index.html')) selector = 'nav a.home-link';
     else selector = 'nav a[href*="#categories"]';
