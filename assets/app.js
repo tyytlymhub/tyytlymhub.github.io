@@ -1149,11 +1149,13 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
       code: document.getElementById('inviteCode').value.trim(),
       desc: '' };
     if (!payload.service || !payload.code){ formNote.textContent = '请填好平台和邀请码。'; return; }
+    const CODE_FORMAT = { xiaoyuan: /^[0-9A-Z]{5}$/, xiaodou: /^[0-9A-Z]{6}$/, muse: /^[0-9A-Z]{6}$/ };
+    if (CODE_FORMAT[board] && !CODE_FORMAT[board].test(payload.code)){ formNote.textContent = BOARDS[board].name + '邀请码应为' + (board === 'xiaoyuan' ? 5 : 6) + '位数字或大写字母，请检查后再回传。'; return; }
     if (backend){
       try{
         const r = await fetch(API + '/invites', {method:'POST',headers:{'Content-Type':'application/json',...authH},body:JSON.stringify(payload)});
-        if (!r.ok) throw 0;
         const d = await r.json().catch(()=>({}));
+        if (!r.ok){ formNote.textContent = d.error || '提交失败，请稍后再试。'; return; }
         if (d.item) items.unshift(d.item);
         formNote.textContent = d.message || '回传成功，谢谢你一棒接一棒把邀请码传递下去。'; refreshMe();
       }catch(_){ formNote.textContent = '提交失败，请稍后再试。'; return; }
