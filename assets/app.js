@@ -1014,6 +1014,8 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
       if (d.status === 'pending_return'){
         if (!banner){ banner = document.createElement('p'); banner.id='invitePending'; banner.className='invite-flow-text'; (zone.querySelector('.invite-tut-step[data-step="pass"] .invite-tut-body') || zone.querySelector('.invite-flow'))?.appendChild(banner); }
         banner.textContent = '你已领取邀请码，状态：待回传。请把多余的邀请码分享回池子，完成这一棒；未回传不能再领新码。';
+        const rm = document.getElementById('inviteReturnReminder');
+        if (rm && !rm.dataset.shown){ rm.dataset.shown = '1'; rm.hidden = false; }
       } else if (banner) banner.remove();
     }catch(_){}
   }
@@ -1103,6 +1105,13 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
       else localStorage.setItem('yt-invites', JSON.stringify(items));
       render();
     }
+  });
+  document.getElementById('inviteReturnLater')?.addEventListener('click', () => { document.getElementById('inviteReturnReminder').hidden = true; });
+  document.getElementById('inviteReturnGo')?.addEventListener('click', () => {
+    document.getElementById('inviteReturnReminder').hidden = true;
+    const pass = zone.querySelector('[data-step="pass"]');
+    if (pass && pass.offsetParent) pass.scrollIntoView({behavior:'smooth',block:'center'});
+    else document.getElementById('inviteBoards')?.scrollIntoView({behavior:'smooth'});
   });
   document.getElementById('invitePromiseCancel')?.addEventListener('click', () => { document.getElementById('invitePromise').hidden = true; });
   document.getElementById('invitePromiseOk')?.addEventListener('click', () => {
