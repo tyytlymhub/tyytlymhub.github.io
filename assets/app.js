@@ -944,7 +944,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   if (!zone) return;
   // 弹窗移到 body：祖先的 transform/filter/backdrop-filter 会让 fixed 相对页面定位，
   // 移出后才真正居中于屏幕视口（维护/承诺/回传提醒三弹窗同理）
-  ['inviteMaintenance','invitePromise','inviteReturnReminder'].forEach(id => {
+  ['inviteMaintenance','invitePromise','inviteReturnReminder','inviteXiaoyuanNotice'].forEach(id => {
     const m = document.getElementById(id);
     if (m) document.body.appendChild(m);
   });
@@ -1103,6 +1103,11 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
       if (!r.ok) throw 0;
       const d = await r.json();
       items = d.items || d || []; backend = true;
+      // 小元清空说明：每位访客只弹一次（localStorage 记已读）；维护弹窗在时排队其后
+      const showXiaoyuanNotice = () => {
+        const xn = document.getElementById('inviteXiaoyuanNotice');
+        if (xn && d.notice_xiaoyuan && !localStorage.getItem('yt_xiaoyuan_notice_20270101')) xn.hidden = false;
+      };
       // 维护提示：以后端 maintenance 状态为准，额度恢复后自动不再弹
       if (d.maintenance){
         const mm = document.getElementById('inviteMaintenance');
@@ -1113,8 +1118,9 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
             document.getElementById('inviteMaintenanceText').textContent = '邀请码池子正在维护，暂时不能领取和回传。统计和浏览不受影响，可以先看看各板块还剩多少码。预计 ' + t + '（北京时间）恢复，恢复后本提示自动消失。';
           }
           mm.hidden = false;
-        }
-      }
+          document.getElementById('inviteMaintenanceOk')?.addEventListener('click', showXiaoyuanNotice, { once:true });
+        } else showXiaoyuanNotice();
+      } else showXiaoyuanNotice();
     }catch(e){
       items = JSON.parse(localStorage.getItem('yt-invites') || '[]');
       noteEl.textContent = '暂时连不上活动后端，请稍后再试。';
@@ -1157,6 +1163,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     }
   });
   document.getElementById('inviteMaintenanceOk')?.addEventListener('click', () => { document.getElementById('inviteMaintenance').hidden = true; });
+  document.getElementById('inviteXiaoyuanOk')?.addEventListener('click', () => { document.getElementById('inviteXiaoyuanNotice').hidden = true; localStorage.setItem('yt_xiaoyuan_notice_20270101','1'); });
   document.getElementById('inviteReturnLater')?.addEventListener('click', () => { document.getElementById('inviteReturnReminder').hidden = true; });
   document.getElementById('inviteReturnGo')?.addEventListener('click', () => {
     document.getElementById('inviteReturnReminder').hidden = true;
