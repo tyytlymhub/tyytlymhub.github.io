@@ -46,8 +46,8 @@
     if (loggedIn) {
       loginBtn.classList.add('logged');
       loginBtn.title = '点击退出登录';
-      if (label) label.textContent = email || '已登录';
-      if (avatar) avatar.textContent = (email || 'Y').slice(0, 1).toUpperCase();
+      if (label) label.textContent = '已登录';
+      if (avatar) avatar.textContent = 'Y';
     } else {
       loginBtn.classList.remove('logged');
       loginBtn.title = '使用 GitHub 登录';
@@ -958,13 +958,13 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const catOf = i => BOARDS[i.category] ? i.category : 'other';
   let items = [], backend = false, board = null;
-  const ghToken = localStorage.getItem('yt_token'), ghEmail = localStorage.getItem('yt_email');
+  const ghToken = localStorage.getItem('yt_token');
   const authH = ghToken ? { Authorization: 'Bearer ' + ghToken } : {};
   document.querySelectorAll('.invite-gh-login').forEach(b => {
     b.addEventListener('click', () => sessionStorage.setItem('yt_login_return', location.pathname + location.hash));
     if (ghToken) { b.textContent = '已用 GitHub 登录'; b.removeAttribute('href'); }
   });
-  if (ghToken) document.querySelectorAll('.invite-gh-user').forEach(e => e.textContent = ghEmail || '已登录');
+  if (ghToken) document.querySelectorAll('.invite-gh-user').forEach(e => e.textContent = '已登录');
   let followClicked = localStorage.getItem('yt_follow_clicked') === '1';
   let claimStatus = null; /* null | pending_return | returned */
   function paintSteps(){
