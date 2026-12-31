@@ -1600,3 +1600,18 @@ nav{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.05
  .invite-in-detail .invite-tut-num{width:28px;height:28px;font-size:14px}
  .invite-in-detail .invite-tut-body h3{font-size:16px}
 }
+
+/* invite 内层参考图密度 2026-12-31: 三步一个大玻璃卡+单独回传卡,仅借布局,站内水透玻璃风 */
+.invite-in-detail .invite-tutorial{margin:10px 0 0;gap:0;padding:14px;border-radius:22px;background:linear-gradient(155deg,rgba(255,255,255,.35),rgba(255,255,255,.12));border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(20,20,40,.07);backdrop-filter:blur(2.5px) saturate(1.8)}
+.invite-in-detail .invite-tutorial .invite-tut-step{background:none;border:none;box-shadow:none;backdrop-filter:none;padding:0;border-radius:0}
+.invite-in-detail .invite-tutorial .invite-tut-step+.invite-tut-step{margin-top:16px}
+.invite-in-detail .invite-tut-line{margin:3px 0 10px!important;font-size:16px!important;font-weight:700;line-height:1.5!important;color:#0a0a0e}
+.invite-in-detail .invite-tut-action .btn,.invite-in-detail .invite-tut-step [data-claim-pool]{width:100%;text-align:center;justify-content:center}
+.invite-in-detail .invite-pass-card{margin-top:12px;padding:16px;border-radius:22px}
+.invite-in-detail .invite-pass-card h3{margin:0 0 6px;font-size:19px}
+.invite-in-detail .invite-pass-card .invite-form{display:grid;gap:10px}
+.invite-in-detail .invite-pass-card .btn{width:100%;justify-content:center;min-height:48px;font-size:16px}
+@media(prefers-color-scheme:dark){
+ .invite-in-detail .invite-tutorial{background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border-color:rgba(255,255,255,.22)}
+ .invite-in-detail .invite-tut-line{color:#fff}
+}

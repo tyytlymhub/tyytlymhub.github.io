@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#0da678">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.workers.dev; frame-src https://*.workers.dev; form-action 'self' mailto:; base-uri 'self'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230da678'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EY%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=9240da87">
+<link rel="stylesheet" href="assets/style.css?v=92176059">
 </head>
 <body data-tool="invite">
 <div class="glow"><i></i><i></i><i></i></div>
@@ -86,24 +86,21 @@
       <li class="invite-tut-step" data-step="login">
         <span class="invite-tut-num">1</span>
         <div class="invite-tut-body">
-          <h3>先用 GitHub 登录</h3>
-          <p>点下面的按钮，用 GitHub 账号登录。登录是确认身份、防止刷码，一个账号只能领取一次。</p>
+          <p class="invite-tut-line">先用 GitHub 登录，确认身份防刷码，一号只能领一次</p>
           <p class="invite-tut-action"><a class="btn primary invite-gh-login" href="https://yuntai-auth.439853439xi.workers.dev/auth/github">GitHub 登录</a> <span class="invite-gh-user"></span></p>
         </div>
       </li>
       <li class="invite-tut-step" data-step="follow">
         <span class="invite-tut-num">2</span>
         <div class="invite-tut-body">
-          <h3>关注站长 @tyyteny</h3>
-          <p>点下面的按钮，会弹出关注确认框，关注一下站长的 X。点过这一步才解锁领取，不点不能领。</p>
+          <p class="invite-tut-line">关注站长 @tyyteny（点过才解锁领取）</p>
           <p class="invite-tut-action"><a class="btn invite-follow-x" href="https://x.com/intent/follow?screen_name=tyyteny" target="_blank" rel="noopener noreferrer">关注 @tyyteny</a></p>
         </div>
       </li>
       <li class="invite-tut-step" data-step="claim">
         <span class="invite-tut-num">3</span>
         <div class="invite-tut-body">
-          <h3>领取邀请码</h3>
-          <p>前两步验证都通过后，点下面的按钮，服务器会下发一个邀请码给你。邀请码不会提前显示，领取成功后才出现在这里。</p>
+          <p class="invite-tut-line">前两步通过后领取，服务器下发，码领取成功才出现</p>
           <div class="invite-list" id="inviteList"><p class="share-empty">正在加载…</p></div>
           <div class="invite-code-reveal" id="inviteCodeReveal" hidden>
             <span>你的邀请码（已复制）</span>
@@ -112,22 +109,21 @@
           <p class="share-note" id="inviteNote"></p>
         </div>
       </li>
-      <li class="invite-tut-step" data-step="pass">
-        <span class="invite-tut-num">4</span>
-        <div class="invite-tut-body">
-          <h3>回传新码，传递下去</h3>
-          <p>用完之后，把你多余的新邀请码粘贴到下面回传回池子，完成这一棒，传给下一个人。未回传不能再领新码。</p>
-          <form class="invite-form" id="inviteForm">
-            <div id="inviteServiceWrap" hidden>
-              <input type="text" id="inviteService" maxlength="40" placeholder="平台 / 服务，例如：某 AI 产品" aria-label="平台 / 服务">
-            </div>
-            <input type="text" id="inviteCode" maxlength="80" placeholder="粘贴你要回传的邀请码" aria-label="邀请码" autocomplete="off" required>
-            <button class="btn primary" id="inviteSubmit" type="submit">回传新码</button>
-            <p class="share-note" id="inviteFormNote"></p>
-          </form>
-        </div>
-      </li>
     </ol>
+    <div class="invite-pass-card invite-tut-step" data-step="pass">
+      <div class="invite-tut-body">
+        <h3>你有邀请码吗？击鼓传花</h3>
+        <p>把多余的邀请码填进来，立刻进池子，下一个人直接领走；领过码的回传后才算完成一棒。</p>
+        <form class="invite-form" id="inviteForm">
+          <div id="inviteServiceWrap" hidden>
+            <input type="text" id="inviteService" maxlength="40" placeholder="平台 / 服务，例如：某 AI 产品" aria-label="平台 / 服务">
+          </div>
+          <input type="text" id="inviteCode" maxlength="80" placeholder="粘贴你要回传的邀请码" aria-label="邀请码" autocomplete="off" required>
+          <button class="btn primary" id="inviteSubmit" type="submit">传出去</button>
+          <p class="share-note" id="inviteFormNote"></p>
+        </form>
+      </div>
+    </div>
   </div>
   <div class="invite-rules invite-outer-only">
     <h3>互助规则</h3>
@@ -182,8 +178,8 @@
     <button class="modal-close" data-close-logout type="button">取消</button>
   </div>
 </div>
-<script src="assets/app.js?v=9240da87" defer></script>
-<script src="assets/tools.js?v=9240da87" defer></script>
+<script src="assets/app.js?v=92176059" defer></script>
+<script src="assets/tools.js?v=92176059" defer></script>
 
 </body>
 </html>
