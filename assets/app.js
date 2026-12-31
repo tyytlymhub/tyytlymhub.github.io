@@ -957,20 +957,17 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const catOf = i => BOARDS[i.category] ? i.category : 'other';
   let items = [], backend = false, board = null;
-  const ghToken = localStorage.getItem('yt_token');
-  const authH = ghToken ? { Authorization: 'Bearer ' + ghToken } : {};
-  document.querySelectorAll('.invite-gh-login').forEach(b => {
-    b.addEventListener('click', () => sessionStorage.setItem('yt_login_return', location.pathname + location.hash));
-    if (ghToken) { b.textContent = '已用 GitHub 登录'; b.removeAttribute('href'); }
-  });
-  if (ghToken) document.querySelectorAll('.invite-gh-user').forEach(e => e.textContent = '已登录');
+  let deviceId = localStorage.getItem('yt_device_id');
+  if (!deviceId){ deviceId = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem('yt_device_id', deviceId); }
+  const authH = { 'X-Device-Id': deviceId };
+  let verified = localStorage.getItem('yt_verified') === '1';
   let followClicked = localStorage.getItem('yt_follow_clicked') === '1';
   let claimStatus = null; /* null | pending_return | returned */
   function paintSteps(){
     document.querySelectorAll('[data-step]').forEach(li => {
       const k = li.dataset.step;
-      li.classList.toggle('done', k==='login' ? !!ghToken : k==='follow' ? followClicked : k==='claim' ? !!claimStatus : k==='pass' ? claimStatus==='returned' : false);
-      li.classList.toggle('locked', k==='follow' ? !ghToken : k==='claim' ? !(ghToken && followClicked) : false);
+      li.classList.toggle('done', k==='verify' ? verified : k==='follow' ? followClicked : k==='claim' ? !!claimStatus : k==='pass' ? claimStatus==='returned' : false);
+      li.classList.toggle('locked', k==='follow' ? !verified : k==='claim' ? !(verified && followClicked) : false);
       li.classList.toggle('current', k==='pass' ? claimStatus==='pending_return' : false);
       const num = li.querySelector('.invite-tut-num');
       if (num && !num.dataset.n) num.dataset.n = num.textContent;
@@ -978,26 +975,36 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     });
     document.querySelectorAll('.invite-follow-x').forEach(b => {
       b.textContent = followClicked ? '已关注 @tyyteny ✓' : '关注 @tyyteny';
-      b.classList.toggle('locked-btn', !ghToken);
+      b.classList.toggle('locked-btn', !verified);
     });
     const claimBtn = listEl.querySelector('[data-claim-pool]');
     if (claimBtn){
-      const ready = ghToken && followClicked && !claimStatus;
+      const ready = verified && followClicked && !claimStatus;
       claimBtn.disabled = !ready;
-      claimBtn.textContent = claimStatus ? '已领取过邀请码' : !ghToken ? '先完成第 1 步登录' : !followClicked ? '先完成第 2 步关注' : '领取一个邀请码';
+      claimBtn.textContent = claimStatus ? '已领取过邀请码' : !verified ? '先完成第 1 步验证' : !followClicked ? '先完成第 2 步关注' : '领取一个邀请码';
     }
   }
   document.querySelectorAll('.invite-follow-x').forEach(b => b.addEventListener('click', e => {
-    if (!ghToken){ e.preventDefault(); [...document.querySelectorAll('.invite-gh-login')].find(b=>b.offsetParent)?.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    if (!verified){ e.preventDefault(); document.getElementById('inviteVerifyLink')?.scrollIntoView({behavior:'smooth',block:'center'}); return; }
     followClicked = true; localStorage.setItem('yt_follow_clicked','1'); paintSteps();
     fetch(API + '/invites/follow-click', {method:'POST',headers:{...authH}}).catch(()=>{});
   }));
   paintSteps();
+  document.getElementById('inviteVerifyBtn')?.addEventListener('click', async () => {
+    const link = document.getElementById('inviteVerifyLink').value.trim();
+    const vn = document.getElementById('inviteVerifyNote');
+    try{
+      const r = await fetch(API + '/invites/verify-link', {method:'POST',headers:{'Content-Type':'application/json',...authH},body:JSON.stringify({link})});
+      const d = await r.json().catch(()=>({}));
+      if (!r.ok){ vn.textContent = d.error || '验证失败，请贴正确的帖子链接。'; return; }
+      verified = true; localStorage.setItem('yt_verified','1'); vn.textContent = '验证通过 ✓'; paintSteps();
+    }catch(_){ vn.textContent = '验证失败，请稍后再试。'; }
+  });
   async function refreshMe(){
-    if (!ghToken) return;
     try{
       const r = await fetch(API + '/invites/me', {headers:{...authH}});
       const d = await r.json();
+      if (d.verified && !verified){ verified = true; localStorage.setItem('yt_verified','1'); }
       if (d.follow_clicked && !followClicked){ followClicked = true; localStorage.setItem('yt_follow_clicked','1'); paintSteps(); }
       claimStatus = d.status || null; paintSteps();
       let banner = document.getElementById('invitePending');
@@ -1067,9 +1074,11 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     const id = used?.dataset.used;
     if (!claim && !id) return;
     const it = items.find(i=>String(i.id)===String(id));
-    if (!ghToken){ noteEl.textContent = '第 1 步：请先用 GitHub 登录。'; return; }
+    if (claim && !verified){ noteEl.textContent = '第 1 步：请先看帖并贴链接验证。'; return; }
     if (claim && !followClicked){ noteEl.textContent = '第 2 步：请先点「关注 @tyyteny」按钮去站长 X 主页，点过才解锁领取。'; return; }
     if (claim){
+      const modal = document.getElementById('invitePromise');
+      if (modal && !modal.dataset.confirmed){ modal.hidden = false; return; }
       try{
         const r = await fetch(API + '/invites/claim', {method:'POST',headers:{'Content-Type':'application/json',...authH},body:JSON.stringify({category:board})});
         const d = await r.json().catch(()=>({}));
@@ -1091,6 +1100,11 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
       render();
     }
   });
+  document.getElementById('invitePromiseCancel')?.addEventListener('click', () => { document.getElementById('invitePromise').hidden = true; });
+  document.getElementById('invitePromiseOk')?.addEventListener('click', () => {
+    const modal = document.getElementById('invitePromise'); modal.hidden = true; modal.dataset.confirmed = '1';
+    listEl.querySelector('[data-claim-pool]')?.click();
+  });
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (!board) return;
@@ -1107,7 +1121,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
         const d = await r.json().catch(()=>({}));
         if (d.item) items.unshift(d.item);
         formNote.textContent = d.message || '回传成功，谢谢你一棒接一棒把邀请码传递下去。'; refreshMe();
-      }catch(_){ formNote.textContent = '提交失败，请稍后再试（分享前请先用 GitHub 登录）。'; return; }
+      }catch(_){ formNote.textContent = '提交失败，请稍后再试。'; return; }
     } else {
       items.unshift({id: Date.now(), ...payload, used:false});
       localStorage.setItem('yt-invites', JSON.stringify(items));
