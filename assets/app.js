@@ -942,6 +942,12 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
 (() => {
   const zone = document.getElementById('inviteZone');
   if (!zone) return;
+  // 弹窗移到 body：祖先的 transform/filter/backdrop-filter 会让 fixed 相对页面定位，
+  // 移出后才真正居中于屏幕视口（维护/承诺/回传提醒三弹窗同理）
+  ['inviteMaintenance','invitePromise','inviteReturnReminder'].forEach(id => {
+    const m = document.getElementById(id);
+    if (m) document.body.appendChild(m);
+  });
   const API = 'https://yuntai-share.439853439xi.workers.dev';
   const BOARDS = {
     xiaoyuan: { name: '小元', desc: '小元邀请码互助区：多余的码分享出来，需要的人领取，用完回来标记。' },

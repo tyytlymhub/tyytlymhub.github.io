@@ -1618,7 +1618,7 @@ nav{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.05
 
 /* invite 验证输入+承诺弹窗 2026-12-31: 水透玻璃弹窗,不透明高对比 */
 .invite-in-detail .invite-tut-step input[type=text]{width:100%;box-sizing:border-box;padding:12px 14px;font-size:16px;border-radius:14px;margin:10px 0}
-.invite-promise{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(15,18,28,.38);backdrop-filter:blur(4px)}
+.invite-promise{position:fixed;inset:0;width:100vw;height:100dvh;z-index:300;display:grid;place-items:center;padding:20px;box-sizing:border-box;background:rgba(15,18,28,.38);backdrop-filter:blur(4px)}
 .invite-promise[hidden]{display:none}
 .invite-promise-card{max-width:420px;width:100%;box-sizing:border-box;padding:24px;border-radius:24px;background:#fff;color:#111116;box-shadow:0 24px 60px rgba(20,20,40,.25);border:1px solid rgba(255,255,255,.85)}
 .invite-promise-card h3{margin:0 0 10px;font-size:22px}
