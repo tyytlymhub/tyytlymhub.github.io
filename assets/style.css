@@ -1502,3 +1502,27 @@ nav{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.05
  .invite-in-detail{padding:14px}
 }
 @media(prefers-color-scheme:dark){.invite-rules h3{color:#fff}}
+
+/* invite 内层引导教程风 2026-12-31: 编号步骤,说明下紧跟按钮,验证成功才出码 */
+.invite-tutorial{list-style:none;margin:16px 0 4px;padding:0;display:grid;gap:14px;max-width:820px}
+.invite-tut-step{display:flex;gap:14px;padding:18px;border-radius:20px;background:linear-gradient(155deg,rgba(255,255,255,.35),rgba(255,255,255,.12));border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(20,20,40,.07);backdrop-filter:blur(2.5px) saturate(1.8)}
+.invite-tut-num{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;background:linear-gradient(135deg,#0da678,#6674ff);box-shadow:0 6px 16px rgba(13,166,120,.35)}
+.invite-tut-body{flex:1;min-width:0}
+.invite-tut-body h3{margin:4px 0 6px;font-size:18px;color:#0a0a0e}
+.invite-tut-body p{margin:0 0 12px;font-size:14.5px;line-height:1.7;color:#26262f}
+.invite-tut-action{margin:0!important}
+.invite-tut-action .btn,.invite-tut-step [data-claim-pool]{min-height:48px;padding:12px 26px;font-size:16px}
+.invite-tut-step .invite-list{margin:0}
+.invite-tut-step .share-note{margin:10px 0 0}
+.invite-tut-step.done .invite-tut-num{background:linear-gradient(135deg,#0da678,#12d99a)}
+.invite-tut-step.done{border-color:rgba(13,166,120,.55)}
+.invite-tut-step.locked{opacity:.55}
+.invite-tut-step.locked .invite-tut-num{background:#9a9aa8;box-shadow:none}
+.invite-tut-step.current{border-color:rgba(13,166,120,.8);box-shadow:inset 0 1px 0 #fff,0 0 0 2px rgba(13,166,120,.35),0 10px 30px rgba(20,20,40,.08)}
+.invite-code-reveal{margin-top:14px;padding:16px 18px;border-radius:16px;background:#0c2b21;color:#d8fff1;border:1px solid rgba(18,217,154,.6)}
+.invite-code-reveal span{display:block;font-size:13px;opacity:.85;margin-bottom:6px}
+.invite-code-reveal code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:20px;font-weight:700;letter-spacing:.04em;word-break:break-all;color:#fff}
+.invite-tut-step .invite-form{display:grid;gap:10px}
+.invite-tut-step .invite-form input[type=text]{padding:12px 14px;font-size:16px}
+@media(max-width:720px){.invite-tut-step{padding:15px 14px;gap:11px}.invite-tut-num{width:32px;height:32px;font-size:15px}.invite-tut-body h3{font-size:16.5px}.invite-tut-action .btn,.invite-tut-step [data-claim-pool]{width:100%;text-align:center;justify-content:center}}
+@media(prefers-color-scheme:dark){.invite-tut-step{background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border-color:rgba(255,255,255,.22)}.invite-tut-body h3{color:#fff}.invite-tut-body p{color:#e8e8f0}}

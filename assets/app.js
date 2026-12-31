@@ -966,19 +966,30 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   });
   if (ghToken) document.querySelectorAll('.invite-gh-user').forEach(e => e.textContent = ghEmail || '已登录');
   let followClicked = localStorage.getItem('yt_follow_clicked') === '1';
+  let claimStatus = null; /* null | pending_return | returned */
   function paintSteps(){
     document.querySelectorAll('[data-step]').forEach(li => {
       const k = li.dataset.step;
-      li.classList.toggle('done', k==='login' ? !!ghToken : k==='follow' ? followClicked : false);
+      li.classList.toggle('done', k==='login' ? !!ghToken : k==='follow' ? followClicked : k==='claim' ? !!claimStatus : k==='pass' ? claimStatus==='returned' : false);
       li.classList.toggle('locked', k==='follow' ? !ghToken : k==='claim' ? !(ghToken && followClicked) : false);
+      li.classList.toggle('current', k==='pass' ? claimStatus==='pending_return' : false);
+      const num = li.querySelector('.invite-tut-num');
+      if (num && !num.dataset.n) num.dataset.n = num.textContent;
+      if (num) num.textContent = li.classList.contains('done') ? '✓' : num.dataset.n;
     });
     document.querySelectorAll('.invite-follow-x').forEach(b => {
-      b.textContent = followClicked ? '已点关注 @tyyteny ✓' : '关注 @tyyteny（点过解锁领取）';
+      b.textContent = followClicked ? '已关注 @tyyteny ✓' : '关注 @tyyteny';
       b.classList.toggle('locked-btn', !ghToken);
     });
+    const claimBtn = listEl.querySelector('[data-claim-pool]');
+    if (claimBtn){
+      const ready = ghToken && followClicked && !claimStatus;
+      claimBtn.disabled = !ready;
+      claimBtn.textContent = claimStatus ? '已领取过邀请码' : !ghToken ? '先完成第 1 步登录' : !followClicked ? '先完成第 2 步关注' : '领取一个邀请码';
+    }
   }
   document.querySelectorAll('.invite-follow-x').forEach(b => b.addEventListener('click', e => {
-    if (!ghToken){ e.preventDefault(); document.querySelector('.invite-gh-login')?.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    if (!ghToken){ e.preventDefault(); [...document.querySelectorAll('.invite-gh-login')].find(b=>b.offsetParent)?.scrollIntoView({behavior:'smooth',block:'center'}); return; }
     followClicked = true; localStorage.setItem('yt_follow_clicked','1'); paintSteps();
     fetch(API + '/invites/follow-click', {method:'POST',headers:{...authH}}).catch(()=>{});
   }));
@@ -989,10 +1000,10 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
       const r = await fetch(API + '/invites/me', {headers:{...authH}});
       const d = await r.json();
       if (d.follow_clicked && !followClicked){ followClicked = true; localStorage.setItem('yt_follow_clicked','1'); paintSteps(); }
-      document.querySelectorAll('[data-step="pass"]').forEach(li => li.classList.toggle('done', d.status==='returned'));
+      claimStatus = d.status || null; paintSteps();
       let banner = document.getElementById('invitePending');
       if (d.status === 'pending_return'){
-        if (!banner){ banner = document.createElement('p'); banner.id='invitePending'; banner.className='invite-flow-text'; zone.querySelector('.invite-flow')?.appendChild(banner); }
+        if (!banner){ banner = document.createElement('p'); banner.id='invitePending'; banner.className='invite-flow-text'; (zone.querySelector('.invite-tut-step[data-step="pass"] .invite-tut-body') || zone.querySelector('.invite-flow'))?.appendChild(banner); }
         banner.textContent = '你已领取邀请码，状态：待回传。请把多余的邀请码分享回池子，完成这一棒；未回传不能再领新码。';
       } else if (banner) banner.remove();
     }catch(_){}
@@ -1023,7 +1034,8 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     const avail = sub.filter(i=>!i.used && !i.claimed);
     listEl.innerHTML = avail.length ?
       '<button class="btn primary" data-claim-pool="1" type="button">领取一个邀请码</button>' :
-      '<p class="share-empty">暂无可领取的码。</p>';
+      '<p class="share-empty">暂无可领取的码，等社区回传新码后再来。</p>';
+    paintSteps();
   }
   function route(){
     const slug = location.hash.replace('#','');
@@ -1035,7 +1047,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
       document.getElementById('inviteBoardTitle').textContent = BOARDS[board].name + ' 邀请码互助区';
       document.getElementById('inviteBoardDesc').textContent = BOARDS[board].desc;
       document.getElementById('inviteServiceWrap').hidden = board !== 'other';
-      noteEl.textContent = ''; formNote.textContent = '';
+      noteEl.textContent = ''; formNote.textContent = ''; const rv=document.getElementById('inviteCodeReveal'); if(rv) rv.hidden = claimStatus!=='pending_return' || !document.getElementById('inviteCodeValue').textContent;
     }
     render();
   }
@@ -1064,8 +1076,12 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
         const d = await r.json().catch(()=>({}));
         if (!r.ok){ noteEl.textContent = d.error || '领取失败，请稍后再试。'; return; }
         try{ await navigator.clipboard.writeText(d.code); }catch(_){}
-        noteEl.innerHTML = '领取成功，邀请码已复制：<b>' + esc(d.code) + '</b>。用完记得回来回传新码，一棒接一棒。还没关注站长？<a href="https://x.com/intent/follow?screen_name=tyyteny" target="_blank" rel="noopener noreferrer">关注 @tyyteny</a>';
-        load();
+        claimStatus = 'pending_return';
+        const reveal = document.getElementById('inviteCodeReveal');
+        document.getElementById('inviteCodeValue').textContent = d.code;
+        reveal.hidden = false;
+        noteEl.textContent = '领取成功！尽快使用，不要囤积。用完记得做第 4 步回传新码，一棒接一棒。';
+        paintSteps(); refreshMe(); load();
       }catch(_){ noteEl.textContent = '领取失败，请稍后再试。'; }
       return;
     }
