@@ -994,12 +994,15 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   }));
   paintSteps();
   document.getElementById('inviteVerifyBtn')?.addEventListener('click', async () => {
-    const link = document.getElementById('inviteVerifyLink').value.trim();
+    const raw = document.getElementById('inviteVerifyLink').value.trim();
+    const link = (raw.match(/https?:\/\/[^\s]+|(?:www\.|mobile\.)?(?:x|twitter)\.com\/[^\s]+/i) || [raw])[0];
     const vn = document.getElementById('inviteVerifyNote');
+    if (!link){ vn.textContent = '请先贴上站长帖子的链接。'; return; }
+    vn.textContent = '验证中…';
     try{
-      const r = await fetch(API + '/invites/verify-link', {method:'POST',headers:{'Content-Type':'application/json',...authH},body:JSON.stringify({link})});
+      const r = await fetch(API + '/invites/verify-link', {method:'POST',headers:{'Content-Type':'application/json; charset=utf-8',...authH},body:JSON.stringify({link})});
       const d = await r.json().catch(()=>({}));
-      if (!r.ok){ vn.textContent = d.error || '验证失败，请贴正确的帖子链接。'; return; }
+      if (!r.ok){ vn.textContent = r.status===401 ? '请先完成第 1 步 GitHub 登录，再验证链接。' : (d.error || '验证失败，请贴正确的帖子链接。'); return; }
       verified = true; localStorage.setItem('yt_verified','1'); vn.textContent = '验证通过 ✓'; paintSteps();
     }catch(_){ vn.textContent = '验证失败，请稍后再试。'; }
   });
