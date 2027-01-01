@@ -1632,3 +1632,16 @@ nav{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.05
 
 /* invite 外层流程不置灰 2026-12-31: 只有内层教程未解锁步骤淡化 */
 .invite-steps li{opacity:1!important}
+
+/* 手机左右滑切栏 2027-01-01: 跟手位移/回弹/滑入,仅手机 */
+@media(max-width:720px){
+ main.swipe-snap{transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .32s ease}
+ main.swipe-leave{transition:transform .19s cubic-bezier(.22,1,.36,1),opacity .19s ease}
+ main.swipe-enter-next{animation:swipeInNext .38s cubic-bezier(.22,1,.36,1) both}
+ main.swipe-enter-prev{animation:swipeInPrev .38s cubic-bezier(.22,1,.36,1) both}
+}
+@keyframes swipeInNext{from{transform:translateX(56px);opacity:0}to{transform:none;opacity:1}}
+@keyframes swipeInPrev{from{transform:translateX(-56px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ main.swipe-enter-next,main.swipe-enter-prev{animation:none}
+}
