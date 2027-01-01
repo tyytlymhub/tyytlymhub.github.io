@@ -721,7 +721,7 @@
 
 /* 灌水：按钮触发水位慢慢上涨淹没全站，再点排水恢复 */
 (() => {
-  if (document.querySelector('.flood-btn')) return;
+  if (document.querySelector('.flood-btn') || window.self !== window.top) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wavePath = 'M0,16 C60,4 120,28 180,16 C240,4 300,28 360,16 C420,4 480,28 540,16 C600,4 660,28 720,16 L720,30 L0,30 Z';
   const waveSvg = fill => `<svg viewBox="0 0 720 30" preserveAspectRatio="none" aria-hidden="true"><path d="${wavePath}" fill="${fill}"/></svg>`;
@@ -1222,132 +1222,204 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   route(); load();
 })();
 
-/* 手机左右滑切栏 2027-01-01: 首页/自研模型/YT共享,跟手位移+方向锁定防误触,桌面不启用 */
+/* 手机左右滑切栏 SPA 2027-01-01: 三栏预加载轨道滑动,不刷新不闪白;桌面不启用 */
 (() => {
+  if (window.self !== window.top || new URLSearchParams(location.search).has('embed')) return;
   const COLS = [
-    { key: 'home', href: 'index.html', match: p => p === '/' || p.endsWith('/index.html') },
-    { key: 'prob', href: 'prob.html', match: p => p.endsWith('/prob.html') },
-    { key: 'share', href: 'share.html', match: p => p.endsWith('/share.html') },
+    { key: 'home', href: 'index.html', title: 'YunTai - 免费在线工具集合，不上传数据', nav: 'nav a.home-link', match: p => p === '/' || p.endsWith('/index.html') },
+    { key: 'prob', href: 'prob.html', title: 'YunTai Prob 1.0 自研模型 - BTC / ETH 10 分钟方向概率', nav: 'nav a.trial', match: p => p.endsWith('/prob.html') },
+    { key: 'share', href: 'share.html', title: 'YT共享 - 免费资源共享区 | YunTai', nav: 'nav a.share-link', match: p => p.endsWith('/share.html') },
   ];
-  const idx = COLS.findIndex(c => c.match(location.pathname));
+  let idx = COLS.findIndex(c => c.match(location.pathname));
   if (idx < 0) return;
   const mq = matchMedia('(max-width:720px) and (pointer:coarse)');
+  if (!mq.matches) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const main = document.querySelector('main');
-  if (!main) return;
+  const header = document.querySelector('header');
+  if (!main || !header) return;
+  sessionStorage.removeItem('yt_swipe_dir');
 
-  /* 滑入方向:上一页滑出方向决定本页从哪侧进来 */
-  const enterDir = sessionStorage.getItem('yt_swipe_dir');
-  if (enterDir) {
-    sessionStorage.removeItem('yt_swipe_dir');
-    if (!reduced && mq.matches) {
-      main.classList.add(enterDir === 'next' ? 'swipe-enter-next' : 'swipe-enter-prev');
-      setTimeout(() => main.classList.remove('swipe-enter-next', 'swipe-enter-prev'), 420);
+  /* 组装轨道:当前页 DOM 作一栏,另两栏 iframe 预加载,滑动整轨平移 */
+  const track = document.createElement('div');
+  track.className = 'spa-track';
+  const panels = COLS.map((col, i) => {
+    const panel = document.createElement('section');
+    panel.className = 'spa-panel';
+    panel.dataset.col = col.key;
+    if (i === idx) {
+      const footer = document.querySelector('footer');
+      panel.appendChild(main);
+      if (footer) panel.appendChild(footer);
+    } else {
+      const frame = document.createElement('iframe');
+      frame.className = 'spa-frame';
+      frame.title = col.title;
+      frame.dataset.col = col.key;
+      panel.appendChild(frame);
     }
+    track.appendChild(panel);
+    return panel;
+  });
+  header.after(track);
+  document.body.classList.add('spa-on');
+  const setTop = () => document.documentElement.style.setProperty('--spa-top', header.offsetHeight + 'px');
+  setTop();
+  addEventListener('resize', () => { setTop(); setTrack(0, false); });
+  mq.addEventListener && mq.addEventListener('change', () => location.reload());
+
+  const gate = document.querySelector('#gateModal');
+  let gatePending = document.body.dataset.tool === 'prob' && !localStorage.getItem('yt_token');
+  const showGate = () => {
+    if (!gate || localStorage.getItem('yt_token')) return;
+    gate.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+  const hideGate = () => {
+    if (!gate) return;
+    gate.classList.remove('open');
+    document.body.style.overflow = '';
+    gatePending = false;
+  };
+  const gateConfirm = document.querySelector('#gateConfirm');
+  if (gateConfirm) gateConfirm.addEventListener('click', e => {
+    e.preventDefault(); e.stopPropagation();
+    hideGate(); switchTo(0, true);
+  }, true);
+
+  function setTrack(dx, animate) {
+    track.classList.toggle('spa-anim', !!animate && !reduced);
+    track.style.transform = `translate3d(${-idx * (panels[0].clientWidth || innerWidth) + dx}px,0,0)`;
+  }
+  function paintNav() {
+    COLS.forEach((col, i) => {
+      const a = document.querySelector(col.nav);
+      if (a) a.classList.toggle('active', i === idx);
+      panels[i].toggleAttribute('inert', i !== idx);
+      panels[i].setAttribute('aria-hidden', i === idx ? 'false' : 'true');
+    });
+    document.title = COLS[idx].title;
+  }
+  function switchTo(next, push) {
+    if (!COLS[next]) { setTrack(0, true); return; }
+    idx = next;
+    setTrack(0, true);
+    paintNav();
+    if (push) history.pushState({ spa: COLS[idx].key }, '', COLS[idx].href);
+    if (COLS[idx].key === 'prob' && gatePending) setTimeout(showGate, reduced ? 0 : 390);
+    else if (gate && gate.classList.contains('open') && COLS[idx].key !== 'prob') hideGate();
   }
 
-  /* 预取相邻栏,切换不白屏 */
-  const prefetch = () => [idx - 1, idx + 1].forEach(i => {
-    if (!COLS[i]) return;
-    const l = document.createElement('link');
-    l.rel = 'prefetch'; l.href = COLS[i].href; document.head.appendChild(l);
+  /* 预加载另两栏:隐藏各自顶栏/灌水,登录门上交外层全屏弹窗 */
+  const loadFrames = () => panels.forEach((panel, i) => {
+    const frame = panel.querySelector('iframe');
+    if (!frame || frame.src) return;
+    frame.addEventListener('load', () => {
+      try {
+        const doc = frame.contentDocument;
+        const style = doc.createElement('style');
+        style.textContent = 'header,.flood-btn,.flood-water{display:none!important}main{animation:none!important}';
+        doc.head.appendChild(style);
+        const innerGate = doc.querySelector('#gateModal');
+        if (COLS[i].key === 'prob' && innerGate && innerGate.classList.contains('open')) {
+          innerGate.classList.remove('open');
+          doc.body.style.overflow = '';
+          gatePending = true;
+          if (idx === i) showGate();
+        }
+        attachTouch(frame.contentWindow, doc);
+      } catch (_) { /* 同源预期内,失败则该栏仍可点导航整页跳转 */ }
+    });
+    frame.src = COLS[i].href + '?embed=1';
   });
-  if ('requestIdleCallback' in window) requestIdleCallback(prefetch, { timeout: 2500 });
-  else setTimeout(prefetch, 1200);
+  if ('requestIdleCallback' in window) requestIdleCallback(loadFrames, { timeout: 1200 });
+  else setTimeout(loadFrames, 350);
 
-  let sx = 0, sy = 0, dx = 0, st = 0, state = 0; /* 0 idle 1 tracking 2 locked-x 3 dead */
+  /* 顶栏导航也走轨道切换,不刷新 */
+  COLS.forEach((col, i) => {
+    const a = document.querySelector(col.nav);
+    if (!a) return;
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const frame = panels[i].querySelector('iframe');
+      if (frame && frame.contentWindow) {
+        try {
+          const p = frame.contentWindow.location.pathname;
+          if (!col.match(p)) frame.src = col.href + '?embed=1';
+        } catch (_) {}
+      }
+      if (i !== idx) switchTo(i, true);
+      else panels[i].scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    });
+  });
+  addEventListener('popstate', () => {
+    const i = COLS.findIndex(c => c.match(location.pathname));
+    if (i >= 0 && i !== idx) switchTo(i, false);
+  });
+
+  /* 跟手滑动:当前栏与预加载栏文档都接同一套手势 */
+  let sx = 0, sy = 0, dx = 0, st = 0, state = 0;
   let suppressClick = false;
-
-  const blocked = t => {
+  const blocked = (doc, t) => {
     if (!t || !t.closest) return true;
-    if (t.closest('input,textarea,select,[contenteditable],header,footer,.modal.open,.invite-promise:not([hidden]),.share-modal.open,iframe,canvas,video,.flood-btn,.share-fab,[data-no-swipe]')) return true;
+    if (t.closest('input,textarea,select,[contenteditable],header,footer,.modal.open,.invite-promise:not([hidden]),.share-modal.open,canvas,video,.flood-btn,.share-fab,[data-no-swipe]')) return true;
     if (document.querySelector('.modal.open,.invite-promise:not([hidden]),.share-modal.open')) return true;
+    if (doc !== document && doc.querySelector('.modal.open,.invite-promise:not([hidden]),.share-modal.open')) return true;
     let el = t;
-    while (el && el !== document.body) {
+    while (el && el !== doc.body) {
       if (el.scrollWidth > el.clientWidth + 4) {
-        const ox = getComputedStyle(el).overflowX;
+        const ox = doc.defaultView.getComputedStyle(el).overflowX;
         if (ox === 'auto' || ox === 'scroll') return true;
       }
       el = el.parentElement;
     }
     return false;
   };
-
-  const setX = x => {
-    if (reduced) return;
-    main.style.transform = x ? `translateX(${x}px)` : '';
-    main.style.opacity = x ? String(1 - Math.min(Math.abs(x) / innerWidth, 1) * .25) : '';
-  };
-  const reset = animate => {
-    if (animate && !reduced) {
-      main.classList.add('swipe-snap');
-      setX(0);
-      setTimeout(() => { main.classList.remove('swipe-snap'); main.style.transform = ''; main.style.opacity = ''; }, 340);
-    } else { main.style.transform = ''; main.style.opacity = ''; }
-  };
-  const go = dir => {
-    const target = COLS[idx + dir];
-    if (!target) { reset(true); return; }
-    sessionStorage.setItem('yt_swipe_dir', dir > 0 ? 'next' : 'prev');
-    if (reduced) { location.href = target.href; return; }
-    main.classList.add('swipe-leave');
-    main.style.transform = `translateX(${-dir * innerWidth * .22}px)`;
-    main.style.opacity = '0';
-    setTimeout(() => { location.href = target.href; }, 190);
-  };
-
-  addEventListener('touchstart', e => {
-    state = 0; dx = 0;
-    if (!mq.matches || e.touches.length !== 1) return;
-    const t = e.touches[0];
-    if (t.clientX < 24 || t.clientX > innerWidth - 24) return; /* 边缘留给浏览器返回手势 */
-    if (blocked(e.target)) return;
-    sx = t.clientX; sy = t.clientY; st = performance.now(); state = 1;
-  }, { passive: true });
-
-  addEventListener('touchmove', e => {
-    if (!state || state === 3 || e.touches.length !== 1) return;
-    const t = e.touches[0];
-    const mx = t.clientX - sx, my = t.clientY - sy;
-    if (state === 1) {
-      if (Math.abs(my) > 14 && Math.abs(my) >= Math.abs(mx)) { state = 3; return; } /* 竖滑滚动,放弃 */
-      if (Math.abs(mx) < 12 || Math.abs(mx) < Math.abs(my) * 1.4) return;
-      state = 2;
-    }
-    dx = mx;
-    const dir = dx < 0 ? 1 : -1;
-    const hasTarget = !!COLS[idx + dir];
-    /* 到头橡皮筋阻尼,跟手但拉不动 */
-    const shown = hasTarget ? dx : dx * .28;
-    setX(shown);
-    if (e.cancelable) e.preventDefault();
-  }, { passive: false });
-
-  const end = () => {
-    if (state !== 2) { state = 0; return; }
-    state = 0;
-    const dt = Math.max(performance.now() - st, 1);
-    const vel = Math.abs(dx) / dt;
-    const dir = dx < 0 ? 1 : -1;
-    suppressClick = true;
-    setTimeout(() => { suppressClick = false; }, 350);
-    if (COLS[idx + dir] && (Math.abs(dx) > 72 || (Math.abs(dx) > 36 && vel > .45))) go(dir);
-    else reset(true);
-    dx = 0;
-  };
-  addEventListener('touchend', end, { passive: true });
-  addEventListener('touchcancel', () => { if (state === 2) reset(true); state = 0; dx = 0; }, { passive: true });
-  document.addEventListener('click', e => {
-    if (suppressClick) { e.preventDefault(); e.stopPropagation(); }
-  }, true);
-  /* 任何大幅滑动后都抑制合成 click,防边缘/横滚区滑动误触卡片 */
-  let tx0 = 0, ty0 = 0;
-  addEventListener('touchstart', e => { if (e.touches.length === 1) { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; } }, { passive: true });
-  addEventListener('touchend', e => {
-    const t = e.changedTouches[0];
-    if (t && Math.hypot(t.clientX - tx0, t.clientY - ty0) > 30) {
+  function attachTouch(win, doc) {
+    if (!win || win.__ytSpaTouch) return;
+    win.__ytSpaTouch = true;
+    win.addEventListener('touchstart', e => {
+      state = 0; dx = 0;
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      if (t.clientX < 24 || t.clientX > innerWidth - 24) return;
+      if (blocked(doc, e.target)) return;
+      sx = t.clientX; sy = t.clientY; st = performance.now(); state = 1;
+    }, { passive: true });
+    win.addEventListener('touchmove', e => {
+      if (!state || state === 3 || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const mx = t.clientX - sx, my = t.clientY - sy;
+      if (state === 1) {
+        if (Math.abs(my) > 14 && Math.abs(my) >= Math.abs(mx)) { state = 3; return; }
+        if (Math.abs(mx) < 12 || Math.abs(mx) < Math.abs(my) * 1.4) return;
+        state = 2;
+        track.classList.remove('spa-anim');
+      }
+      dx = mx;
+      const dir = dx < 0 ? 1 : -1;
+      setTrack(COLS[idx + dir] ? dx : dx * .28, false);
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    const end = () => {
+      if (state !== 2) { state = 0; return; }
+      state = 0;
+      const vel = Math.abs(dx) / Math.max(performance.now() - st, 1);
+      const dir = dx < 0 ? 1 : -1;
       suppressClick = true;
       setTimeout(() => { suppressClick = false; }, 350);
-    }
-  }, { passive: true });
+      if (COLS[idx + dir] && (Math.abs(dx) > 72 || (Math.abs(dx) > 36 && vel > .45))) switchTo(idx + dir, true);
+      else setTrack(0, true);
+      dx = 0;
+    };
+    win.addEventListener('touchend', end, { passive: true });
+    win.addEventListener('touchcancel', () => { if (state === 2) setTrack(0, true); state = 0; dx = 0; }, { passive: true });
+    doc.addEventListener('click', e => {
+      if (suppressClick) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+  }
+  attachTouch(window, document);
+  setTrack(0, false);
+  paintNav();
+  if (gatePending) showGate();
 })();

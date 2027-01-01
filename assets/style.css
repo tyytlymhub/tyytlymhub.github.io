@@ -1645,3 +1645,19 @@ nav{background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.05
 @media(prefers-reduced-motion:reduce){
  main.swipe-enter-next,main.swipe-enter-prev{animation:none}
 }
+
+/* SPA 三栏轨道 + 弹窗居中硬化 2027-01-01: 滑动不刷新不闪白,弹窗屏幕正中不歪 */
+.modal{left:0;top:0;width:100vw;height:100dvh;box-sizing:border-box;z-index:300}
+.modal.open{display:grid;place-items:center}
+.modal-card{margin:auto;max-height:calc(100dvh - 40px);overflow:auto}
+@media(max-width:720px){
+ body.spa-on{overflow:hidden;height:100dvh}
+ body.spa-on main{animation:none!important}
+ .spa-track{display:flex;flex:none;width:300vw;max-width:none;height:calc(100dvh - var(--spa-top,57px));will-change:transform}
+ .spa-track.spa-anim{transition:transform .38s cubic-bezier(.22,1,.36,1)}
+ .spa-panel{flex:0 0 100vw;width:100vw;min-width:0;max-width:100vw;height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ .spa-frame{display:block;width:100%;height:100%;border:0;background:transparent}
+}
+@media(prefers-reduced-motion:reduce){
+ .spa-track.spa-anim{transition:none}
+}
