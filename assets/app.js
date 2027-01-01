@@ -944,7 +944,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   if (!zone) return;
   // 弹窗移到 body：祖先的 transform/filter/backdrop-filter 会让 fixed 相对页面定位，
   // 移出后才真正居中于屏幕视口（维护/承诺/回传提醒三弹窗同理）
-  ['inviteMaintenance','invitePromise','inviteReturnReminder','inviteXiaoyuanEmpty'].forEach(id => {
+  ['inviteMaintenance','invitePromise','inviteReturnReminder','inviteXiaoyuanEmpty','inviteXiaodouEmpty'].forEach(id => {
     const m = document.getElementById(id);
     if (m) document.body.appendChild(m);
   });
@@ -965,7 +965,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const catOf = i => BOARDS[i.category] ? i.category : 'other';
   let items = [], backend = false, board = null;
-  let xiaoyuanEmptyPending = false; /* 本次进入小元板块待检查库存，检查后清掉，避免关掉后反复弹 */
+  let emptyPendingBoard = null; /* 本次进入小元/小豆板块待检查库存，检查后清掉，避免关掉后反复弹 */
   // 活动只认 GitHub 登录：Google 登录的 token 过不了 GitHub 校验，不能当已登录
   const ytProvider = localStorage.getItem('yt_provider');
   const ghToken = ytProvider && ytProvider !== 'github' ? null : localStorage.getItem('yt_token');
@@ -1084,16 +1084,17 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
       '<p class="share-empty">暂无可领取的码，等社区回传新码后再来。</p>';
     paintSteps();
   }
-  function maybeShowXiaoyuanEmpty(){
-    if (!xiaoyuanEmptyPending || board !== 'xiaoyuan' || !backend) return;
+  function maybeShowEmpty(){
+    if (!emptyPendingBoard || board !== emptyPendingBoard || !backend) return;
     // 其他弹窗还开着就排队等它关掉，不叠窗
     const others = ['inviteMaintenance','invitePromise','inviteReturnReminder'].map(id => document.getElementById(id)).filter(m => m && !m.hidden);
     if (others.length) return;
-    xiaoyuanEmptyPending = false;
+    const target = emptyPendingBoard;
+    emptyPendingBoard = null;
     const rem = i => i.used ? 0 : (Number.isFinite(i.remaining) ? i.remaining : (i.claimed ? 0 : 1));
-    const avail = items.filter(i=>catOf(i)==='xiaoyuan').reduce((s,i)=>s+rem(i),0);
+    const avail = items.filter(i=>catOf(i)===target).reduce((sum,i)=>sum+rem(i),0);
     if (avail <= 0){
-      const m = document.getElementById('inviteXiaoyuanEmpty');
+      const m = document.getElementById(target === 'xiaoyuan' ? 'inviteXiaoyuanEmpty' : 'inviteXiaodouEmpty');
       if (m) m.hidden = false;
     }
   }
@@ -1101,11 +1102,10 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     const slug = location.hash.replace('#','');
     const prevBoard = board;
     board = BOARDS[slug] ? slug : null;
-    if (board === 'xiaoyuan' && prevBoard !== 'xiaoyuan') xiaoyuanEmptyPending = true;
-    if (board !== 'xiaoyuan'){
-      xiaoyuanEmptyPending = false;
-      const m = document.getElementById('inviteXiaoyuanEmpty');
-      if (m) m.hidden = true;
+    if ((board === 'xiaoyuan' || board === 'xiaodou') && prevBoard !== board) emptyPendingBoard = board;
+    if (board !== 'xiaoyuan' && board !== 'xiaodou'){
+      emptyPendingBoard = null;
+      ['inviteXiaoyuanEmpty','inviteXiaodouEmpty'].forEach(id => { const m = document.getElementById(id); if (m) m.hidden = true; });
     }
     boardsEl.hidden = !!board;
     zone.classList.toggle('invite-in-detail', !!board);
@@ -1116,7 +1116,7 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
       document.getElementById('inviteServiceWrap').hidden = board !== 'other';
       noteEl.textContent = ''; formNote.textContent = ''; const rv=document.getElementById('inviteCodeReveal'); if(rv) rv.hidden = claimStatus!=='pending_return' || !document.getElementById('inviteCodeValue').textContent;
     }
-    render(); refreshMe(); maybeShowXiaoyuanEmpty();
+    render(); refreshMe(); maybeShowEmpty();
   }
   async function load(){
     try{
@@ -1178,15 +1178,16 @@ if (location.hash === '#flood') setTimeout(() => document.querySelector('.flood-
     }
   });
   document.getElementById('inviteXiaoyuanEmptyOk')?.addEventListener('click', () => { document.getElementById('inviteXiaoyuanEmpty').hidden = true; });
-  document.getElementById('inviteMaintenanceOk')?.addEventListener('click', () => { document.getElementById('inviteMaintenance').hidden = true; maybeShowXiaoyuanEmpty(); });
-  document.getElementById('inviteReturnLater')?.addEventListener('click', () => { document.getElementById('inviteReturnReminder').hidden = true; maybeShowXiaoyuanEmpty(); });
+  document.getElementById('inviteXiaodouEmptyOk')?.addEventListener('click', () => { document.getElementById('inviteXiaodouEmpty').hidden = true; });
+  document.getElementById('inviteMaintenanceOk')?.addEventListener('click', () => { document.getElementById('inviteMaintenance').hidden = true; maybeShowEmpty(); });
+  document.getElementById('inviteReturnLater')?.addEventListener('click', () => { document.getElementById('inviteReturnReminder').hidden = true; maybeShowEmpty(); });
   document.getElementById('inviteReturnGo')?.addEventListener('click', () => {
     document.getElementById('inviteReturnReminder').hidden = true;
     const pass = zone.querySelector('[data-step="pass"]');
     if (pass && pass.offsetParent) pass.scrollIntoView({behavior:'smooth',block:'center'});
     else document.getElementById('inviteBoards')?.scrollIntoView({behavior:'smooth'});
   });
-  document.getElementById('invitePromiseCancel')?.addEventListener('click', () => { document.getElementById('invitePromise').hidden = true; maybeShowXiaoyuanEmpty(); });
+  document.getElementById('invitePromiseCancel')?.addEventListener('click', () => { document.getElementById('invitePromise').hidden = true; maybeShowEmpty(); });
   document.getElementById('invitePromiseOk')?.addEventListener('click', () => {
     const modal = document.getElementById('invitePromise'); modal.hidden = true; modal.dataset.confirmed = '1';
     listEl.querySelector('[data-claim-pool]')?.click();
